@@ -5,12 +5,15 @@ import Otp from "./pages/Otp";
 import Dashboard from "./pages/Dashboard";
 import AddUser from "./pages/Add_user";
 import ResetPassword from "./pages/ResetPassword";
+import ResolvedPie from "./components/resolvedPie";
 
 function App() {
   return (
     <>
       <Router>
         <Routes>
+          <Route path="/dashboard" element={<ResolvedPie />} />
+
           <Route path="/login" element={<Login />} />
           <Route path="/forgot_password" element={<Forgot_password />} />
           <Route path="/dashboard" element={<Dashboard />} />
