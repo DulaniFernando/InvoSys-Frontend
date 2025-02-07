@@ -1,0 +1,47 @@
+h1 {
+  font-size: 32px;
+  color: #050505;
+}
+.loginPage {
+  align-items: center;
+  justify-content: center;
+  display: flex;
+  height: 95vh;
+}
+
+.loginContainer {
+  background-color: #f1f5f7;
+  width: 400px;
+  height: 420px;
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.loginContainer input {
+  width: 270px;
+  height: 56px;
+  color: #809fb8;
+  font-size: 16px;
+  border-radius: 15px;
+  font-family: "Nunito", serif;
+  font-weight: bold;
+}
+
+.loginContainer button {
+  background-color: #5f6f65;
+  color: #ffffff;
+  font-size: 18px;
+  border-radius: 15px;
+  width: 280px;
+  height: 66px;
+  font-family: "Nunito", serif;
+  font-weight: bold;
+}
+
+.loginContainer a {
+  font-size: 12px;
+  color: #050505;
+}
