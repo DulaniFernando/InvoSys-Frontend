@@ -33,10 +33,14 @@ const UserSelection = ({ setErrorData }) => {
     fetchErrorCounts();
   }, [selectedUser, setErrorData]); // Re-fetch data when selection changes
 
+  //user selection dropdown
   return (
-    <div>
-      <label>Select User: </label>
+    <div className="mt-3 flex flex-col items-center">
+      <label className="text-gray-600 font-nunito text-sm mb-1">
+        Select User:
+      </label>
       <select
+        className="border p-2 rounded-md focus:ring-2 focus:ring-purple-400"
         value={selectedUser}
         onChange={(e) => setSelectedUser(e.target.value)}
       >
