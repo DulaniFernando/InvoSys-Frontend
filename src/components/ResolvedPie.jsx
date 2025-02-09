@@ -39,7 +39,8 @@ const ResolvedPie = () => {
 
   // Pie chart rendering with reusable label rendering logic
   const renderPieLabel = ({ name, percent, x, y, index }) => {
-    const percentage = (percent * 100).toFixed(0) + "%"; // Format the percentage value
+    const percentage = (percent * 100).toFixed(0); // Format the percentage value
+    if (percentage === "0") return null; // Hide labels for 0% slices
     const isHovered = hoveredIndex === index; // Check if the slice is hovered
     return (
       <text
@@ -56,7 +57,7 @@ const ResolvedPie = () => {
         </tspan>{" "}
         {/* First line with name */}
         <tspan x={x} dy="1.2em">
-          {percentage}
+          {percentage}%
         </tspan>{" "}
         {/* Second line with percentage */}
       </text>
