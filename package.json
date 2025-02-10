@@ -39,5 +39,9 @@
   "main": "eslint.config.js",
   "keywords": [],
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+    "postcss": "^8.5.1",
+    "tailwindcss": "^4.0.4",
+    "vite": "^6.1.0"
+  
 }
