@@ -16,6 +16,9 @@ function App() {
           <Route path="/error-count" element={<ResolvedPie />} />
           <Route path="/error-type" element={<ErrorTypePie />} />
 
+          <Route path="/error-count" element={<ResolvedPie />} />
+          <Route path="/error-type" element={<ErrorTypePie />} />
+
           <Route path="/login" element={<Login />} />
           <Route path="/forgot_password" element={<Forgot_password />} />
           <Route path="/dashboard" element={<Dashboard />} />
