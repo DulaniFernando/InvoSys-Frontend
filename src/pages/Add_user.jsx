@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import "../../index.css";
-import Sidebar from "../components/Sidebar";
+import Sidebar from "../components/SidebarUser";
 
 const AddUser = () => {
   const [formData, setFormData] = useState({
