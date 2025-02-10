@@ -45,8 +45,26 @@ const AddNewField = () => {
     setOptions(options.filter((_, i) => i !== index));
   };
 
-  // Handle form submission
+  // Handle form submission with validation
   const handleSubmit = async () => {
+    // Validate field name to be only letters (and spaces)
+    if (fieldName.trim() === "") {
+      setMessage("Please provide a field name.");
+      return;
+    }
+
+    const nameRegex = /^[A-Za-z\s]+$/;
+    if (!nameRegex.test(fieldName)) {
+      setMessage("Field Name should only contain letters.");
+      return;
+    }
+
+    // Validate if at least two options are provided for dropdown, radio, or checkbox
+    if (["dropdown", "radio", "checkbox"].includes(fieldType) && options.length < 2) {
+      setMessage("At least two options are required for dropdown, radio, or checkbox field types.");
+      return;
+    }
+
     const fieldData = {
       field_name: fieldName,
       field_type: fieldType,
@@ -96,39 +114,33 @@ const AddNewField = () => {
       </select>
 
       <div className="options-container">
-      {/* Updated label with the plus sign image directly */}
-      <label className="form-label">
-        Options :
-        <img 
-          src={plus} 
-          alt="add-icon" 
-          className="add-icon" 
-          onClick={addOption} 
-        />
-      </label>
-      {options.map((option, index) => (
-        <div key={index} className="option-item">
-          <input
-            type="text"
-            className="form-input"
-            placeholder={`Option ${index + 1}`}
-            value={option}
-            onChange={(e) => updateOption(index, e.target.value)}
-          />
+        {/* Updated label with the plus sign image directly */}
+        <label className="form-label">
+          Options :
           <img 
-            src={close} 
-            alt="remove-icon" 
-            className="remove-icon" 
-            onClick={() => removeOption(index)} 
+            src={plus} 
+            alt="add-icon" 
+            className="add-icon" 
+            onClick={addOption} 
           />
-        </div>
-      ))}
-        
-
-        {/* Display error message when trying to add options for unsupported field types */}
-        {/* {message && !["dropdown", "radio", "checkbox"].includes(fieldType) && (
-          <p className="error-message">{message}</p>
-        )} */}
+        </label>
+        {options.map((option, index) => (
+          <div key={index} className="option-item">
+            <input
+              type="text"
+              className="form-input"
+              placeholder={`Option ${index + 1}`}
+              value={option}
+              onChange={(e) => updateOption(index, e.target.value)}
+            />
+            <img 
+              src={close} 
+              alt="remove-icon" 
+              className="remove-icon" 
+              onClick={() => removeOption(index)} 
+            />
+          </div>
+        ))}
       </div>
 
       <div className="button-group">

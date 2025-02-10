@@ -4,16 +4,16 @@
 .form-container {
   background-color: rgba(201, 218, 191, 0.3);
   padding: 20px;
-  border-radius: 10px;
+  border-radius: 15px;
   box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
-  max-width: 500px;  /* Slightly larger width for better layout */
+  max-width: 400px;  /* Slightly larger width for better layout */
   width: 100%;
   margin: auto;
 }
 
 /* Title */
 .form-title {
-  font-size: 1.5rem;
+  font-size: 2rem;
   font-weight: bold;
   margin-bottom: 15px;
   text-align: center; /* Center the title */
@@ -28,18 +28,51 @@
   margin-bottom: 5px;
   font-family: "Nunito", serif;
   justify-content: space-between; /* Aligns text on the left and icon on the right */
+  color: #809FB8;
 }
 
 /* Input Fields */
 .form-input {
   width: 100%;
   padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
+  border: 2px solid #D9E1E7;
+  border-radius: 15px;
   margin-bottom: 10px;
   font-family: "Nunito", serif;
   background-color: #FFFFFF;
+  box-sizing: border-box;
+  height: 60px;
+  font-size: 1 rem;
+  color: #809FB8;
 }
+
+.form-input::placeholder,
+.option-item input::placeholder,
+select.form-input {
+  color: #809FB8 !important;  /* Ensures the color is applied */
+  opacity: 1;  /* Full visibility */
+  font-family: "Nunito", serif;
+  font-size:0.8rem;
+}
+
+
+
+select.form-input, 
+input.form-input {
+  width: 100%; /* Ensures all inputs take the same width */
+}
+
+/* select.form-input {
+  width: 100%;
+  border-radius: 15px; 
+  padding: 8px; 
+  font-family: "Nunito", serif;
+  font-size: 1rem;
+  color: #809FB8;
+  background-color: #FFFFFF;
+  border: 2px solid #D9E1E7;
+  appearance: none;
+} */
 
 /* Buttons */
 .button-group {
@@ -79,6 +112,9 @@
   border-radius: 5px;
   display: flex;
   flex-direction: column;
+  border: 2px solid #D9E1E7;
+  border-radius: 15px;
+  
 }
 
 .option-item {
@@ -86,11 +122,17 @@
   align-items: center;
   gap: 5px;
   margin-bottom: 8px;
+  
 }
 
 .option-item input {
   width: calc(100% - 30px); /* Ensure input field takes space for remove button */
   font-family: "Nunito", serif;
+  font-size: 1rem;
+  height: 40px;
+  border: 1px solid #D9E1E7;
+  border-radius: 10px;
+  color: #809FB8;
 }
 
 /* Add Icon */
