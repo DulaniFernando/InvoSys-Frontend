@@ -4,6 +4,7 @@ import Forgot_password from "./pages/Forgot_password";
 import Otp from "./pages/Otp";
 import Dashboard from "./pages/Dashboard";
 import AddUser from "./pages/Add_user";
+import ResetPassword from "./pages/ResetPassword";
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/otp" element={<Otp />} />
           <Route path="/add_user" element={<AddUser />} />
+          <Route path="/reset_password" element={<ResetPassword />} />
         </Routes>
       </Router>
     </>
