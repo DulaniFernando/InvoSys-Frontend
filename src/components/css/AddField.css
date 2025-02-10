@@ -95,12 +95,16 @@ input.form-input {
   background-color: #5F6F65; /* Green */
   color: white;
   flex: 1;
+  height: 50px;
+  border-radius: 15px;
 }
 
 .reset-btn {
   background-color: #9ca3af; /* Gray */
   color: white;
   flex: 1;
+  height: 50px;
+  border-radius: 15px;
 }
 
 /* Options Container */
