@@ -8,6 +8,8 @@ import Dashboard from "./pages/Dashboard";
 import AddUser from "./pages/Add_user";
 import ResetPassword from "./pages/ResetPassword";
 import AdminAddField from "./pages/AdminAddField";
+import ResolvedPie from "./components/resolvedPie";
+import ErrorTypePie from "./components/ErrorTypePie";
 
 function App() {
   return (
@@ -16,6 +18,12 @@ function App() {
         <Routes>
           <Route path="/error-count" element={<ResolvedPie />} />
           <Route path="/error-type" element={<ErrorTypePie />} />
+          <Route path="/error-count" element={<ResolvedPie />} />
+          <Route path="/error-type" element={<ErrorTypePie />} />
+
+          <Route path="/error-count" element={<ResolvedPie />} />
+          <Route path="/error-type" element={<ErrorTypePie />} />
+
           <Route path="/login" element={<Login />} />
           <Route path="/forgot_password" element={<Forgot_password />} />
           <Route path="/dashboard" element={<Dashboard />} />
