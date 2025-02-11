@@ -5,7 +5,6 @@ import DisplayFields from '../components/DisplayFields';
 const AdminAddField = () => {
     return (
         <div>
-            <DisplayFields />
             <AddField />
         </div>
     );
