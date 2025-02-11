@@ -1,8 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import Forgot_password from "./pages/Forgot_password";
-import ResolvedPie from "./components/resolvedPie";
-import ErrorTypePie from "./components/ErrorTypePie";
 import Otp from "./pages/Otp";
 import Dashboard from "./pages/Dashboard";
 import AddUser from "./pages/Add_user";
@@ -16,11 +14,6 @@ function App() {
     <>
       <Router>
         <Routes>
-          <Route path="/error-count" element={<ResolvedPie />} />
-          <Route path="/error-type" element={<ErrorTypePie />} />
-          <Route path="/error-count" element={<ResolvedPie />} />
-          <Route path="/error-type" element={<ErrorTypePie />} />
-
           <Route path="/error-count" element={<ResolvedPie />} />
           <Route path="/error-type" element={<ErrorTypePie />} />
 
