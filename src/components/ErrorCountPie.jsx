@@ -4,7 +4,7 @@ import { PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
 const COLORS = ["#a855f7", "#f87171"]; // Default colors for the pie chart slices
 const HOVER_COLORS = ["#9333ea", "#dc2626"]; // Colors when a slice is hovered
 
-const ResolvedPie = ({ data }) => {
+const ErrorCountPie = ({ data }) => {
   const [hoveredIndex, setHoveredIndex] = useState(null); // State to track hovered slice
 
   // Custom Tooltip component for showing data on hover
@@ -125,4 +125,4 @@ const ResolvedPie = ({ data }) => {
   );
 };
 
-export default ResolvedPie;
+export default ErrorCountPie;

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import ResolvedPie from "../components/ResolvedPie";
 import ErrorTypePie from "../components/ErrorTypePie";
 import UserSelection from "../components/UserSelection";
+import ErrorCountPie from "../components/ErrorCountPie";
 
 const ErrorDashboard = () => {
   const [errorData, setErrorData] = useState([]);
@@ -17,7 +17,7 @@ const ErrorDashboard = () => {
       </div>
       <div className="flex justify-end">
         <div className="flex flex-col space-y-6">
-          <ResolvedPie data={errorData} />
+          <ErrorCountPie data={errorData} />
           <ErrorTypePie data={errorDataType} />
         </div>
       </div>

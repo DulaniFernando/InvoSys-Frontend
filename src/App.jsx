@@ -21,6 +21,7 @@ function App() {
           <Route path="/otp" element={<Otp />} />
           <Route path="/add_user" element={<AddUser />} />
           <Route path="/reset_password" element={<ResetPassword />} />
+          <Route path="/error-dashboard" element={<ErrorDashboard />} />
         </Routes>
       </Router>
     </>
