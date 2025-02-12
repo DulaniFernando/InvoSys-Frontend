@@ -21,7 +21,7 @@ function App() {
 
           <Route path="/login" element={<Login />} />
           <Route path="/forgot_password" element={<Forgot_password />} />
-          <Route path="/add-field" element={<AdminAddField/>}/>
+          <Route path="/add-field" element={<AdminAddField />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/otp" element={<Otp />} />
           <Route path="/add_user" element={<AddUser />} />
