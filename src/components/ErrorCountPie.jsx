@@ -12,27 +12,26 @@ const ErrorCountPie = ({ data }) => {
     if (active && payload && payload.length) {
       return (
         <div
-          className="p-2 rounded-lg shadow-lg text-white"
+          className="p-2 rounded-lg shadow-lg text-black"
           style={{
-            backgroundColor: "white", // Background color of the tooltip
-            border: "1px solid #000", // Border color of the tooltip
-            fontSize: "12px", // Tooltip font size
-            fontWeight: "bold", // Tooltip font weight
-            textAlign: "center", // Center the text inside tooltip
-            borderRadius: "0.5rem", // Rounded corners of the tooltip
-            padding: "0.2rem", // Padding inside the tooltip
-            opacity: "0.9", // Tooltip opacity
-            pointerEvents: "none", // Prevents tooltip from blocking interactions
+            backgroundColor: "white",
+            border: "1px solid #000",
+            fontSize: "12px",
+            fontWeight: "bold",
+            textAlign: "center",
+            borderRadius: "0.5rem",
+            padding: "0.2rem",
+            opacity: "0.9",
+            pointerEvents: "none",
           }}
         >
           <p className="mb-1">
-            <strong>{payload[0].name}</strong>: {payload[0].value}
-            {/* Display the name and value of the hovered slice */}
+            {payload[0].payload.name}: {payload[0].value}
           </p>
         </div>
       );
     }
-    return null; // Return null if the tooltip is not active
+    return null;
   };
 
   // Pie chart rendering with reusable label rendering logic
@@ -110,7 +109,8 @@ const ErrorCountPie = ({ data }) => {
               />
             ))}
           </Pie>
-          <Tooltip content={CustomTooltip} />          {/* Custom tooltip displayed on hover */}
+          <Tooltip content={CustomTooltip} />{" "}
+          {/* Custom tooltip displayed on hover */}
           <Legend
             iconSize={14} // Size of the legend icons
             layout="horizontal" // Layout of the legend
