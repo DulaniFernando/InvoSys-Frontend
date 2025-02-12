@@ -2,20 +2,22 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import Forgot_password from "./pages/Forgot_password";
 import AdminAddField from "./pages/AdminAddField";
-import ResolvedPie from "./components/resolvedPie";
+// import ResolvedPie from "./components/resolvedPie";
 import Otp from "./pages/Otp";
 import Dashboard from "./pages/Dashboard";
 import AddUser from "./pages/Add_user";
 import ResetPassword from "./pages/ResetPassword";
-import ErrorTypePie from "./components/ErrorTypePie";
+// import ErrorTypePie from "./components/ErrorTypePie";
+import ErrorDashboard from './pages/ErrorDashboard';
 
 function App() {
   return (
     <>
       <Router>
         <Routes>
-          <Route path="/error-count" element={<ResolvedPie />} />
-          <Route path="/error-type" element={<ErrorTypePie />} />
+          {/* <Route path="/error-count" element={<ResolvedPie />} />
+          <Route path="/error-type" element={<ErrorTypePie />} /> */}
+          <Route path="/error-dashboard" element={<ErrorDashboard />} />
 
           <Route path="/login" element={<Login />} />
           <Route path="/forgot_password" element={<Forgot_password />} />
