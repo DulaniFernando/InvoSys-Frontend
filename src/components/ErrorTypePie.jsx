@@ -1,12 +1,11 @@
 import React, { useState } from "react";
 import { PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
-import UserSelection from "./UserSelection2";
 
 const COLORS = ["#93c5fd", "#fde68a", "#fca5a5"]; // Default colors for the pie chart slices
 const HOVER_COLORS = ["#60a5fa", "#fcd34d", "#f87171"]; // Colors when a slice is hovered
 
-const ErrorTypePie = () => {
-  const [errorData, setErrorDataType] = useState([]); // State to store error data
+const ErrorTypePie = ({ data }) => {
+   // State to store error data
   const [hoveredIndex, setHoveredIndex] = useState(null); // State to track hovered slice
 
   // Custom Tooltip component for showing data on hover
@@ -86,11 +85,10 @@ const ErrorTypePie = () => {
       >
         Error Type Overview
       </h2>
-      <UserSelection setErrorDataType={setErrorDataType} />{" "}
-      {/* User selection component to fetch data */}
+      {data.length > 0 ? (
       <PieChart width={400} height={350} className="mt-4">
         <Pie
-          data={errorData} // Pass the error data to Pie chart
+          data={data} // Pass the error data to Pie chart
           cx="50%" // Center x-axis of the pie chart
           cy="50%" // Center y-axis of the pie chart
           outerRadius={100} // Outer radius of the pie chart
@@ -102,7 +100,7 @@ const ErrorTypePie = () => {
           onMouseEnter={(_, index) => setHoveredIndex(index)} // Set hovered index on mouse enter
           onMouseLeave={() => setHoveredIndex(null)} // Reset hovered index on mouse leave
         >
-          {errorData.map((entry, index) => (
+          {data.map((entry, index) => (
             <Cell
               key={`cell-${index}`} // Unique key for each pie slice
               fill={
@@ -121,6 +119,9 @@ const ErrorTypePie = () => {
           className="mt-4" // Margin-top for the legend
         />
       </PieChart>
+      ) : (
+        <p className="text-gray-500 text-sm">No data available</p>
+      )}
     </div>
   );
 };
