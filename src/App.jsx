@@ -8,7 +8,7 @@ import Dashboard from "./pages/Dashboard";
 import AddUser from "./pages/Add_user";
 import ResetPassword from "./pages/ResetPassword";
 // import ErrorTypePie from "./components/ErrorTypePie";
-import ErrorDashboard from './pages/ErrorDashboard';
+import ErrorDashboard from "./pages/ErrorDashboard";
 
 function App() {
   return (
