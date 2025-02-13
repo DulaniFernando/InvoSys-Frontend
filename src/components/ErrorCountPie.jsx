@@ -63,7 +63,7 @@ const ErrorCountPie = ({ data }) => {
 
   return (
     <div
-      className="flex flex-col items-center p-6 bg-white w-full max-w-md box-border"
+      className="flex flex-col items-center w-308 h-[320px]p-6 bg-white w-full max-w-md box-border"
       style={{
         width: "fit-content", // Ensures the border only wraps the content
         maxWidth: "100%", // Prevents the component from expanding beyond its container

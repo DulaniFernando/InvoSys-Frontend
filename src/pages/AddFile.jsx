@@ -6,7 +6,7 @@ function AddFile() {
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
-  const [status, setStatus] = useState(null); 
+  const [status, setStatus] = useState(null);
 
   const handleFileChange = (event) => {
     setFile(event.target.files[0]);
@@ -27,16 +27,20 @@ function AddFile() {
     try {
       setUploading(true);
       setMessage("");
-      const response = await axios.post("http://localhost:8000/files/uploadfile", formData, {
-        headers: { "Content-Type": "multipart/form-data",
-          //'Access-Control-Allow-Origin' : '*',
-         },
-      });
+      const response = await axios.post(
+        "http://localhost:8000/uploadfiles",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+            //'Access-Control-Allow-Origin' : '*',
+          },
+        }
+      );
 
       setMessage(`File uploaded successfully! `);
       setStatus("success");
     } catch (error) {
-     
       setStatus("error");
     } finally {
       setUploading(false);
@@ -48,16 +52,25 @@ function AddFile() {
       <div className="upload-box">
         <h2>File Upload</h2>
         <input type="file" onChange={handleFileChange} className="file-input" />
-        <button onClick={handleUpload} disabled={uploading} className="upload-button">
+        <button
+          onClick={handleUpload}
+          disabled={uploading}
+          className="upload-button"
+        >
           {uploading ? "Uploading..." : "Upload"}
         </button>
         {message && (
-          <p className={`message ${status === "success" ? "success" : "error"}`}>{message}</p>
-          
-
+          <p
+            className={`message ${status === "success" ? "success" : "error"}`}
+          >
+            {message}
+          </p>
         )}
         <div>
-          <button onClick={() => window.location.href = '/uploadedFiles'} className="view-button"></button>
+          <button
+            onClick={() => (window.location.href = "/uploadedFiles")}
+            className="view-button"
+          ></button>
         </div>
       </div>
     </div>
