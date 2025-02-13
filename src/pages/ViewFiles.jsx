@@ -51,7 +51,7 @@ function UploadedFiles() {
   const handleDownload = async (fileId) => {
     try {
       const response = await axios.get(
-        `http://localhost:8000/files/download/${fileId}`,
+        `http://localhost:8000/download/${fileId}`,
         { responseType: "blob" }
       );
 
