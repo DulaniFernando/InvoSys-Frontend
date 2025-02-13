@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import ErrorTypePie from "../components/ErrorTypePie";
 import UserSelection from "../components/UserSelection";
 import ErrorCountPie from "../components/ErrorCountPie";
+import Navbar from "../components/Navbar";
 
 const ErrorDashboard = () => {
   const [errorData, setErrorData] = useState([]);
@@ -9,6 +10,7 @@ const ErrorDashboard = () => {
 
   return (
     <div className="p-6">
+      <Navbar />
       <div className="mb-6 flex justify-center">
         <UserSelection
           setErrorData={setErrorData}

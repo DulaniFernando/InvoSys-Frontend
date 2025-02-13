@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Navbar from "../components/Navbar";
-import "../styles/ViewFile.css";
 
 function UploadedFiles() {
   const [files, setFiles] = useState([]);
@@ -16,9 +15,12 @@ function UploadedFiles() {
   const fetchFiles = async (sortBy, order) => {
     setLoading(true);
     try {
-      const response = await axios.get(`http://localhost:8000/files/uploadedfiles`, {
-        params: { sort_by: sortBy, order },
-      });
+      const response = await axios.get(
+        `http://localhost:8000/files/uploadedfiles`,
+        {
+          params: { sort_by: sortBy, order },
+        }
+      );
       setFiles(response.data);
     } catch (err) {
       setError("Failed to fetch files");
@@ -30,28 +32,28 @@ function UploadedFiles() {
 
   useEffect(() => {
     fetchFiles(sortBy, order);
-  }, [sortBy, order]); // Refetch data when sortBy or order changes
+  }, [sortBy, order]);
 
   const handleDelete = async (fileId) => {
-    const confirmDelete = window.confirm("Are you sure you want to delete this file?");
-    if (!confirmDelete) return; // Stop execution if user cancels
-  
+    if (!window.confirm("Are you sure you want to delete this file?")) return;
+
     try {
       await axios.delete(`http://localhost:8000/files/deletefile/${fileId}`);
-      setFiles((prevFiles) => prevFiles.filter((file) => file.file_id !== fileId));
+      setFiles((prevFiles) =>
+        prevFiles.filter((file) => file.file_id !== fileId)
+      );
     } catch (err) {
       console.error("Error deleting file:", err);
       setError("Failed to delete the file");
     }
   };
-  
 
   const handleDownload = async (fileId) => {
-    console.log("Downloading file with ID:", fileId);
     try {
-      const response = await axios.get(`http://localhost:8000/files/download/${fileId}`, {
-        responseType: "blob",
-      });
+      const response = await axios.get(
+        `http://localhost:8000/files/download/${fileId}`,
+        { responseType: "blob" }
+      );
 
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement("a");
@@ -71,55 +73,92 @@ function UploadedFiles() {
   };
 
   return (
-    <div>
+    <div className="flex bg-[#DDE6ED] min-h-screen font-sans ml-[320px] ">
+      {/* Sidebar */}
       <Navbar />
-      <div className="uploaded-files-container">
-        <h2>Uploaded Files</h2>
 
-        <button className="add-file-button" onClick={() => navigate("/addfile")}>
+      {/* Main Content */}
+      <div className="ml-60 flex-1 p-8 bg-white/90 rounded-xl shadow-lg w-full max-w-none">
+        <h2 className="text-center text-3xl font-semibold text-black mb-6 tracking-wide">
+          Uploaded Files
+        </h2>
+
+        <button
+          className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition"
+          onClick={() => navigate("/addfile")}
+        >
           Add File
-        </button><br></br><br></br>
+        </button>
+        <br />
+        <br />
 
-        
-        <div className="sort-container">
-          <label>Sort by:</label>
-          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+        {/* Sorting Options */}
+        <div className="flex items-center gap-4 justify-center mb-6">
+          <label className="text-lg font-bold text-black">Sort by:</label>
+          <select
+            className="px-3 py-2 text-white bg-[#27374D] rounded-md border border-gray-300 focus:outline-none focus:border-green-500 transition"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+          >
             <option value="upload_date">Upload Date</option>
             <option value="filename">Filename</option>
           </select>
 
-          <label>Order:</label>
-          <select value={order} onChange={(e) => setOrder(e.target.value)}>
+          <label className="text-lg font-bold text-black">Order:</label>
+          <select
+            className="px-3 py-2 text-white bg-[#27374D] rounded-md border border-gray-300 focus:outline-none focus:border-green-500 transition"
+            value={order}
+            onChange={(e) => setOrder(e.target.value)}
+          >
             <option value="asc">Ascending</option>
             <option value="desc">Descending</option>
           </select>
         </div>
 
         {loading ? (
-          <p>Loading...</p>
+          <p className="text-center text-lg font-semibold text-blue-500 mt-6">
+            Loading...
+          </p>
         ) : error ? (
-          <p>{error}</p>
+          <p className="text-center text-lg text-red-500 mt-6">{error}</p>
         ) : files.length === 0 ? (
-          <p>No files uploaded yet.</p>
+          <p className="text-center text-lg text-red-400 mt-6">
+            No files uploaded yet.
+          </p>
         ) : (
-          <table className="files-table">
+          <table className="w-full border-collapse mt-6">
             <thead>
-              <tr>
-                <th>File ID</th>
-                <th>Filename</th>
-                <th>Upload Date</th>
-                <th>Actions</th>
+              <tr className="bg-[#27374D] text-white text-lg font-semibold">
+                <th className="p-3 text-left">File ID</th>
+                <th className="p-3 text-left">Filename</th>
+                <th className="p-3 text-left">Upload Date</th>
+                <th className="p-3 text-left">Actions</th>
               </tr>
             </thead>
             <tbody>
               {files.map((file) => (
-                <tr key={file.file_id}>
-                  <td>{file.file_id}</td>
-                  <td>{file.filename}</td>
-                  <td>{new Date(file.upload_date).toLocaleString()}</td>
-                  <td>
-                    <button onClick={() => handleDownload(file.file_id)}>Download</button>
-                    <button onClick={() => handleDelete(file.file_id)}>Delete</button>
+                <tr
+                  key={file.file_id}
+                  className="border-b border-gray-200 hover:bg-[#3b5998] transition cursor-pointer"
+                >
+                  <td className="p-3 text-black">{file.file_id}</td>
+                  <td className="p-3 text-black">{file.filename}</td>
+                  <td className="p-3 text-black">
+                    {new Date(file.upload_date).toLocaleString()}
+                  </td>
+                  <td className="p-3">
+                    <button
+                      className="bg-blue-600 text-white px-3 py-1 rounded-md hover:bg-blue-700 transition"
+                      onClick={() => handleDownload(file.file_id)}
+                    >
+                      Download
+                    </button>
+                    <button
+                      className="bg-red-600 text-white px-3 py-1 ml-2 rounded-md hover:bg-red-700 transition"
+                      onClick={() => handleDelete(file.file_id)}
+                    >
+                      Delete
+                    </button>
                   </td>
                 </tr>
               ))}

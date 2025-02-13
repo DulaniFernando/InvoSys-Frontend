@@ -1,53 +1,91 @@
-import React, { useState } from "react";
+import React from "react";
 import { NavLink } from "react-router-dom";
-import "./Navbar.css";
+import "../pages/css/Login.css";
 
 const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false); // Sidebar state
-
   return (
-    <>
-      {/* Menu Button */}
-      <button className="menu-btn" onClick={() => setIsOpen(!isOpen)}>
-        ☰
-      </button><br></br><br></br>
+    <nav className="fixed top-0 left-0 h-screen w-[320px] bg-[#C9DAC0] shadow-lg flex flex-col p-6 rounded-r-[15px]">
+      <h2 className="mt-6 mb-6 text-[#809FB8]">MENU</h2>
 
-      {/* Sidebar */}
-      <nav className={`navbar ${isOpen ? "open" : ""}`}>
-        <button className="close-btn" onClick={() => setIsOpen(false)}>✖</button><br></br><br></br><br></br><br></br>
-        <div className="logo">MENU</div>
-        <ul className="navlink">
-          <li>
-            <NavLink to="/" className={({ isActive }) => (isActive ? "active-link" : "")}>
-              Dashboard
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/field-manager" className={({ isActive }) => (isActive ? "active-link" : "")}>
-              Field Manager
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/user-manager" className={({ isActive }) => (isActive ? "active-link" : "")}>
-              User Manager
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/analytics" className={({ isActive }) => (isActive ? "active-link" : "")}>
-              Analytics
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/uploadedFiles" className={({ isActive }) => (isActive ? "active-link" : "")}>
-              Document
-            </NavLink>
-          </li>
-        </ul>
-      </nav>
-
-      {/* Overlay when sidebar is open */}
-      {isOpen && <div className="overlay" onClick={() => setIsOpen(false)}></div>}
-    </>
+      <ul className="flex flex-col space-y-3">
+        <li>
+          <NavLink
+            to="/admin/home"
+            className={({ isActive }) =>
+              `block text-[18px] font-bold transition flex items-center justify-center rounded-[15px] 
+${
+  isActive
+    ? "bg-[#5F6F65] w-[270px] h-[55px] text-white"
+    : "hover:bg-[#99B2C6] w-[270px] h-[55px] hover:text-white text-[#384455]"
+}`
+            }
+          >
+            Dashboard
+          </NavLink>
+        </li>
+        <li>
+          <NavLink
+            to="/admin/add-field"
+            className={({ isActive }) =>
+              `block text-[18px]  font-bold transition flex items-center justify-center rounded-[15px] 
+${
+  isActive
+    ? "bg-[#5F6F65] w-[270px] h-[55px] text-white"
+    : "hover:bg-[#99B2C6] w-[270px] h-[55px] hover:text-white text-[#384455]"
+}`
+            }
+          >
+            Field Manager
+          </NavLink>
+        </li>
+        <li>
+          <NavLink
+            to="/admin/add_user"
+            className={({ isActive }) =>
+              `block text-[18px] font-bold transition flex items-center justify-center rounded-[15px] 
+${
+  isActive
+    ? "bg-[#5F6F65] w-[270px] h-[55px] text-white"
+    : "hover:bg-[#99B2C6]  w-[270px] h-[55px] hover:text-white text-[#384455]"
+}`
+            }
+          >
+            User Manager
+          </NavLink>
+        </li>
+        <li>
+          <NavLink
+            to="/admin/error-dashboard"
+            className={({ isActive }) =>
+              `block text-[18px] font-bold transition flex items-center justify-center rounded-[15px] 
+${
+  isActive
+    ? "bg-[#5F6F65] w-[270px] h-[55px] text-white"
+    : "hover:bg-[#99B2C6] w-[270px] h-[55px] hover:text-white text-[#384455]"
+}`
+            }
+          >
+            Analytics
+          </NavLink>
+        </li>
+        <li>
+          <NavLink
+            to="/admin/viewFiles"
+            className={({ isActive }) =>
+              `block text-[18px] font-bold transition flex items-center justify-center rounded-[15px] 
+${
+  isActive
+    ? "bg-[#5F6F65] w-[270px] h-[55px] text-white"
+    : "hover:bg-[#99B2C6] w-[270px] h-[55px] hover:text-white text-[#384455]"
+}
+`
+            }
+          >
+            Document
+          </NavLink>
+        </li>
+      </ul>
+    </nav>
   );
 };
 

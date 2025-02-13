@@ -46,7 +46,7 @@ const Login = () => {
         localStorage.setItem("access_token", data.access_token);
         localStorage.setItem("refresh_token", data.refresh_token);
         localStorage.setItem("token_type", data.token_type);
-        navigate("/dashboard"); // Redirect to home after successful login
+        navigate("/home"); // Redirect to home after successful login
       } else {
         setError(data.detail || "Authentication failed!");
       }
