@@ -21,7 +21,7 @@ function App() {
         <Routes>
           <Route path="/admin/error-dashboard" element={<ErrorDashboard />} />
           <Route path="/" element={<Login />} />
-          <Route path="/admin/home" element={<AdminDashboard />} />
+          <Route path="/admin/" element={<AdminDashboard />} />
           <Route path="/forgot_password" element={<Forgot_password />} />
           <Route path="/addfile" element={<AddFile />} />
           <Route path="/admin/viewFiles" element={<UploadedFiles />} />

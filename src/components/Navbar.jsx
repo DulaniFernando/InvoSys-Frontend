@@ -10,7 +10,7 @@ const Navbar = () => {
       <ul className="flex flex-col space-y-3">
         <li>
           <NavLink
-            to="/admin/home"
+            to="/admin/"
             className={({ isActive }) =>
               `block text-[18px] font-bold transition flex items-center justify-center rounded-[15px] 
 ${
