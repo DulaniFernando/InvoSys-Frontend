@@ -1,7 +1,9 @@
+import Sidebar from "../components/SidebarUser";
 const Dashboard = () => {
   return (
     <div>
-      <h1>Forgot password</h1>
+      <Sidebar />
+      <h1>Dasboard</h1>
     </div>
   );
 };
