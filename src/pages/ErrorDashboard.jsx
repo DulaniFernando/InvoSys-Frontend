@@ -16,7 +16,7 @@ const ErrorDashboard = () => {
         />
       </div>
       <div className="flex justify-end">
-        <div className="flex flex-col space-y-6">
+        <div className="w-full max-w-[400px] flex flex-col space-y-6">
           <ErrorCountPie data={errorData} />
           <ErrorTypePie data={errorDataType} />
         </div>
