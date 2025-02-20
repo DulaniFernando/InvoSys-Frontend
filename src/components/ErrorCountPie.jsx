@@ -61,12 +61,19 @@ const ErrorCountPie = ({ data }) => {
     );
   };
 
+  // Check if data is empty or has no valid entries for errors
+  const hasData = data && data.some(entry => entry.value > 0); // Check if there's data with value greater than 0
+
   return (
     <div
       className="flex flex-col items-center p-6 bg-white w-full max-w-md box-border transform transition-all duration-300 hover:scale-102 shadow-lg"
       style={{
-        width: "fit-content", // Ensures the border only wraps the content
-        maxWidth: "100%", // Prevents the component from expanding beyond its container
+        width: "100%", // Ensures the border only wraps the content
+        minWidth: "400px", // Minimum width for the component
+        height: "fit-content", // Ensures the border only wraps the content vertically
+        minHeight: "350px", // Minimum height for the component to prevent shriinkage
+        // width: "fit-content", // Ensures the border only wraps the content (just in case responisveness go case)
+        // maxWidth: "100%", // Prevents the component from expanding beyond its container
         border: "1px solid #D3D3D3", // Border around the component
         borderRadius: "0.75rem", // Slightly rounded corners
         boxSizing: "border-box", // Prevents border from increasing component size
@@ -84,7 +91,7 @@ const ErrorCountPie = ({ data }) => {
         Error Resolution Overview
       </h2>
 
-      {data.length > 0 ? (
+      {hasData ? (
         <PieChart width={400} height={350} className="mt-4">
           <Pie
             data={data} // Pass the error data to Pie chart
@@ -119,7 +126,7 @@ const ErrorCountPie = ({ data }) => {
           />
         </PieChart>
       ) : (
-        <p className="text-lg text-center text-gray-600">No data available</p>
+        <p className="text-lg text-center text-gray-600">No errors recorded</p>
       )}
     </div>
   );

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 
-const users = ["admin", "UID001", "UID002", "UID003"];
+const users = ["admin", "UID001", "UID002", "UID003", "UID004", "UID005", "UID006", "UID007", "UID008", "UID009"];
 const errorTypes = ["Validation Errors", "System Errors", "Timeout Errors"];
 
 const UserSelection = ({ setErrorData, setErrorDataType }) => {
