@@ -13,13 +13,14 @@ import AdminDashboard from "./pages/AdminDashboard";
 import InvoiceUpload from "./pages/InvoiceUpload";
 import UploadHistory from "./pages/UploadHistory";
 import Approvals from "./pages/Approvals";
+import AdminErrorDashboard from "./pages/AdminErrorDashboard";
 
 function App() {
   return (
     <>
       <Router>
         <Routes>
-          <Route path="/admin/error-dashboard" element={<ErrorDashboard />} />
+          
           <Route path="/" element={<Login />} />
           <Route path="/admin/" element={<AdminDashboard />} />
           <Route path="/forgot_password" element={<Forgot_password />} />
@@ -36,6 +37,8 @@ function App() {
           <Route path="/upload" element={<InvoiceUpload />} />
           <Route path="/upload-history" element={<UploadHistory />} />
           <Route path="/approvals" element={<Approvals />} />
+          <Route path="/admin/error-dashboard" element={<AdminErrorDashboard />} />
+          <Route path="/error-dashboard" element={<ErrorDashboard />} />
         </Routes>
       </Router>
     </>
