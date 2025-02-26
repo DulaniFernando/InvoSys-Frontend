@@ -4,11 +4,13 @@ import UserSelection from "../components/UserSelection";
 import ErrorCountPie from "../components/ErrorCountPie";
 import Navbar from "../components/Navbar";
 import ErrorSummary from "../components/ErrorSummary";
+import InvoiceLog from "../components/InvoiceLog";
 
 const ErrorDashboard = () => {
   const [errorData, setErrorData] = useState([]);
   const [errorDataType, setErrorDataType] = useState([]);
   const [errorSummaryData, setErrorSummaryData] = useState(null);
+  const [invoiceLogData, setInvoiceLogData] = useState([]);
 
   return (
     <div className="flex">
@@ -23,6 +25,7 @@ const ErrorDashboard = () => {
             setErrorData={setErrorData}
             setErrorDataType={setErrorDataType}
             setErrorSummaryData={setErrorSummaryData}
+            setInvoiceLogData={setInvoiceLogData}
           />
         </div>
 
@@ -32,7 +35,10 @@ const ErrorDashboard = () => {
         </div>
 
         {/* Pie Charts - Aligned to Right Side */}
-        <div className="flex justify-end mt-6">
+        <div className="flex justify-between mt-6 w-full">
+          <div className="flex-1 mr-6">
+            <InvoiceLog data={invoiceLogData} />
+          </div>
           <div className="flex flex-col space-y-6 max-w-[400px]">
             <ErrorCountPie data={errorData} />
             <ErrorTypePie data={errorDataType} />
