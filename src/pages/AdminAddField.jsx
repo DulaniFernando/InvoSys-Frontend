@@ -4,7 +4,8 @@ import DisplayFields from '../components/DisplayFields';
 
 const AdminAddField = () => {
     return (
-        <div>
+        <div className='flex gap-5'>
+            <DisplayFields/>
             <AddField />
         </div>
     );
