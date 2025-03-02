@@ -1,12 +1,11 @@
 import React, { useState } from "react";
 import { PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
-import UserSelection from "./UserSelection2";
 
 const COLORS = ["#93c5fd", "#fde68a", "#fca5a5"]; // Default colors for the pie chart slices
 const HOVER_COLORS = ["#60a5fa", "#fcd34d", "#f87171"]; // Colors when a slice is hovered
 
-const ErrorTypePie = () => {
-  const [errorData, setErrorDataType] = useState([]); // State to store error data
+const ErrorTypePie = ({ data }) => {
+  // State to store error data
   const [hoveredIndex, setHoveredIndex] = useState(null); // State to track hovered slice
 
   // Custom Tooltip component for showing data on hover
@@ -14,27 +13,26 @@ const ErrorTypePie = () => {
     if (active && payload && payload.length) {
       return (
         <div
-          className="p-2 rounded-lg shadow-lg text-white"
+          className="p-2 rounded-lg shadow-lg text-black"
           style={{
-            backgroundColor: "white", // Background color of the tooltip
-            border: "1px solid #000", // Border color of the tooltip
-            fontSize: "12px", // Tooltip font size
-            fontWeight: "bold", // Tooltip font weight
-            textAlign: "center", // Center the text inside tooltip
-            borderRadius: "0.5rem", // Rounded corners of the tooltip
-            padding: "0.2rem", // Padding inside the tooltip
-            opacity: "0.9", // Tooltip opacity
-            pointerEvents: "none", // Prevents tooltip from blocking interactions
+            backgroundColor: "white",
+            border: "1px solid #000",
+            fontSize: "12px",
+            fontWeight: "bold",
+            textAlign: "center",
+            borderRadius: "0.5rem",
+            padding: "0.2rem",
+            opacity: "0.9",
+            pointerEvents: "none",
           }}
         >
           <p className="mb-1">
-            <strong>{payload[0].name}</strong>: {payload[0].value}
-            {/* Display the name and value of the hovered slice */}
+            {payload[0].payload.name}: {payload[0].value}
           </p>
         </div>
       );
     }
-    return null; // Return null if the tooltip is not active
+    return null;
   };
 
   // Pie chart rendering with reusable label rendering logic
@@ -86,41 +84,43 @@ const ErrorTypePie = () => {
       >
         Error Type Overview
       </h2>
-      <UserSelection setErrorDataType={setErrorDataType} />{" "}
-      {/* User selection component to fetch data */}
-      <PieChart width={400} height={350} className="mt-4">
-        <Pie
-          data={errorData} // Pass the error data to Pie chart
-          cx="50%" // Center x-axis of the pie chart
-          cy="50%" // Center y-axis of the pie chart
-          outerRadius={100} // Outer radius of the pie chart
-          innerRadius={45} // Inner radius for doughnut chart effect
-          dataKey="value" // Data key used for the pie slices' values
-          isAnimationActive={false} // Disable animation to keep labels visible
-          label={renderPieLabel} // Reuse the label rendering function
-          labelLine={false} // Disables label lines connecting the labels to the pie slices
-          onMouseEnter={(_, index) => setHoveredIndex(index)} // Set hovered index on mouse enter
-          onMouseLeave={() => setHoveredIndex(null)} // Reset hovered index on mouse leave
-        >
-          {errorData.map((entry, index) => (
-            <Cell
-              key={`cell-${index}`} // Unique key for each pie slice
-              fill={
-                hoveredIndex === index ? HOVER_COLORS[index] : COLORS[index]
-              } // Color change on hover
-              strokeWidth={hoveredIndex === index ? 4 : 1} // Stroke width increase on hover
-            />
-          ))}
-        </Pie>
-        <Tooltip content={<CustomTooltip />} />{" "}
-        {/* Custom tooltip displayed on hover */}
-        <Legend
-          iconSize={14} // Size of the legend icons
-          layout="horizontal" // Layout of the legend
-          verticalAlign="bottom" // Align the legend at the bottom
-          className="mt-4" // Margin-top for the legend
-        />
-      </PieChart>
+      {data.length > 0 ? (
+        <PieChart width={400} height={350} className="mt-4">
+          <Pie
+            data={data} // Pass the error data to Pie chart
+            cx="50%" // Center x-axis of the pie chart
+            cy="50%" // Center y-axis of the pie chart
+            outerRadius={100} // Outer radius of the pie chart
+            innerRadius={45} // Inner radius for doughnut chart effect
+            dataKey="value" // Data key used for the pie slices' values
+            isAnimationActive={false} // Disable animation to keep labels visible
+            label={renderPieLabel} // Reuse the label rendering function
+            labelLine={false} // Disables label lines connecting the labels to the pie slices
+            onMouseEnter={(_, index) => setHoveredIndex(index)} // Set hovered index on mouse enter
+            onMouseLeave={() => setHoveredIndex(null)} // Reset hovered index on mouse leave
+          >
+            {data.map((entry, index) => (
+              <Cell
+                key={`cell-${index}`} // Unique key for each pie slice
+                fill={
+                  hoveredIndex === index ? HOVER_COLORS[index] : COLORS[index]
+                } // Color change on hover
+                strokeWidth={hoveredIndex === index ? 4 : 1} // Stroke width increase on hover
+              />
+            ))}
+          </Pie>
+          <Tooltip content={<CustomTooltip />} />{" "}
+          {/* Custom tooltip displayed on hover */}
+          <Legend
+            iconSize={14} // Size of the legend icons
+            layout="horizontal" // Layout of the legend
+            verticalAlign="bottom" // Align the legend at the bottom
+            className="mt-4" // Margin-top for the legend
+          />
+        </PieChart>
+      ) : (
+        <p className="text-gray-500 text-sm">No data available</p>
+      )}
     </div>
   );
 };

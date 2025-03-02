@@ -1,0 +1,173 @@
+body {
+  background-color: #DDE6ED;
+  font-family: 'Arial', sans-serif;
+}
+
+/* Main Container */
+.uploaded-files-container {
+  padding: 30px;
+  max-width: 1600px;
+  margin: 20px auto;
+  background-color: rgba(225, 234, 237, 0.9);
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(19, 118, 204, 0.887);
+}
+
+/* Heading */
+h2 {
+  text-align: center;
+  color: black;
+  font-size: 2.5em;
+  font-weight: 600;
+  margin-bottom: 20px;
+  letter-spacing: 1px;
+}
+
+/* Paragraphs & Messages */
+p {
+  font-size: 1.2em;
+  color: #f79292;
+  text-align: center;
+  margin-top: 20px;
+}
+
+/* Sorting Dropdown */
+.sort-dropdown {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 15px;
+}
+
+.sort-dropdown select {
+  padding: 8px 12px;
+  font-size: 1em;
+  border-radius: 5px;
+  border: 1px solid black;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.sort-dropdown select:hover {
+  background-color: black;
+}
+
+/* Table Styling */
+.files-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.files-table th {
+  padding: 12px;
+  text-align: left;
+  background-color: #27374D;
+  color: white;
+  font-size: 1.1em;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.files-table td {
+  padding: 12px;
+  text-align: left;
+  color: #0b0a0a;
+  font-size: 1em;
+  border-bottom: 1px solid #120101;
+  transition: background-color 0.3s ease;
+}
+
+.files-table tr:hover {
+  background-color: #3b5998;
+  cursor: pointer;
+}
+
+/* Buttons */
+.files-table button {
+  background-color: #c61818;
+  color: white;
+  padding: 6px 15px;
+  font-size: 1em;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  margin-left: 10px;
+}
+
+.files-table button:hover {
+  background-color: #b51212;
+}
+
+/* Add File Button */
+.add-file-button {
+  background-color: #4CAF50;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 5px;
+  transition: background-color 0.3s;
+}
+
+.add-file-button:hover {
+  background-color: #45a049;
+}
+
+/* Error & Loading */
+.error {
+  color: #e74c3c;
+  font-size: 1.2em;
+  text-align: center;
+  margin-top: 20px;
+}
+
+.loading {
+  font-size: 1.2em;
+  text-align: center;
+  color: #3498db;
+  font-weight: 600;
+  margin-top: 20px;
+}
+
+
+
+/* Sort Container */
+.sort-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  justify-content: center;
+}
+
+/* Label Styling */
+.sort-container label {
+  font-size: 1.2em;
+  color: black;
+  font-weight: bold;
+}
+
+/* Dropdown Styling */
+.sort-container select {
+  padding: 8px 12px;
+  font-size: 1em;
+  border-radius: 5px;
+  border: 1px solid #ddd;
+  background-color: #27374D; /* Change this to any color you like */
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+/* Hover & Focus Effects */
+.sort-container select:hover {
+  background-color: #3b5998;
+}
+
+.sort-container select:focus {
+  outline: none;
+  border-color: #4caf50;
+  background-color: #2c3e50;
+}
