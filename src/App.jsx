@@ -14,6 +14,7 @@ import InvoiceUpload from "./pages/InvoiceUpload";
 import UploadHistory from "./pages/UploadHistory";
 import Approvals from "./pages/Approvals";
 import AdminErrorDashboard from "./pages/AdminErrorDashboard";
+import ErrorLog from "./pages/AdminErrorLog";
 
 function App() {
   return (
@@ -39,6 +40,7 @@ function App() {
           <Route path="/approvals" element={<Approvals />} />
           <Route path="/admin/error-dashboard" element={<AdminErrorDashboard />} />
           <Route path="/error-dashboard" element={<ErrorDashboard />} />
+          <Route path="/admin/error-log" element={<ErrorLog />} />
         </Routes>
       </Router>
     </>
