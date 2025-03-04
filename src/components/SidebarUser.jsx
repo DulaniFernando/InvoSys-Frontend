@@ -1,59 +1,91 @@
-import {
-  FaThLarge,
-  FaUpload,
-  FaClock,
-  FaChartPie,
-  FaFileAlt,
-  FaSignOutAlt,
-  FaCog,
-} from "react-icons/fa";
+import React from "react";
+import { NavLink } from "react-router-dom";
+import "../pages/css/Login.css";
 
 const Sidebar = () => {
   return (
-    <div className="w-64 h-screen bg-green-100 p-4 flex flex-col justify-between rounded-r-2xl shadow-md">
-      <div>
-        <div className="flex items-center mb-6">
-          <img
-            src="https://via.placeholder.com/40"
-            alt="User Avatar"
-            className="w-10 h-10 rounded-full mr-3"
-          />
-          <span className="font-semibold">Jason Maning</span>
-          <FaCog className="ml-auto cursor-pointer" />
-        </div>
+    <nav className="fixed top-0 left-0 h-screen w-[320px] bg-[#C9DAC0] shadow-lg flex flex-col p-6 rounded-r-[15px]">
+      <h2 className="mt-6 mb-6 text-[#809FB8]">MENU</h2>
 
-        <p className="text-sm text-gray-600 mb-2">MENU</p>
-        <nav>
-          <SidebarItem icon={<FaThLarge />} text="Dashboard" active />
-          <SidebarItem icon={<FaUpload />} text="Upload" />
-          <SidebarItem icon={<FaClock />} text="History" badge={5} />
-          <SidebarItem icon={<FaChartPie />} text="Analytics" />
-          <SidebarItem icon={<FaFileAlt />} text="Approvals" badge={5} />
-        </nav>
-      </div>
-
-      <div>
-        <SidebarItem icon={<FaSignOutAlt />} text="Logout" />
-      </div>
-    </div>
-  );
-};
-
-const SidebarItem = ({ icon, text, active, badge }) => {
-  return (
-    <div
-      className={`flex items-center p-3 rounded-lg cursor-pointer transition-all ${
-        active ? "bg-gray-400 text-white" : "text-gray-700 hover:bg-gray-300"
-      }`}
-    >
-      <span className="mr-3">{icon}</span>
-      <span className="flex-grow">{text}</span>
-      {badge && (
-        <span className="bg-gray-700 text-white text-xs rounded-full px-2 py-0.5">
-          {badge}
-        </span>
-      )}
-    </div>
+      <ul className="flex flex-col space-y-3">
+        <li>
+          <NavLink
+            to="/home"
+            className={({ isActive }) =>
+              `block text-[18px] font-bold transition flex items-center justify-center rounded-[15px] 
+${
+  isActive
+    ? "bg-[#5F6F65] w-[270px] h-[55px] text-white"
+    : "hover:bg-[#99B2C6] w-[270px] h-[55px] hover:text-white text-[#384455]"
+}`
+            }
+          >
+            Dashboard
+          </NavLink>
+        </li>
+        <li>
+          <NavLink
+            to="/upload"
+            className={({ isActive }) =>
+              `block text-[18px]  font-bold transition flex items-center justify-center rounded-[15px] 
+${
+  isActive
+    ? "bg-[#5F6F65] w-[270px] h-[55px] text-white"
+    : "hover:bg-[#99B2C6] w-[270px] h-[55px] hover:text-white text-[#384455]"
+}`
+            }
+          >
+            Upload
+          </NavLink>
+        </li>
+        <li>
+          <NavLink
+            to="/approvals"
+            className={({ isActive }) =>
+              `block text-[18px] font-bold transition flex items-center justify-center rounded-[15px] 
+${
+  isActive
+    ? "bg-[#5F6F65] w-[270px] h-[55px] text-white"
+    : "hover:bg-[#99B2C6]  w-[270px] h-[55px] hover:text-white text-[#384455]"
+}`
+            }
+          >
+            Approvals
+          </NavLink>
+        </li>
+        <li>
+          <NavLink
+            to="/Approvals"
+            className={({ isActive }) =>
+              `block text-[18px] font-bold transition flex items-center justify-center rounded-[15px] 
+${
+  isActive
+    ? "bg-[#5F6F65] w-[270px] h-[55px] text-white"
+    : "hover:bg-[#99B2C6] w-[270px] h-[55px] hover:text-white text-[#384455]"
+}`
+            }
+          >
+            Analytics
+          </NavLink>
+        </li>
+        <li>
+          <NavLink
+            to="/upload-history"
+            className={({ isActive }) =>
+              `block text-[18px] font-bold transition flex items-center justify-center rounded-[15px] 
+${
+  isActive
+    ? "bg-[#5F6F65] w-[270px] h-[55px] text-white"
+    : "hover:bg-[#99B2C6] w-[270px] h-[55px] hover:text-white text-[#384455]"
+}
+`
+            }
+          >
+            History
+          </NavLink>
+        </li>
+      </ul>
+    </nav>
   );
 };
 
