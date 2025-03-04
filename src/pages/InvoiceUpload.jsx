@@ -1,10 +1,19 @@
+import { useState } from "react";
+import axios from "axios";
 import Sidebar from "../components/SidebarUser";
-const InvoiceUpload = () => {
+import QR from "../components/QR";
+import AddFile from "./AddFile";
+
+function InvoiceUpload() {
   return (
-    <div>
+    <div className="bg-white w-[calc(100vw-320px)] ml-[320px] p-4  rounded-lg">
       <Sidebar />
-      <h1>Invoice Upload</h1>
+      <div className="flex justify-between items-center">
+        <QR />
+        <AddFile />
+      </div>
     </div>
   );
-};
+}
+
 export default InvoiceUpload;
