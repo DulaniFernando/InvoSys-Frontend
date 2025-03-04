@@ -6,6 +6,7 @@ import axios from "axios";
 function App() {
   const [file, setFile] = useState(null);
   const [uploadStatus, setUploadStatus] = useState("");
+  const uploadUrl = "https://invosys.vercel.app/upload-photo";
 
   const handleFileChange = (e) => {
     setFile(e.target.files[0]);
@@ -42,7 +43,8 @@ function App() {
     <div style={{ textAlign: "center", marginTop: "50px" }}>
       <h1>QR Code Photo Upload</h1>
       <div>
-        <QRCode value="http://localhost:3000/upload-photo" size={256} />
+        // Replace with actual domain
+        <QRCode value={uploadUrl} size={256} />
       </div>
       <div style={{ marginTop: "20px" }}>
         <h2>Upload Photo</h2>

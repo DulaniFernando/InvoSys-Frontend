@@ -13,6 +13,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import InvoiceUpload from "./pages/InvoiceUpload";
 import UploadHistory from "./pages/UploadHistory";
 import Approvals from "./pages/Approvals";
+import UploadPhoto from "./pages/UploadPhot";
 
 function App() {
   return (
@@ -36,6 +37,7 @@ function App() {
           <Route path="/upload" element={<InvoiceUpload />} />
           <Route path="/upload-history" element={<UploadHistory />} />
           <Route path="/approvals" element={<Approvals />} />
+          <Route path="/upload-photo" element={<UploadPhoto />} />
         </Routes>
       </Router>
     </>
