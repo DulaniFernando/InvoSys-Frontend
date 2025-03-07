@@ -1,16 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import axios from "axios"; // Import axios
 import "./css/AddField.css";
 import close from "../assets/close.svg";
 import plus from "../assets/plus.svg";
-import Navbar from "./Navbar";
 
-const AddNewField = () => {
+const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
   const [fieldType, setFieldType] = useState("text");
   const [fieldName, setFieldName] = useState("");
   const [requires, setRequires] = useState("true");
   const [options, setOptions] = useState([]);
   const [message, setMessage] = useState(""); // Message for success/error
+  const [isUpdateMode, setIsUpdateMode] = useState(false); // Track if updating
 
   const fieldTypes = [
     "text",
@@ -23,6 +23,18 @@ const AddNewField = () => {
   ];
   const booleanOptions = ["true", "false"];
 
+  useEffect(() => {
+    if (selectedField) {
+      setFieldName(selectedField.field_name || "");
+      setFieldType(selectedField.field_type || "text");
+      setRequires(selectedField.is_required ? "true" : "false");
+      setOptions(selectedField.options || []);
+      setIsUpdateMode(true);
+    } else {
+      resetForm();
+    }
+  }, [selectedField]);
+  
   // Reset form
   const resetForm = () => {
     setFieldName("");
@@ -30,6 +42,7 @@ const AddNewField = () => {
     setRequires("true");
     setOptions([]);
     setMessage(""); // Clear message when resetting
+    setIsUpdateMode(false);
   };
 
   // Add a new option
@@ -89,14 +102,22 @@ const AddNewField = () => {
     };
 
     try {
-      const response = await axios.post(
-        "http://127.0.0.1:8000/data/fields",
-        fieldData
-      );
-      setMessage("Field added successfully!");
+      if (isUpdateMode && selectedField) {
+        // Perform update (PUT request)
+        await axios.put(`http://127.0.0.1:8000/data/fields/${selectedField._id}`, fieldData);
+        setMessage("Field updated successfully!");
+      } else {
+        // Perform add (POST request)
+        await axios.post("http://127.0.0.1:8000/data/fields", fieldData);
+        setMessage("Field added successfully!");
+      }
+
       setTimeout(() => {
         resetForm();
+        fetchFields(); // Reload field list
+        setSelectedField(null); // Clear selected field
       }, 2000);
+
     } catch (error) {
       setMessage("Failed to add field. Try again.");
       console.error("Error:", error);
@@ -104,87 +125,82 @@ const AddNewField = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center w-[calc(100vw-320px)] ml-[320px]">
-      <Navbar />
-      <div className="form-container ml-[320px]">
-        <h2 className="form-title">Add New Field</h2>
-        {message && (
-          <p
-            className={`message ${message.includes("success") ? "" : "error"}`}
-          >
-            {message}
-          </p>
-        )}{" "}
-        {/* Display success/error message */}
-        <label className="form-label">Field Name :</label>
-        <input
-          type="text"
-          className="form-input"
-          placeholder="Enter Field Name"
-          value={fieldName}
-          onChange={(e) => setFieldName(e.target.value)}
-        />
-        <label className="form-label">Input Type :</label>
-        <select
-          className="form-input"
-          value={fieldType}
-          onChange={(e) => setFieldType(e.target.value)}
+    <div className="form-container">
+      <h2 className="form-title">{isUpdateMode ? "Update Field" : "Add New Field"}</h2>
+      {message && (
+        <p
+          className={`message ${message.includes("success") ? "" : "error"}`}
         >
-          {fieldTypes.map((type) => (
-            <option key={type} value={type}>
-              {type}
-            </option>
-          ))}
-        </select>
-        <label className="form-label">Requires :</label>
-        <select
-          className="form-input"
-          value={requires}
-          onChange={(e) => setRequires(e.target.value)}
-        >
-          {booleanOptions.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-        <div className="options-container">
-          {/* Updated label with the plus sign image directly */}
-          <label className="form-label">
-            Options :
-            <img
-              src={plus}
-              alt="add-icon"
-              className="add-icon"
-              onClick={addOption}
+          {message}
+        </p>
+      )}
+      <label className="form-label">Field Name :</label>
+      <input
+        type="text"
+        className="form-input"
+        placeholder="Enter Field Name"
+        value={fieldName}
+        onChange={(e) => setFieldName(e.target.value)}
+      />
+      <label className="form-label">Input Type :</label>
+      <select
+        className="form-input"
+        value={fieldType}
+        onChange={(e) => setFieldType(e.target.value)}
+      >
+        {fieldTypes.map((type) => (
+          <option key={type} value={type}>
+            {type}
+          </option>
+        ))}
+      </select>
+      <label className="form-label">Requires :</label>
+      <select
+        className="form-input"
+        value={requires}
+        onChange={(e) => setRequires(e.target.value)}
+      >
+        {booleanOptions.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+      <div className="options-container">
+        <label className="form-label">
+          Options :
+          <img
+            src={plus}
+            alt="add-icon"
+            className="add-icon"
+            onClick={addOption}
+          />
+        </label>
+        {options.map((option, index) => (
+          <div key={index} className="option-item">
+            <input
+              type="text"
+              className="form-input"
+              placeholder={`Option ${index + 1}`}
+              value={option}
+              onChange={(e) => updateOption(index, e.target.value)}
             />
-          </label>
-          {options.map((option, index) => (
-            <div key={index} className="option-item">
-              <input
-                type="text"
-                className="form-input"
-                placeholder={`Option ${index + 1}`}
-                value={option}
-                onChange={(e) => updateOption(index, e.target.value)}
-              />
-              <img
-                src={close}
-                alt="remove-icon"
-                className="remove-icon"
-                onClick={() => removeOption(index)}
-              />
-            </div>
-          ))}
-        </div>
-        <div className="button-group">
-          <button className="submit-btn" onClick={handleSubmit}>
-            Add Field
-          </button>
-          <button className="reset-btn" onClick={resetForm}>
-            Reset
-          </button>
-        </div>
+            <img
+              src={close}
+              alt="remove-icon"
+              className="remove-icon"
+              onClick={() => removeOption(index)}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="button-group">
+        <button className="submit-btn" onClick={handleSubmit}>
+          {isUpdateMode ? "Update" : "Add Field"}
+        </button>
+        <button className="reset-btn" onClick={resetForm}>
+          Reset
+        </button>
       </div>
     </div>
   );
