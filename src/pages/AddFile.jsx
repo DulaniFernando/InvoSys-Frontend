@@ -58,7 +58,7 @@ function AddFile() {
         <input
           type="file"
           id="fileElem"
-          accept="image/*"
+          accept="image/*,application/pdf"
           onChange={handleFileChange}
           className="hidden"
         />

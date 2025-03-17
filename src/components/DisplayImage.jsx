@@ -1,34 +1,36 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 
-const UploadedImage = () => {
-  const [imageUrl, setImageUrl] = useState("");
+const UploadedFile = () => {
+  const [fileUrl, setFileUrl] = useState("");
+  const [fileType, setFileType] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const fetchImage = async () => {
+    const fetchFile = async () => {
       try {
-        const response = await axios.get("http://localhost:8000/upload/image", {
-          responseType: "blob", // Ensure response is treated as an image file
+        const response = await axios.get("http://localhost:8000/upload/file", {
+          responseType: "blob", // Ensure response is treated as a file
         });
 
-        const imageObjectUrl = URL.createObjectURL(response.data);
-        setImageUrl(imageObjectUrl);
+        const fileObjectUrl = URL.createObjectURL(response.data);
+        setFileUrl(fileObjectUrl);
+        setFileType(response.data.type); // Get MIME type
       } catch (error) {
-        console.error("Error fetching image:", error);
-        setError("Failed to load image.");
+        console.error("Error fetching file:", error);
+        setError("Failed to load file.");
       } finally {
         setLoading(false);
       }
     };
 
-    fetchImage();
+    fetchFile();
 
     return () => {
       // Cleanup: Revoke the object URL when component unmounts
-      if (imageUrl) {
-        URL.revokeObjectURL(imageUrl);
+      if (fileUrl) {
+        URL.revokeObjectURL(fileUrl);
       }
     };
   }, []);
@@ -36,22 +38,30 @@ const UploadedImage = () => {
   return (
     <div className="flex flex-col items-center justify-center p-4">
       <h2 className="text-xl font-semibold text-gray-800 mb-4">
-        Uploaded Image
+        Uploaded File
       </h2>
 
       {loading ? (
-        <p className="text-gray-600">Loading image...</p>
+        <p className="text-gray-600">Loading file...</p>
       ) : error ? (
         <p className="text-red-600">{error}</p>
-      ) : (
+      ) : fileType.includes("image") ? (
         <img
-          src={imageUrl}
+          src={fileUrl}
           alt="Uploaded"
           className="w-full max-w-lg rounded-lg shadow-md border border-gray-300"
         />
+      ) : fileType === "application/pdf" ? (
+        <iframe
+          src={fileUrl}
+          title="Uploaded PDF"
+          className="w-full max-w-lg h-96 border border-gray-300"
+        />
+      ) : (
+        <p className="text-gray-600">Unsupported file format</p>
       )}
     </div>
   );
 };
 
-export default UploadedImage;
+export default UploadedFile;

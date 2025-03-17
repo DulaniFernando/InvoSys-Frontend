@@ -5,6 +5,7 @@ import UploadedImage from "../components/DisplayImage";
 
 const Approvals = () => {
   const [formData, setFormData] = useState({});
+  const [tableData, setTableData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [message, setMessage] = useState("");
@@ -14,7 +15,8 @@ const Approvals = () => {
     const fetchData = async () => {
       try {
         const response = await axios.get("http://localhost:8000/upload");
-        setFormData(response.data); // Assuming response.data is an object of key-value pairs
+        setFormData(response.data.extracted_text || {});
+        setTableData(response.data.table_data || []);
       } catch (error) {
         console.error("Error fetching data:", error);
         setMessage("Failed to load data.");
@@ -26,12 +28,20 @@ const Approvals = () => {
     fetchData();
   }, []);
 
-  // Handle input changes
+  // Handle input changes for key-value pairs
   const handleChange = (e, key) => {
+    const sanitizedValue = e.target.value.replace(/["',]/g, "");
     setFormData({
       ...formData,
-      [key]: e.target.value,
+      [key]: sanitizedValue,
     });
+  };
+
+  // Handle table input changes
+  const handleTableChange = (e, rowIndex, colIndex) => {
+    const updatedTable = [...tableData];
+    updatedTable[rowIndex][colIndex] = e.target.value;
+    setTableData(updatedTable);
   };
 
   // Handle form submission
@@ -39,7 +49,26 @@ const Approvals = () => {
     e.preventDefault();
     try {
       setUpdating(true);
-      await axios.post("http://localhost:8000/approve", formData);
+      const payload = {
+        ...formData, // Extracted text data
+        DocDate: formData.DocDate?.replace(/-/g, ""), // Convert YYYY-MM-DD to YYYYMMDD
+        DocDueDate: formData.DocDueDate?.replace(/-/g, ""),
+        TaxDate: formData.TaxDate?.replace(/-/g, ""),
+        DocumentLines: tableData.map((row) => ({
+          ...row,
+          Quantity: parseFloat(row.Quantity),
+          Price: parseFloat(row.Price),
+          LineTotal: parseFloat(row.LineTotal),
+        })),
+      };
+
+      console.log("Submitting JSON:", JSON.stringify(payload, null, 2));
+
+      const response = await axios.post(
+        "http://localhost:8000/approve",
+        payload
+      );
+      console.log("Response:", response.data);
       setMessage("Approval updated successfully!");
     } catch (error) {
       console.error("Error updating approval:", error);
@@ -48,7 +77,6 @@ const Approvals = () => {
       setUpdating(false);
     }
   };
-
   return (
     <div className="flex min-h-screen bg-gray-100">
       <Sidebar />
@@ -64,18 +92,56 @@ const Approvals = () => {
             className="bg-white shadow-md rounded-lg p-6 w-full max-w-3xl"
           >
             <div className="space-y-4">
-              {Object.keys(formData).map((key) => (
-                <div key={key} className="flex flex-col">
-                  <label className="text-gray-700 font-semibold">{key}</label>
-                  <input
-                    type="text"
-                    value={formData[key]}
-                    onChange={(e) => handleChange(e, key)}
-                    className="border border-gray-300 p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-              ))}
+              {Object.keys(formData).map((key) => {
+                // Sanitize label by removing special characters
+                const sanitizedLabel = key.replace(/["',]/g, "");
+
+                return (
+                  <div key={key} className="flex flex-col">
+                    <label className="text-gray-700 font-semibold">
+                      {sanitizedLabel}
+                    </label>
+                    <input
+                      type="text"
+                      value={formData[key]}
+                      onChange={(e) => handleChange(e, key)}
+                      className="border border-gray-300 p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                );
+              })}
             </div>
+
+            <h2 className="text-2xl font-bold text-gray-800 mt-6">
+              Table Data
+            </h2>
+            {tableData.length > 0 ? (
+              <table className="w-full border-collapse border border-gray-300 mt-4">
+                <tbody>
+                  {tableData.map((row, rowIndex) => (
+                    <tr key={rowIndex} className="border border-gray-300">
+                      {Object.keys(row).map((colIndex) => (
+                        <td
+                          key={colIndex}
+                          className="border border-gray-300 p-2"
+                        >
+                          <input
+                            type="text"
+                            value={row[colIndex]}
+                            onChange={(e) =>
+                              handleTableChange(e, rowIndex, colIndex)
+                            }
+                            className="w-full border border-gray-300 p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p className="text-gray-600">No table data available.</p>
+            )}
 
             <button
               type="submit"
