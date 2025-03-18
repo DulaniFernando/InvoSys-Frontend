@@ -5,18 +5,19 @@ import ErrorCountPie from "../components/ErrorCountPie";
 import UserErrors from "../components/UserErros"; // Import the new User Error Chart
 import Navbar from "../components/Navbar";
 import ErrorSummary from "../components/ErrorSummary";
+import InvoiceLog from "../components/InvoiceLog";
 
 const AdminErrorDashboard = () => {
   const [errorData, setErrorData] = useState([]);
   const [errorDataType, setErrorDataType] = useState([]);
   const [errorSummaryData, setErrorSummaryData] = useState(null);
+  const [invoiceLogData, setInvoiceLogData] = useState([]);
 
   return (
     <div className="flex">
       {/* Sidebar (Navbar) - Fixed to the left */}
-      
-        <Navbar />
-      
+
+      <Navbar />
 
       {/* Main Content - Add left padding to avoid overlap */}
       <div className="flex-1 p-6 ml-[320px]">
@@ -25,6 +26,7 @@ const AdminErrorDashboard = () => {
             setErrorData={setErrorData}
             setErrorDataType={setErrorDataType}
             setErrorSummaryData={setErrorSummaryData}
+            setInvoiceLogData={setInvoiceLogData}
           />
         </div>
 
@@ -34,14 +36,14 @@ const AdminErrorDashboard = () => {
         </div>
 
         {/* New layout: User Error Chart on the left, Pie Charts on the right */}
-        <div className="flex justify-between mt-6 space-x-6">
-          {/* User Error Chart (Left) */}
-          <div className="w-full max-w-[500px]">
+        <div className="flex justify-between mt-6 w-full">
+          <div className="flex-1 mr-6 space-y-6">
+            <InvoiceLog data={invoiceLogData} />
             <UserErrors />
           </div>
 
           {/* Error Count & Type Pie Charts (Right) */}
-          <div className="w-full max-w-[400px] flex flex-col space-y-6">
+          <div className="flex flex-col space-y-6 max-w-[400px]">
             <ErrorCountPie data={errorData} />
             <ErrorTypePie data={errorDataType} />
           </div>

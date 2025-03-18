@@ -16,6 +16,7 @@ import Approvals from "./pages/Approvals";
 import UploadPhoto from "./pages/UploadPhot";
 import AdminErrorDashboard from "./pages/AdminErrorDashboard";
 import ErrorLog from "./pages/AdminErrorLog";
+import SqsTest from "./pages/sqstest";
 
 function App() {
   return (
@@ -43,6 +44,7 @@ function App() {
           <Route path="/admin/error-dashboard" element={<AdminErrorDashboard />} />
           <Route path="/error-dashboard" element={<ErrorDashboard />} />
           <Route path="/admin/error-log" element={<ErrorLog />} />
+          <Route path="/sqs" element={<SqsTest />} />
         </Routes>
       </Router>
     </>

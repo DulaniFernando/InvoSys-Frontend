@@ -37,14 +37,25 @@ const ErrorChart = () => {
   }, []);
 
   return (
-    <div className="p-6 bg-white shadow-lg rounded-2xl transition-all hover:shadow-2xl hover:scale-105 overflow-x-auto">
+    <div
+      className="p-6 bg-white shadow-lg rounded-2xl transition-all hover:shadow-2xl hover:scale-102 overflow-x-auto"
+      style={{
+        height: "450px",
+        minHeight: "350px",
+        border: "1px solid #D3D3D3", // Border around the component
+        borderRadius: "0.75rem", // Slightly rounded corners
+        boxSizing: "border-box", // Prevents border from increasing component size
+        boxShadow: "0 0 10px rgba(0,0,0,0.5)", // Adds shadow to the component
+      }}
+    >
       <h2 className="text-xl font-bold mb-4 text-center text-gray-800">
         User Error Breakdown
       </h2>
 
       {/* Fixed width for the chart, allowing horizontal scrolling */}
-      <div className="w-[800px]">
-        <ResponsiveContainer width="100%" height={400}>
+
+      <div className="bg-gray-50 p-4 rounded-xl shadow-inner">
+        <ResponsiveContainer width="100%" height={300}>
           <BarChart
             data={errorData}
             margin={{ top: 20, right: 30, left: 20, bottom: 50 }} // Extra bottom space for labels
