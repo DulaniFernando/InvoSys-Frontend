@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api"; // Import the secured axios instance
 import "../styles/AddFile.css";
+import uploadIcon from "../assets/btn-33.svg";
 
 function AddFile() {
   const [file, setFile] = useState(null);
@@ -66,18 +67,14 @@ function AddFile() {
           htmlFor="fileElem"
           className="flex flex-col items-center justify-center h-full"
         >
-          <img
-            src="upload_icon.png"
-            alt="Upload Icon"
-            className="w-16 h-16 mb-4"
-          />
+          <img src={uploadIcon} alt="Upload Icon" className="w-16 h-16 mb-4" />
           <span className="text-gray-600 text-base">Upload Invoice</span>
         </label>
       </div>
       <button
         onClick={handleUpload}
         disabled={uploading}
-        className="bg-[#5F6F65] text-white rounded-[15px] w-[350px] h-[60px] cursor-pointer transition-colors duration-300 hover:bg-[#99B2C6]"
+        className="bg-[#5F6F65] text-white rounded-[15px] w-[350px] h-[70px] cursor-pointer transition-colors duration-300 hover:bg-[#99B2C6] block mx-auto mt-6"
       >
         {uploading ? "Uploading..." : "Upload"}
       </button>

@@ -40,22 +40,13 @@ function App() {
   };
 
   return (
-    <div style={{ textAlign: "center", marginTop: "50px" }}>
-      <h1>QR Code Photo Upload</h1>
-      <div>
-        // Replace with actual domain
-        <QRCode value={uploadUrl} size={256} />
-      </div>
-      <div style={{ marginTop: "20px" }}>
-        <h2>Upload Photo</h2>
-        <input
-          type="file"
-          accept="image/*"
-          capture="environment"
-          onChange={handleFileChange}
-        />
-        <button onClick={handleUpload}>Upload</button>
-        {uploadStatus && <p>{uploadStatus}</p>}
+    <div className="bg-[#C9DAC0] w-[420px] h-[600px] rounded-[15px] p-4 shadow-lg justify-center items-center">
+      <h2>Capture the Invoice</h2>
+      <p className="text-[#526D82] text-[14px] font-semibold">
+        Scan the QR code from your phone to capture the image
+      </p>
+      <div className="flex justify-center items-center mt-30">
+        <QRCode value={uploadUrl} size={256} bgColor="transparent" />
       </div>
     </div>
   );

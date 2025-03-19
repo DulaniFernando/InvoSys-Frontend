@@ -55,7 +55,7 @@ ${
         </li>
         <li>
           <NavLink
-            to="/Approvals"
+            to="/error-dashboard"
             className={({ isActive }) =>
               `block text-[18px] font-bold transition flex items-center justify-center rounded-[15px] 
 ${

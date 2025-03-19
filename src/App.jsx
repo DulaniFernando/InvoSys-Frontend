@@ -22,14 +22,11 @@ function App() {
     <>
       <Router>
         <Routes>
-          
           <Route path="/" element={<Login />} />
-          <Route path="/admin/" element={<AdminDashboard />} />
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/forgot_password" element={<Forgot_password />} />
           <Route path="/addfile" element={<AddFile />} />
           <Route path="/admin/viewFiles" element={<UploadedFiles />} />
-          {/* <Route path="/createfolder" element={<CreateFolder />} />
-          <Route path="/addfiletofolder" element={<AddFileToFolder />} /> */}
           <Route path="/admin/add-field" element={<AdminAddField />} />
           <Route path="/home" element={<Dashboard />} />
           <Route path="/otp" element={<Otp />} />
@@ -40,8 +37,10 @@ function App() {
           <Route path="/upload-history" element={<UploadHistory />} />
           <Route path="/approvals" element={<Approvals />} />
           <Route path="/upload-photo" element={<UploadPhoto />} />
-          <Route path="/admin/error-dashboard" element={<AdminErrorDashboard />} />
-          <Route path="/error-dashboard" element={<ErrorDashboard />} />
+          <Route
+            path="/admin/error-dashboard"
+            element={<AdminErrorDashboard />}
+          />
           <Route path="/admin/error-log" element={<ErrorLog />} />
         </Routes>
       </Router>

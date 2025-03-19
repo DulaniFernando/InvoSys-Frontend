@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import ErrorTypePie from "../components/ErrorTypePie";
 import UserSelection from "../components/UserSelection";
 import ErrorCountPie from "../components/ErrorCountPie";
-import Navbar from "../components/Navbar";
+import SideBar from "../components/SidebarUser";
 import ErrorSummary from "../components/ErrorSummary";
 import InvoiceLog from "../components/InvoiceLog";
 
@@ -15,7 +15,7 @@ const ErrorDashboard = () => {
   return (
     <div className="flex">
       {/* Sidebar (Navbar) */}
-      <Navbar />
+      <SideBar />
 
       {/* Main Content */}
       <div className="flex-1 p-6 ml-[320px]">
