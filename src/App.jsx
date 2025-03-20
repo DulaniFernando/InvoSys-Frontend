@@ -43,7 +43,7 @@ function App() {
           <Route path="/upload-photo" element={<UploadPhoto />} />
           <Route path="/admin/error-dashboard" element={<AdminErrorDashboard />} />
           <Route path="/error-dashboard" element={<ErrorDashboard />} />
-          <Route path="/admin/error-log" element={<ErrorLog />} />
+          <Route path="/admin/error-dashboard/error-log" element={<ErrorLog />} />
           <Route path="/sqs" element={<SqsTest />} />
         </Routes>
       </Router>
