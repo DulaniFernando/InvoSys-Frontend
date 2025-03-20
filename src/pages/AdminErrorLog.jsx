@@ -39,7 +39,7 @@ const ErrorLog = () => {
   return (
     <div className="relative p-6 bg-gray-100 min-h-screen">
       {showFilterOptions && (
-        <div className="fixed inset-0 bg-black bg-opacity-30 backdrop-blur-sm z-20"></div>
+        <div className="fixed inset-0  bg-opacity-30 backdrop-blur-sm z-20"></div>
       )}
       <h1 className="text-3xl font-bold mb-4">Error Log</h1>
       <div className="flex justify-between items-center mb-4">
@@ -85,52 +85,98 @@ const ErrorLog = () => {
         </div>
       </div>
       {showFilterOptions && (
-        <div className="fixed top-0 right-0 h-full w-80 bg-white shadow-lg p-6 z-30 overflow-y-auto">
-          <button
-            className="absolute top-4 right-4 text-xl"
-            onClick={() => setShowFilterOptions(false)}
-          >
-            ×
-          </button>
-          <h2 className="text-lg font-semibold mb-4">Sort & Filter</h2>
-          <label className="block mb-2">
-            User ID:
-            <input
-              type="text"
-              className="border rounded p-1 w-full"
-              value={selectedUser}
-              onChange={(e) => setSelectedUser(e.target.value)}
-            />
-          </label>
-          <label className="block mb-2">
-            Start Date:
-            <input
-              type="date"
-              className="border rounded p-1 w-full"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-            />
-          </label>
-          <label className="block mb-2">
-            End Date:
-            <input
-              type="date"
-              className="border rounded p-1 w-full"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-            />
-          </label>
-          <button
-            className="w-full bg-black text-white rounded py-2 mt-4"
-            onClick={() => {
-              fetchErrors();
-              setShowFilterOptions(false);
-            }}
-          >
-            Apply
-          </button>
-        </div>
+        <>
+          {/* 
+      1) Removed bg-black & replaced with a semi-transparent white + blur 
+      2) Kept z-20 so it sits behind the pop-out 
+    */}
+          <div className="fixed inset-0 bg-white-0.01 backdrop-blur-sm z-20"></div>
+
+          {/* 
+      Pop-out container 
+      (Same size as your original: w-80, p-6, etc. Adjust if you like) 
+    */}
+          <div className="fixed top-0 right-0 h-full w-80 bg-white shadow-lg p-6 z-30 overflow-y-auto">
+            <button
+              className="absolute top-4 right-4 text-xl"
+              onClick={() => setShowFilterOptions(false)}
+            >
+              ×
+            </button>
+            <h2 className="text-lg font-semibold mb-4">Sort & Filter</h2>
+
+            {/* User ID Filter */}
+            <label className="block mb-2">
+              User ID:
+              <input
+                type="text"
+                className="border rounded p-1 w-full"
+                value={selectedUser}
+                onChange={(e) => setSelectedUser(e.target.value)}
+              />
+            </label>
+
+            {/* Start & End Date Filters */}
+            <label className="block mb-2">
+              Start Date:
+              <input
+                type="date"
+                className="border rounded p-1 w-full"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+              />
+            </label>
+            <label className="block mb-2">
+              End Date:
+              <input
+                type="date"
+                className="border rounded p-1 w-full"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+              />
+            </label>
+
+            {/* Status Filter (All, Resolved, Unresolved) */}
+            <label className="block mb-2">
+              Status:
+              <select
+                className="border rounded p-1 w-full"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+              >
+                <option value="all">All</option>
+                <option value="resolved">Resolved</option>
+                <option value="unresolved">Unresolved</option>
+              </select>
+            </label>
+
+            {/* Clear & Apply Buttons */}
+            <div className="flex space-x-2 mt-4">
+              <button
+                className="w-full bg-gray-300 text-black rounded py-2"
+                onClick={() => {
+                  setSelectedUser("");
+                  setStartDate("");
+                  setEndDate("");
+                  setFilter("all");
+                }}
+              >
+                Clear
+              </button>
+              <button
+                className="w-full bg-black text-white rounded py-2"
+                onClick={() => {
+                  fetchErrors();
+                  setShowFilterOptions(false);
+                }}
+              >
+                Apply
+              </button>
+            </div>
+          </div>
+        </>
       )}
+
       <div className="bg-white p-4 rounded-lg shadow">
         <table className="w-full border-collapse">
           <thead>
