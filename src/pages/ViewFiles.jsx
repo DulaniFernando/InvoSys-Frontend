@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Navbar from "../components/Navbar";
+import "../styles/ViewFile.css";
+
 
 function UploadedFiles() {
   const [files, setFiles] = useState([]);
@@ -9,18 +11,16 @@ function UploadedFiles() {
   const [error, setError] = useState("");
   const [sortBy, setSortBy] = useState("upload_date");
   const [order, setOrder] = useState("desc");
+  const [searchTerm, setSearchTerm] = useState("");
 
   const navigate = useNavigate();
 
   const fetchFiles = async (sortBy, order) => {
     setLoading(true);
     try {
-      const response = await axios.get(
-        `http://localhost:8000/files/uploadedfiles`,
-        {
-          params: { sort_by: sortBy, order },
-        }
-      );
+      const response = await axios.get("http://localhost:8000/uploadedfiles", {
+        params: { sort_by: sortBy, order },
+      });
       setFiles(response.data);
     } catch (err) {
       setError("Failed to fetch files");
@@ -35,13 +35,12 @@ function UploadedFiles() {
   }, [sortBy, order]);
 
   const handleDelete = async (fileId) => {
-    if (!window.confirm("Are you sure you want to delete this file?")) return;
+    const confirmDelete = window.confirm("Are you sure you want to delete this file?");
+    if (!confirmDelete) return;
 
     try {
-      await axios.delete(`http://localhost:8000/files/deletefile/${fileId}`);
-      setFiles((prevFiles) =>
-        prevFiles.filter((file) => file.file_id !== fileId)
-      );
+      await axios.delete(`http://localhost:8000/deletefile/${fileId}`);
+      setFiles((prevFiles) => prevFiles.filter((file) => file.file_id !== fileId));
     } catch (err) {
       console.error("Error deleting file:", err);
       setError("Failed to delete the file");
@@ -50,10 +49,9 @@ function UploadedFiles() {
 
   const handleDownload = async (fileId) => {
     try {
-      const response = await axios.get(
-        `http://localhost:8000/download/${fileId}`,
-        { responseType: "blob" }
-      );
+      const response = await axios.get(`http://localhost:8000/download/${fileId}`, {
+        responseType: "blob",
+      });
 
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement("a");
@@ -72,6 +70,11 @@ function UploadedFiles() {
     }
   };
 
+  //  Filter files based on search term
+  const filteredFiles = files.filter((file) =>
+    file.filename.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div className="flex bg-[#DDE6ED] min-h-screen font-sans ml-[320px] ">
       {/* Sidebar */}
@@ -89,17 +92,22 @@ function UploadedFiles() {
         >
           Add File
         </button>
-        <br />
-        <br />
+        <br /><br />
 
-        {/* Sorting Options */}
-        <div className="flex items-center gap-4 justify-center mb-6">
-          <label className="text-lg font-bold text-black">Sort by:</label>
-          <select
-            className="px-3 py-2 text-white bg-[#27374D] rounded-md border border-gray-300 focus:outline-none focus:border-green-500 transition"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-          >
+       {/*SEARCH*/} 
+
+        <input
+  type="text"
+  placeholder="Search files..."
+  value={searchTerm}
+  onChange={(e) => setSearchTerm(e.target.value)}
+  className="w<-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200 ease-in-out"
+/>
+
+       {/*sorting*/}
+        <div className="sort-container">
+          <label>Sort by:</label>
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
             <option value="upload_date">Upload Date</option>
             <option value="filename">Filename</option>
           </select>
@@ -120,11 +128,9 @@ function UploadedFiles() {
             Loading...
           </p>
         ) : error ? (
-          <p className="text-center text-lg text-red-500 mt-6">{error}</p>
-        ) : files.length === 0 ? (
-          <p className="text-center text-lg text-red-400 mt-6">
-            No files uploaded yet.
-          </p>
+          <p>{error}</p>
+        ) : filteredFiles.length === 0 ? (
+          <p>No matching files found.</p>
         ) : (
           <table className="w-full border-collapse mt-6">
             <thead>
@@ -136,29 +142,14 @@ function UploadedFiles() {
               </tr>
             </thead>
             <tbody>
-              {files.map((file) => (
-                <tr
-                  key={file.file_id}
-                  className="border-b border-gray-200 hover:bg-[#3b5998] transition cursor-pointer"
-                >
-                  <td className="p-3 text-black">{file.file_id}</td>
-                  <td className="p-3 text-black">{file.filename}</td>
-                  <td className="p-3 text-black">
-                    {new Date(file.upload_date).toLocaleString()}
-                  </td>
-                  <td className="p-3">
-                    <button
-                      className="bg-blue-600 text-white px-3 py-1 rounded-md hover:bg-blue-700 transition"
-                      onClick={() => handleDownload(file.file_id)}
-                    >
-                      Download
-                    </button>
-                    <button
-                      className="bg-red-600 text-white px-3 py-1 ml-2 rounded-md hover:bg-red-700 transition"
-                      onClick={() => handleDelete(file.file_id)}
-                    >
-                      Delete
-                    </button>
+              {filteredFiles.map((file) => (
+                <tr key={file.file_id}>
+                  <td>{file.file_id}</td>
+                  <td>{file.filename}</td>
+                  <td>{new Date(file.upload_date).toLocaleString()}</td>
+                  <td>
+                    <button onClick={() => handleDownload(file.file_id)}>Download</button>
+                    <button onClick={() => handleDelete(file.file_id)}>Delete</button>
                   </td>
                 </tr>
               ))}
