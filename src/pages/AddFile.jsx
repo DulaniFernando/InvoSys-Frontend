@@ -27,7 +27,7 @@ function AddFile() {
     try {
       setUploading(true);
       setMessage("");
-      const response = await axios.post("http://localhost:8000/files/uploadfile", formData, {
+      const response = await axios.post("http://localhost:8000/uploadfile", formData, {
         headers: { "Content-Type": "multipart/form-data",
           //'Access-Control-Allow-Origin' : '*',
          },

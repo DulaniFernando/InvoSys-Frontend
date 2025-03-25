@@ -10,6 +10,7 @@ import Dashboard from "./pages/Dashboard";
 import AddUser from "./pages/Add_user";
 import ResetPassword from "./pages/ResetPassword";
 import ErrorDashboard from "./pages/ErrorDashboard";
+import FileManager from "./pages/AddToFolder";
 
 function App() {
   return (
@@ -21,14 +22,15 @@ function App() {
           <Route path="/forgot_password" element={<Forgot_password />} />
           <Route path="/addfile" element={<AddFile />} />
           <Route path="/uploadedFiles" element={<UploadedFiles />} />
-          {/* <Route path="/createfolder" element={<CreateFolder />} />
-          <Route path="/addfiletofolder" element={<AddFileToFolder />} /> */}
+          <Route path="/createfolder" element={<CreateFolder />} />
+          <Route path="/addfiletofolder" element={<AddFileToFolder />} /> 
           <Route path="/add-field" element={<AdminAddField />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/otp" element={<Otp />} />
           <Route path="/add_user" element={<AddUser />} />
           <Route path="/reset_password" element={<ResetPassword />} />
           <Route path="/error-dashboard" element={<ErrorDashboard />} />
+          <Route path="/file-manager" element={<FileManager />} />
         </Routes>
       </Router>
     </>

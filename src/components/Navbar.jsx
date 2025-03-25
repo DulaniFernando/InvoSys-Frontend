@@ -7,14 +7,9 @@ const Navbar = () => {
 
   return (
     <>
-      {/* Menu Button */}
-      <button className="menu-btn" onClick={() => setIsOpen(!isOpen)}>
-        ☰
-      </button><br></br><br></br>
 
       {/* Sidebar */}
       <nav className={`navbar ${isOpen ? "open" : ""}`}>
-        <button className="close-btn" onClick={() => setIsOpen(false)}>✖</button><br></br><br></br><br></br><br></br>
         <div className="logo">MENU</div>
         <ul className="navlink">
           <li>

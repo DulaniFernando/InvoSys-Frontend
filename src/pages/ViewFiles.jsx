@@ -4,19 +4,21 @@ import axios from "axios";
 import Navbar from "../components/Navbar";
 import "../styles/ViewFile.css";
 
+
 function UploadedFiles() {
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [sortBy, setSortBy] = useState("upload_date");
   const [order, setOrder] = useState("desc");
+  const [searchTerm, setSearchTerm] = useState("");
 
   const navigate = useNavigate();
 
   const fetchFiles = async (sortBy, order) => {
     setLoading(true);
     try {
-      const response = await axios.get(`http://localhost:8000/files/uploadedfiles`, {
+      const response = await axios.get("http://localhost:8000/uploadedfiles", {
         params: { sort_by: sortBy, order },
       });
       setFiles(response.data);
@@ -34,22 +36,21 @@ function UploadedFiles() {
 
   const handleDelete = async (fileId) => {
     const confirmDelete = window.confirm("Are you sure you want to delete this file?");
-    if (!confirmDelete) return; // Stop execution if user cancels
-  
+    if (!confirmDelete) return;
+
     try {
-      await axios.delete(`http://localhost:8000/files/deletefile/${fileId}`);
+      await axios.delete(`http://localhost:8000/deletefile/${fileId}`);
       setFiles((prevFiles) => prevFiles.filter((file) => file.file_id !== fileId));
     } catch (err) {
       console.error("Error deleting file:", err);
       setError("Failed to delete the file");
     }
   };
-  
 
   const handleDownload = async (fileId) => {
     console.log("Downloading file with ID:", fileId);
     try {
-      const response = await axios.get(`http://localhost:8000/files/download/${fileId}`, {
+      const response = await axios.get(`http://localhost:8000/download/${fileId}`, {
         responseType: "blob",
       });
 
@@ -70,6 +71,11 @@ function UploadedFiles() {
     }
   };
 
+  //  Filter files based on search term
+  const filteredFiles = files.filter((file) =>
+    file.filename.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div>
       <Navbar />
@@ -78,9 +84,20 @@ function UploadedFiles() {
 
         <button className="add-file-button" onClick={() => navigate("/addfile")}>
           Add File
-        </button><br></br><br></br>
+        </button>
+        <br /><br />
 
-        
+       {/*SEARCH*/} 
+
+        <input
+  type="text"
+  placeholder="Search files..."
+  value={searchTerm}
+  onChange={(e) => setSearchTerm(e.target.value)}
+  className="w<-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200 ease-in-out"
+/>
+
+       {/*sorting*/}
         <div className="sort-container">
           <label>Sort by:</label>
           <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
@@ -99,8 +116,8 @@ function UploadedFiles() {
           <p>Loading...</p>
         ) : error ? (
           <p>{error}</p>
-        ) : files.length === 0 ? (
-          <p>No files uploaded yet.</p>
+        ) : filteredFiles.length === 0 ? (
+          <p>No matching files found.</p>
         ) : (
           <table className="files-table">
             <thead>
@@ -112,7 +129,7 @@ function UploadedFiles() {
               </tr>
             </thead>
             <tbody>
-              {files.map((file) => (
+              {filteredFiles.map((file) => (
                 <tr key={file.file_id}>
                   <td>{file.file_id}</td>
                   <td>{file.filename}</td>
