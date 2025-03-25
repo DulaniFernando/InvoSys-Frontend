@@ -1,1 +1,7 @@
 @import "tailwindcss";
+body {
+  font-family: "Nunito", serif;
+  font-optical-sizing: auto;
+  font-weight: bold;
+  font-style: normal;
+}

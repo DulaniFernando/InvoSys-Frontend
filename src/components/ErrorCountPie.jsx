@@ -12,27 +12,26 @@ const ErrorCountPie = ({ data }) => {
     if (active && payload && payload.length) {
       return (
         <div
-          className="p-2 rounded-lg shadow-lg text-white"
+          className="p-2 rounded-lg shadow-lg text-black"
           style={{
-            backgroundColor: "white", // Background color of the tooltip
-            border: "1px solid #000", // Border color of the tooltip
-            fontSize: "12px", // Tooltip font size
-            fontWeight: "bold", // Tooltip font weight
-            textAlign: "center", // Center the text inside tooltip
-            borderRadius: "0.5rem", // Rounded corners of the tooltip
-            padding: "0.2rem", // Padding inside the tooltip
-            opacity: "0.9", // Tooltip opacity
-            pointerEvents: "none", // Prevents tooltip from blocking interactions
+            backgroundColor: "white",
+            border: "1px solid #000",
+            fontSize: "12px",
+            fontWeight: "bold",
+            textAlign: "center",
+            borderRadius: "0.5rem",
+            padding: "0.2rem",
+            opacity: "0.9",
+            pointerEvents: "none",
           }}
         >
           <p className="mb-1">
-            <strong>{payload[0].name}</strong>: {payload[0].value}
-            {/* Display the name and value of the hovered slice */}
+            {payload[0].payload.name}: {payload[0].value}
           </p>
         </div>
       );
     }
-    return null; // Return null if the tooltip is not active
+    return null;
   };
 
   // Pie chart rendering with reusable label rendering logic
@@ -62,13 +61,20 @@ const ErrorCountPie = ({ data }) => {
     );
   };
 
+  // Check if data is empty or has no valid entries for errors
+  const hasData = data && data.some(entry => entry.value > 0); // Check if there's data with value greater than 0
+
   return (
     <div
-      className="flex flex-col items-center p-6 bg-white w-full max-w-md box-border"
+      className="flex flex-col items-center p-6 bg-white w-full max-w-md box-border transform transition-all duration-300 hover:scale-102 shadow-lg"
       style={{
-        width: "fit-content", // Ensures the border only wraps the content
-        maxWidth: "100%", // Prevents the component from expanding beyond its container
-        border: "1px solid black", // Border around the component
+        width: "100%", // Ensures the border only wraps the content
+        minWidth: "400px", // Minimum width for the component
+        height: "450px", // Ensures the border only wraps the content vertically
+        minHeight: "350px", // Minimum height for the component to prevent shriinkage
+        // width: "fit-content", // Ensures the border only wraps the content (just in case responisveness go case)
+        // maxWidth: "100%", // Prevents the component from expanding beyond its container
+        border: "1px solid #D3D3D3", // Border around the component
         borderRadius: "0.75rem", // Slightly rounded corners
         boxSizing: "border-box", // Prevents border from increasing component size
         boxShadow: "0 0 10px rgba(0,0,0,0.5)", // Adds shadow to the component
@@ -77,7 +83,7 @@ const ErrorCountPie = ({ data }) => {
       <h2
         className="text-lg md:text-xl font-bold text-gray-700 font-nunito"
         style={{
-          marginBottom: "1rem", // Space below the heading
+          marginBottom: "0.1rem", // Space below the heading
           textAlign: "center", // Center-align the heading
           textShadow: "1px 1px 1px rgba(0,0,0,0.5)", // Slight shadow effect on the heading
         }}
@@ -85,7 +91,7 @@ const ErrorCountPie = ({ data }) => {
         Error Resolution Overview
       </h2>
 
-      {data.length > 0 ? (
+      {hasData ? (
         <PieChart width={400} height={350} className="mt-4">
           <Pie
             data={data} // Pass the error data to Pie chart
@@ -110,7 +116,8 @@ const ErrorCountPie = ({ data }) => {
               />
             ))}
           </Pie>
-          <Tooltip content={CustomTooltip} />          {/* Custom tooltip displayed on hover */}
+          <Tooltip content={CustomTooltip} />{" "}
+          {/* Custom tooltip displayed on hover */}
           <Legend
             iconSize={14} // Size of the legend icons
             layout="horizontal" // Layout of the legend
@@ -119,7 +126,7 @@ const ErrorCountPie = ({ data }) => {
           />
         </PieChart>
       ) : (
-        <p className="text-lg text-center text-gray-600">No data available</p>
+        <p className="text-lg text-center text-gray-600">No errors recorded</p>
       )}
     </div>
   );

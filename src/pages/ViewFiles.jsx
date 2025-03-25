@@ -32,7 +32,7 @@ function UploadedFiles() {
 
   useEffect(() => {
     fetchFiles(sortBy, order);
-  }, [sortBy, order]); // Refetch data when sortBy or order changes
+  }, [sortBy, order]);
 
   const handleDelete = async (fileId) => {
     const confirmDelete = window.confirm("Are you sure you want to delete this file?");
@@ -48,7 +48,6 @@ function UploadedFiles() {
   };
 
   const handleDownload = async (fileId) => {
-    console.log("Downloading file with ID:", fileId);
     try {
       const response = await axios.get(`http://localhost:8000/download/${fileId}`, {
         responseType: "blob",
@@ -77,12 +76,20 @@ function UploadedFiles() {
   );
 
   return (
-    <div>
+    <div className="flex bg-[#DDE6ED] min-h-screen font-sans ml-[320px] ">
+      {/* Sidebar */}
       <Navbar />
-      <div className="uploaded-files-container">
-        <h2>Uploaded Files</h2>
 
-        <button className="add-file-button" onClick={() => navigate("/addfile")}>
+      {/* Main Content */}
+      <div className="ml-60 flex-1 p-8 bg-white/90 rounded-xl shadow-lg w-full max-w-none">
+        <h2 className="text-center text-3xl font-semibold text-black mb-6 tracking-wide">
+          Uploaded Files
+        </h2>
+
+        <button
+          className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition"
+          onClick={() => navigate("/addfile")}
+        >
           Add File
         </button>
         <br /><br />
@@ -105,27 +112,33 @@ function UploadedFiles() {
             <option value="filename">Filename</option>
           </select>
 
-          <label>Order:</label>
-          <select value={order} onChange={(e) => setOrder(e.target.value)}>
+          <label className="text-lg font-bold text-black">Order:</label>
+          <select
+            className="px-3 py-2 text-white bg-[#27374D] rounded-md border border-gray-300 focus:outline-none focus:border-green-500 transition"
+            value={order}
+            onChange={(e) => setOrder(e.target.value)}
+          >
             <option value="asc">Ascending</option>
             <option value="desc">Descending</option>
           </select>
         </div>
 
         {loading ? (
-          <p>Loading...</p>
+          <p className="text-center text-lg font-semibold text-blue-500 mt-6">
+            Loading...
+          </p>
         ) : error ? (
           <p>{error}</p>
         ) : filteredFiles.length === 0 ? (
           <p>No matching files found.</p>
         ) : (
-          <table className="files-table">
+          <table className="w-full border-collapse mt-6">
             <thead>
-              <tr>
-                <th>File ID</th>
-                <th>Filename</th>
-                <th>Upload Date</th>
-                <th>Actions</th>
+              <tr className="bg-[#27374D] text-white text-lg font-semibold">
+                <th className="p-3 text-left">File ID</th>
+                <th className="p-3 text-left">Filename</th>
+                <th className="p-3 text-left">Upload Date</th>
+                <th className="p-3 text-left">Actions</th>
               </tr>
             </thead>
             <tbody>
