@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../api"; // Import the axios instance
+import api from "../api";
 
 const Login = () => {
   const [username, setUsername] = useState("");
@@ -28,30 +28,26 @@ const Login = () => {
       formDetails.append("username", username);
       formDetails.append("password", password);
 
-      // Send login request
       const response = await api.post("/login", formDetails, {
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
       });
 
-      const data = response.data;
+      const { access_token, refresh_token, token_type, role } = response.data;
 
-      // Store tokens in localStorage
-      localStorage.setItem("access_token", data.access_token);
-      localStorage.setItem("refresh_token", data.refresh_token);
-      localStorage.setItem("token_type", data.token_type);
+      // Store tokens and role
+      localStorage.setItem("access_token", access_token);
+      localStorage.setItem("refresh_token", refresh_token);
+      localStorage.setItem("token_type", token_type);
+      localStorage.setItem("role", role);
 
-      setLoading(false);
-
-      // Redirect user to protected route
-      navigate("/home");
+      // Redirect based on role
+      navigate(role === "admin" ? "/admin/dashboard" : "/home");
     } catch (error) {
-      setLoading(false);
       setError(error.response?.data?.detail || "Authentication failed!");
+    } finally {
+      setLoading(false);
     }
   };
-
   return (
     <div className="flex min-h-screen items-center justify-center">
       <div className="flex flex-col justify-center items-center w-[400px] h-[420px] border-3 border-[#D9E1E7] rounded-[15px] bg-[#F1F5F7] px-6 py-12 lg:px-8">
