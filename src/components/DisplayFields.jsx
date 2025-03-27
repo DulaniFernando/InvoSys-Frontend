@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import "./css/DisplayFields.css";
 import AddNewField from "./AddField";
 import DeleteConfirmationModal from "./DeleteConfirmation";
 
@@ -9,8 +8,8 @@ const DisplayFields = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedField, setSelectedField] = useState(null);
-  const [fieldToDelete, setFieldToDelete] = useState(null); // Missing state
-  const [isModalOpen, setIsModalOpen] = useState(false); // Missing state
+  const [fieldToDelete, setFieldToDelete] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleDeleteClick = (fieldId) => {
     setFieldToDelete(fieldId);
@@ -19,7 +18,7 @@ const DisplayFields = () => {
 
   const handleDeleteConfirm = async () => {
     if (!fieldToDelete) return;
-    
+
     try {
       await axios.delete(`http://127.0.0.1:8000/data/fields/${fieldToDelete}`);
       setFields(fields.filter((field) => field._id !== fieldToDelete));
@@ -55,42 +54,64 @@ const DisplayFields = () => {
   }, []);
 
   return (
-    <div className="table-container">
-      <h2 className="table-title">Field List</h2>
+    <div className="w-full max-w-screen-xl mx-auto my-5 text-center flex gap-5">
+      {/* Field List Table */}
+      <div className="flex-1 min-w-[600px] overflow-hidden">
+        <h2 className="text-2xl font-bold mb-4 text-center font-nunito">Field List</h2>
+        {loading ? (
+          <p>Loading fields...</p>
+        ) : error ? (
+          <p className="text-red-500 text-sm">{error}</p>
+        ) : (
+          <div className="overflow-hidden border border-gray-300 rounded-md">
+            <div className="overflow-y-auto max-h-[500px]">
+              <table className="w-full table-auto">
+                {/* Fixed Column Headers */}
+                <thead className="bg-gray-100 sticky top-0 shadow-md">
+                  <tr>
+                    <th className="px-4 py-2 uppercase w-1/4">Field Name</th>
+                    <th className="px-4 py-2 uppercase w-1/4">Field Type</th>
+                    <th className="px-4 py-2 uppercase w-1/4">Requires</th>
+                    <th className="px-4 py-2 uppercase w-1/4">Options</th>
+                    <th className="px-4 py-2 uppercase w-1/4">Actions</th>
+                  </tr>
+                </thead>
+                
+                {/* Scrollable Body */}
+                <tbody className="bg-white">
+                  {fields.map((field) => (
+                    <tr key={field._id} className="border-b">
+                      <td className="px-4 py-2">{field.field_name}</td>
+                      <td className="px-4 py-2">{field.field_type}</td>
+                      <td className="px-4 py-2">{field.is_required ? "Yes" : "No"}</td>
+                      <td className="px-4 py-2">{field.options ? field.options.join(", ") : "N/A"}</td>
+                      <td className="px-4 py-2">
+                        <button className="bg-[rgba(26,213,152,0.102)] border border-[rgba(26,213,152,1)] text-[#384455] py-1 px-3 mr-2 cursor-pointer rounded-xl text-sm" onClick={() => setSelectedField(field)}>
+                          Update
+                        </button>
+                        <button className="bg-[rgba(234, 58, 61, 0.102)] border border-[rgba(234, 58, 61, 1)] text-[#384455] py-1 px-3 cursor-pointer rounded-xl text-sm" onClick={() => handleDeleteClick(field._id)}>
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </div>
 
-      {loading ? (
-        <p>Loading fields...</p>
-      ) : error ? (
-        <p className="error-message">{error}</p>
-      ) : (
-        <table className="fields-table">
-          <thead>
-            <tr>
-              <th>Field Name</th>
-              <th>Field Type</th>
-              <th>Requires</th>
-              <th>Options</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {fields.map((field) => (
-              <tr key={field._id}>
-                <td>{field.field_name}</td>
-                <td>{field.field_type}</td>
-                <td>{field.is_required ? "Yes" : "No"}</td>
-                <td>{field.options ? field.options.join(", ") : "N/A"}</td>
-                <td>
-                  <button className="update-btn" onClick={() => setSelectedField(field)}>UPDATE</button>
-                  <button className="delete-btn" onClick={() => handleDeleteClick(field._id)}>DELETE</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      {/* Add New Field Component */}
+      <div className="flex-1 min-w-[300px]">
+        <AddNewField
+          selectedField={selectedField}
+          setSelectedField={setSelectedField}
+          fetchFields={fetchFields}
+        />
+      </div>
 
-      {/* Render Delete Confirmation Modal */}
+      {/* Delete Confirmation Modal */}
       {isModalOpen && (
         <DeleteConfirmationModal
           isOpen={isModalOpen}
@@ -98,13 +119,6 @@ const DisplayFields = () => {
           onConfirm={handleDeleteConfirm}
         />
       )}
-
-      {/* Pass the selected field data to AddNewField */}
-      <AddNewField
-        selectedField={selectedField}
-        setSelectedField={setSelectedField}
-        fetchFields={fetchFields}
-      />
     </div>
   );
 };

@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import axios from "axios"; // Import axios
-import "./css/AddField.css";
 import close from "../assets/close.svg";
 import plus from "../assets/plus.svg";
 
@@ -34,7 +33,7 @@ const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
       resetForm();
     }
   }, [selectedField]);
-  
+
   // Reset form
   const resetForm = () => {
     setFieldName("");
@@ -125,26 +124,24 @@ const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
   };
 
   return (
-    <div className="form-container">
-      <h2 className="form-title">{isUpdateMode ? "Update Field" : "Add New Field"}</h2>
+    <div className="bg-[#c9dabf4d] p-5 rounded-lg shadow-lg max-w-sm w-full mx-auto">
+      <h2 className="text-2xl font-bold mb-4 text-center font-nunito">{isUpdateMode ? "Update Field" : "Add New Field"}</h2>
       {message && (
-        <p
-          className={`message ${message.includes("success") ? "" : "error"}`}
-        >
+        <p className={`mb-4 p-3 rounded-md text-center ${message.includes("success") ? "bg-[#1ad5981a] text-[#384455]" : "bg-[#ea3a3d1a] text-[#384455]"}`}>
           {message}
         </p>
       )}
-      <label className="form-label">Field Name :</label>
+      <label className="text-lg font-nunito text-[#809fb8] mb-2 flex justify-between">FIELD NAME :</label>
       <input
         type="text"
-        className="form-input"
+        className="w-full p-2 border-2 border-[#d9e1e7] rounded-xl mb-3 text-black font-nunito bg-white h-16"
         placeholder="Enter Field Name"
         value={fieldName}
         onChange={(e) => setFieldName(e.target.value)}
       />
-      <label className="form-label">Input Type :</label>
+      <label className="text-lg font-nunito text-[#809fb8] mb-2 flex justify-between">INPUT TYPE :</label>
       <select
-        className="form-input"
+        className="w-full p-2 border-2 border-[#d9e1e7] rounded-xl mb-3 text-[#809fb8] font-nunito bg-white h-16"
         value={fieldType}
         onChange={(e) => setFieldType(e.target.value)}
       >
@@ -154,9 +151,9 @@ const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
           </option>
         ))}
       </select>
-      <label className="form-label">Requires :</label>
+      <label className="text-lg font-nunito text-[#809fb8] mb-2 flex justify-between">REQUIRES :</label>
       <select
-        className="form-input"
+        className="w-full p-2 border-2 border-[#d9e1e7] rounded-xl mb-3 text-[#809fb8] font-nunito bg-white h-16"
         value={requires}
         onChange={(e) => setRequires(e.target.value)}
       >
@@ -166,21 +163,21 @@ const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
           </option>
         ))}
       </select>
-      <div className="options-container">
-        <label className="form-label">
+      <div className="mt-5 mb-3 p-3 bg-white border-2 border-[#d9e1e7] rounded-xl flex flex-col">
+        <label className="text-lg font-nunito text-[#809fb8] mb-3 flex justify-between">
           Options :
           <img
             src={plus}
             alt="add-icon"
-            className="add-icon"
+            className="w-9 h-9 cursor-pointer ml-3 transition-transform duration-200 hover:scale-110"
             onClick={addOption}
           />
         </label>
         {options.map((option, index) => (
-          <div key={index} className="option-item">
+          <div key={index} className="flex items-center gap-2 mb-2">
             <input
               type="text"
-              className="form-input"
+              className="w-[calc(100%-30px)] p-2 border-2 border-[#d9e1e7] rounded-lg h-10 text-[#809fb8] font-nunito"
               placeholder={`Option ${index + 1}`}
               value={option}
               onChange={(e) => updateOption(index, e.target.value)}
@@ -188,17 +185,23 @@ const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
             <img
               src={close}
               alt="remove-icon"
-              className="remove-icon"
+              className="w-9 h-9 cursor-pointer ml-3 transition-transform duration-200 hover:scale-110"
               onClick={() => removeOption(index)}
             />
           </div>
         ))}
       </div>
-      <div className="button-group">
-        <button className="submit-btn" onClick={handleSubmit}>
+      <div className="flex gap-4 justify-between">
+        <button
+          className="bg-[#5f6f65] text-white p-3 rounded-lg w-full h-12 font-nunito transition-all duration-200 hover:opacity-80"
+          onClick={handleSubmit}
+        >
           {isUpdateMode ? "Update" : "Add Field"}
         </button>
-        <button className="reset-btn" onClick={resetForm}>
+        <button
+          className="bg-[#9ca3af] text-white p-3 rounded-lg w-full h-12 font-nunito transition-all duration-200 hover:opacity-80"
+          onClick={resetForm}
+        >
           Reset
         </button>
       </div>

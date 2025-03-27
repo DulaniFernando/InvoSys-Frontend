@@ -12,8 +12,6 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.0.9",
     "axios": "^1.8.1",
-    "@tailwindcss/vite": "^4.0.9",
-    "axios": "^1.8.1",
     "invosys_frontend": "file:",
     "qrcode.react": "^4.2.0",
     "react": "^19.0.0",
