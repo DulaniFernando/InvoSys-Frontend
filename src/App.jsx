@@ -17,7 +17,6 @@ import UploadPhoto from "./pages/UploadPhot";
 import AdminErrorDashboard from "./pages/AdminErrorDashboard";
 import ErrorLog from "./pages/AdminErrorLog";
 import SqsTest from "./pages/sqstest";
-import FileManager from "./pages/AddToFolder";
 
 function App() {
   return (
@@ -30,8 +29,8 @@ function App() {
           <Route path="/forgot_password" element={<Forgot_password />} />
           <Route path="/addfile" element={<AddFile />} />
           <Route path="/admin/viewFiles" element={<UploadedFiles />} />
-          <Route path="/createfolder" element={<CreateFolder />} />
-          <Route path="/addfiletofolder" element={<AddFileToFolder />} /> 
+          {/* <Route path="/createfolder" element={<CreateFolder />} />
+          <Route path="/addfiletofolder" element={<AddFileToFolder />} /> */}
           <Route path="/admin/add-field" element={<AdminAddField />} />
           <Route path="/home" element={<Dashboard />} />
           <Route path="/otp" element={<Otp />} />
@@ -46,7 +45,6 @@ function App() {
           <Route path="/error-dashboard" element={<ErrorDashboard />} />
           <Route path="/admin/error-log" element={<ErrorLog />} />
           <Route path="/sqs" element={<SqsTest />} />
-          <Route path="/file-manager" element={<FileManager />} />
         </Routes>
       </Router>
     </>

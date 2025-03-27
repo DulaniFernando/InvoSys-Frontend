@@ -5,13 +5,14 @@ body {
 
 /* Main Container */
 .uploaded-files-container {
-  padding: 30px 30px 30px 250px; /* Top, Right, Bottom, Left Padding */
+  padding: 30px;
   max-width: 1600px;
   margin: 20px auto;
   background-color: rgba(225, 234, 237, 0.9);
   border-radius: 12px;
   box-shadow: 0 4px 15px rgba(19, 118, 204, 0.887);
 }
+
 /* Heading */
 h2 {
   text-align: center;
