@@ -1,50 +1,49 @@
 .table-container {
-  width: 80%;
-  margin: 20px auto;
-  text-align: center;
-}
+    width: 80%;
+    margin: 20px auto;
+    text-align: center;
+  }
+  
+  .table-title {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+  
+  .fields-table {
 
-.table-title {
-  font-size: 22px;
-  margin-bottom: 10px;
-}
-
-.fields-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.fields-table th,
-.fields-table td {
-  border: 1px solid #ddd;
-  padding: 8px;
-}
-
-.fields-table th {
-  background-color: #f4f4f4;
-  text-transform: uppercase;
-}
-
-.update-btn {
-  background-color: #5f6f65;
-  color: white;
-  padding: 5px 10px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  margin-right: 5px;
-}
-
-.delete-btn {
-  background-color: #ff6961;
-  color: white;
-  padding: 5px 10px;
-  border: none;
-  cursor: pointer;
-  border-radius: 6px;
-}
-
-.error-message {
-  color: red;
-  font-size: 14px;
-}
+    width: 500px;
+    border-collapse: collapse;
+  }
+  
+  .fields-table th, .fields-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+  }
+  
+  .fields-table th {
+    background-color: #f4f4f4;
+    text-transform: uppercase;
+  }
+  
+  .update-btn {
+    background-color: #90ee90;
+    color: black;
+    padding: 5px 10px;
+    border: none;
+    cursor: pointer;
+    margin-right: 5px;
+  }
+  
+  .delete-btn {
+    background-color: #ff6961;
+    color: white;
+    padding: 5px 10px;
+    border: none;
+    cursor: pointer;
+  }
+  
+  .error-message {
+    color: red;
+    font-size: 14px;
+  }
+  
