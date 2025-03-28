@@ -1,12 +1,12 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom"; // ✅ Import useNavigate
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import ErrorTypePie from "../components/ErrorTypePie";
-import UserSelection from "../components/UserSelection";
 import ErrorCountPie from "../components/ErrorCountPie";
 import UserErrors from "../components/UserErros";
 import Navbar from "../components/Navbar";
 import ErrorSummary from "../components/ErrorSummary";
 import InvoiceLog from "../components/InvoiceLog";
+import axios from "axios";
 
 const AdminErrorDashboard = () => {
   const [errorData, setErrorData] = useState([]);
@@ -14,31 +14,62 @@ const AdminErrorDashboard = () => {
   const [errorSummaryData, setErrorSummaryData] = useState(null);
   const [invoiceLogData, setInvoiceLogData] = useState([]);
 
-  const navigate = useNavigate(); // ✅ Define navigate
+  const navigate = useNavigate();
+
+  // For admin, we force the identifier to "admin" so that all errors are returned.
+  const userIdentifier = "admin";
+
+  useEffect(() => {
+    const fetchErrorData = async () => {
+      try {
+        const { data } = await axios.get(
+          `http://localhost:8000/errors/errors-pie/${userIdentifier}`
+        );
+        setErrorData([
+          { name: "Resolved Errors", value: data.error_counts.resolved },
+          { name: "Unresolved Errors", value: data.error_counts.unresolved },
+        ]);
+        const errorTypes = ["Validation Errors", "System Errors", "Timeout Errors"];
+        setErrorDataType(
+          errorTypes.map((name, i) => ({
+            name,
+            value: Object.values(data.error_types)[i],
+          }))
+        );
+
+        const summaryResponse = await axios.get(
+          `http://localhost:8000/errors/error-summary/${userIdentifier}`
+        );
+        setErrorSummaryData(summaryResponse.data);
+
+        const invoiceResponse = await axios.get(
+          `http://localhost:8000/errors/invoice-log/${userIdentifier}`
+        );
+        if (invoiceResponse.data && Array.isArray(invoiceResponse.data.data)) {
+          setInvoiceLogData(invoiceResponse.data.data);
+        } else {
+          setInvoiceLogData([]);
+        }
+      } catch (error) {
+        console.error("Error fetching error data:", error);
+        setInvoiceLogData([]);
+      }
+    };
+
+    fetchErrorData();
+  }, [userIdentifier]);
 
   return (
     <div className="flex">
-      {/* Sidebar (Navbar) */}
+      {/* Sidebar */}
       <Navbar />
 
       {/* Main Content */}
       <div className="flex-1 p-6 ml-[320px]">
-        <div className="mb-6 flex justify-center">
-          <UserSelection
-            setErrorData={setErrorData}
-            setErrorDataType={setErrorDataType}
-            setErrorSummaryData={setErrorSummaryData}
-            setInvoiceLogData={setInvoiceLogData}
-          />
-        </div>
-
-        {/* Header Section */}
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-2xl font-bold">Error Dashboard</h1>
-
-          {/* Error Log Button */}
           <button
-            onClick={() => navigate("/admin/error-dashboard/error-log")} // ✅ Corrected
+            onClick={() => navigate("/admin/error-dashboard/error-log")}
             className="flex flex-col items-center justify-center w-14 h-14 bg-gray-100 rounded-lg shadow-md hover:bg-gray-200"
           >
             <img src="/path-to-icon.svg" alt="Error Log" className="w-6 h-6" />
@@ -46,19 +77,15 @@ const AdminErrorDashboard = () => {
           </button>
         </div>
 
-        {/* Error Summary */}
         <div className="w-full">
           <ErrorSummary data={errorSummaryData} />
         </div>
 
-        {/* Layout: User Errors (Left) | Pie Charts (Right) */}
         <div className="flex justify-between mt-6 w-full">
           <div className="flex-1 mr-6 space-y-6">
             <InvoiceLog data={invoiceLogData} />
             <UserErrors />
           </div>
-
-          {/* Error Count & Type Pie Charts */}
           <div className="flex flex-col space-y-6 max-w-[400px]">
             <ErrorCountPie data={errorData} />
             <ErrorTypePie data={errorDataType} />

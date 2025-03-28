@@ -70,7 +70,14 @@ const ErrorChart = () => {
               tick={{ fontSize: 12, fill: "#4A4A4A" }}
             />
             <YAxis />
-            <Tooltip />
+            <Tooltip
+              contentStyle={{
+                backgroundColor: "rgba(255, 255, 255, 0.85)", // Slightly transparent tooltip
+                borderRadius: "8px",
+                border: "1px solid #D3D3D3", // Border around the component
+                boxShadow: "0 2px 6px rgba(0,0,0,0.1)", // Subtle shadow
+              }}
+            />{" "}
             <Legend
               wrapperStyle={{
                 fontSize: "14px",

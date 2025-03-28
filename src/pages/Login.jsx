@@ -42,15 +42,33 @@ const Login = () => {
       localStorage.setItem("refresh_token", data.refresh_token);
       localStorage.setItem("token_type", data.token_type);
 
+      //heshani added
+      // Fetch the logged in user's details using the /me endpoint
+      const userResponse = await api.get("/me", {
+        headers: {
+          Authorization: `Bearer ${data.access_token}`,
+        },
+      });
+      const userDetails = userResponse.data;
+      // Save user details to localStorage for later use in dashboards
+      localStorage.setItem("user", JSON.stringify(userDetails));
+
       setLoading(false);
 
       // Redirect user to protected route
-      navigate("/home");
+       // Redirect based on user role
+       if (userDetails.role === "admin") {
+        navigate("/admin/");
+      } else {
+        navigate("/home");
+      }
     } catch (error) {
       setLoading(false);
       setError(error.response?.data?.detail || "Authentication failed!");
     }
   };
+
+  //heshani added end
 
   return (
     <div className="flex min-h-screen items-center justify-center">
