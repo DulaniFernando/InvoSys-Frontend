@@ -9,6 +9,9 @@ const Approvals = () => {
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [message, setMessage] = useState("");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
   // Fetch uploaded file data
   useEffect(() => {
@@ -79,83 +82,101 @@ const Approvals = () => {
   };
   return (
     <div className="flex min-h-screen bg-gray-100">
-      <Sidebar />
-      <div className="flex flex-col w-full p-8 ml-[320px]">
+      <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
+      <div
+        className={`flex flex-col w-full p-8 transition-all duration-300 ${
+          isSidebarOpen ? "ml-[320px]" : "ml-[50px]"
+        }`}
+      >
         <h1 className="text-3xl font-bold text-gray-800 mb-6">Approvals</h1>
-        <UploadedImage />
+        {/* Grid container: adjusts columns based on sidebar state */}
+        <div
+          className={`grid gap-4 transition-all duration-300 ${
+            isSidebarOpen ? "grid-cols-1" : "grid-cols-2"
+          }`}
+        >
 
-        {loading ? (
-          <p className="text-gray-600">Loading data...</p>
-        ) : (
-          <form
-            onSubmit={handleSubmit}
-            className="bg-white shadow-md rounded-lg p-6 w-full max-w-3xl"
-          >
-            <div className="space-y-4">
-              {Object.keys(formData).map((key) => {
-                // Sanitize label by removing special characters
-                const sanitizedLabel = key.replace(/["',]/g, "");
-
-                return (
-                  <div key={key} className="flex flex-col">
-                    <label className="text-gray-700 font-semibold">
-                      {sanitizedLabel}
-                    </label>
-                    <input
-                      type="text"
-                      value={formData[key]}
-                      onChange={(e) => handleChange(e, key)}
-                      className="border border-gray-300 p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
-                );
-              })}
-            </div>
-
-            <h2 className="text-2xl font-bold text-gray-800 mt-6">
-              Table Data
-            </h2>
-            {tableData.length > 0 ? (
-              <table className="w-full border-collapse border border-gray-300 mt-4">
-                <tbody>
-                  {tableData.map((row, rowIndex) => (
-                    <tr key={rowIndex} className="border border-gray-300">
-                      {Object.keys(row).map((colIndex) => (
-                        <td
-                          key={colIndex}
-                          className="border border-gray-300 p-2"
-                        >
-                          <input
-                            type="text"
-                            value={row[colIndex]}
-                            onChange={(e) =>
-                              handleTableChange(e, rowIndex, colIndex)
-                            }
-                            className="w-full border border-gray-300 p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          />
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <p className="text-gray-600">No table data available.</p>
-            )}
-
-            <button
-              type="submit"
-              disabled={updating}
-              className="mt-6 w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition duration-300 disabled:opacity-50"
+        {/* First Grid Item: Always shows the image */}
+          <div className="w-full bg-white">
+            <UploadedImage  />
+          </div>
+        
+        {/* Second Grid Item: Shows loading message or form */}
+        <div>
+          {loading ? (
+            <p className="text-gray-600">Loading data...</p>
+          ) : (
+            <form
+              onSubmit={handleSubmit}
+              className="bg-white shadow-md rounded-lg p-6 w-full max-w-3xl"
             >
-              {updating ? "Updating..." : "Submit"}
-            </button>
-          </form>
-        )}
+              <div className="space-y-4">
+                {Object.keys(formData).map((key) => {
+                  // Sanitize label by removing special characters
+                  const sanitizedLabel = key.replace(/["',]/g, "");
 
-        {message && (
-          <p className="mt-4 text-lg font-semibold text-green-600">{message}</p>
-        )}
+                  return (
+                    <div key={key} className="flex flex-col">
+                      <label className="text-gray-700 font-semibold">
+                        {sanitizedLabel}
+                      </label>
+                      <input
+                        type="text"
+                        value={formData[key]}
+                        onChange={(e) => handleChange(e, key)}
+                        className="border border-gray-300 p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+
+              <h2 className="text-2xl font-bold text-gray-800 mt-6">
+                Table Data
+              </h2>
+              {tableData.length > 0 ? (
+                <table className="w-full border-collapse border border-gray-300 mt-4">
+                  <tbody>
+                    {tableData.map((row, rowIndex) => (
+                      <tr key={rowIndex} className="border border-gray-300">
+                        {Object.keys(row).map((colIndex) => (
+                          <td
+                            key={colIndex}
+                            className="border border-gray-300 p-2"
+                          >
+                            <input
+                              type="text"
+                              value={row[colIndex]}
+                              onChange={(e) =>
+                                handleTableChange(e, rowIndex, colIndex)
+                              }
+                              className="w-full border border-gray-300 p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="text-gray-600">No table data available.</p>
+              )}
+
+              <button
+                type="submit"
+                disabled={updating}
+                className="mt-6 w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition duration-300 disabled:opacity-50"
+              >
+                {updating ? "Updating..." : "Submit"}
+              </button>
+            </form>
+          )}
+            </div>
+          </div>
+
+          {message && (
+            <p className="mt-4 text-lg font-semibold text-green-600">{message}</p>
+          )}
       </div>
     </div>
   );

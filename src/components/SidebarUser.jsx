@@ -8,13 +8,7 @@ import analytics from "../assets/Analytics_Icon.svg";
 import upload from "../assets/Upload_Icon.svg";
 import approvals from "../assets/Approvals_Icon.svg";
 
-const Sidebar = () => {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
-  const toggleSidebar = () => {
-    setIsSidebarOpen(!isSidebarOpen);
-  };
-
+const Sidebar = ({ isOpen,toggleSidebar }) => {
   return (
     <div>
       {/* Toggle Button */}
@@ -22,13 +16,13 @@ const Sidebar = () => {
         onClick={toggleSidebar}
         className="fixed top-4 left-4 bg-[#5F6F65] text-white p-3 rounded-full shadow-lg z-50"
       >
-        {isSidebarOpen ? <FiX size={24} /> : <FiMenu size={24} />}
+        {isOpen ? <FiX size={15} /> : <FiMenu size={15} />}
       </button>
 
       {/* Sidebar Navigation */}
       <nav
         className={`fixed top-0 left-0 h-screen bg-[#C9DAC0] shadow-lg flex flex-col p-6 rounded-r-[15px] transition-transform duration-300 z-40 
-        ${isSidebarOpen ? "translate-x-0 w-[320px]" : "-translate-x-full"}`}
+        ${isOpen ? "translate-x-0 w-[320px]" : "-translate-x-full"}`}
       >
         <h2 className="mt-6 mb-6 text-[#809FB8] text-[18px]">MENU</h2>
 
