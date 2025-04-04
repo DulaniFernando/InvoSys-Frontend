@@ -55,7 +55,7 @@ const UploadedFile = () => {
         <iframe
           src={fileUrl}
           title="Uploaded PDF"
-          className="w-full max-w-lg h-96 border border-gray-300"
+          className="w-full h-180 border border-gray-300"
         />
       ) : (
         <p className="text-gray-600">Unsupported file format</p>

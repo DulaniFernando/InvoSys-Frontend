@@ -85,14 +85,14 @@ const Approvals = () => {
       <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
       <div
         className={`flex flex-col w-full p-8 transition-all duration-300 ${
-          isSidebarOpen ? "ml-[320px]" : "ml-[50px]"
+          isSidebarOpen ? "md:ml-[320px]" : "ml-[25px]"
         }`}
       >
         <h1 className="text-3xl font-bold text-gray-800 mb-6">Approvals</h1>
         {/* Grid container: adjusts columns based on sidebar state */}
         <div
           className={`grid gap-4 transition-all duration-300 ${
-            isSidebarOpen ? "grid-cols-1" : "grid-cols-2"
+            isSidebarOpen ? "grid-cols-1" : "md:grid-cols-2"
           }`}
         >
 
@@ -108,7 +108,7 @@ const Approvals = () => {
           ) : (
             <form
               onSubmit={handleSubmit}
-              className="bg-white shadow-md rounded-lg p-6 w-full max-w-3xl"
+              className="bg-white shadow-md rounded-lg p-4 md:p-6 w-full max-w-3xl"
             >
               <div className="space-y-4">
                 {Object.keys(formData).map((key) => {
@@ -131,11 +131,12 @@ const Approvals = () => {
                 })}
               </div>
 
-              <h2 className="text-2xl font-bold text-gray-800 mt-6">
+              <h2 className="text-xl md:text-2xl font-bold text-gray-800 mt-6">
                 Table Data
               </h2>
               {tableData.length > 0 ? (
-                <table className="w-full border-collapse border border-gray-300 mt-4">
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse border border-gray-300 mt-4 ">
                   <tbody>
                     {tableData.map((row, rowIndex) => (
                       <tr key={rowIndex} className="border border-gray-300">
@@ -158,6 +159,7 @@ const Approvals = () => {
                     ))}
                   </tbody>
                 </table>
+                </div>
               ) : (
                 <p className="text-gray-600">No table data available.</p>
               )}
