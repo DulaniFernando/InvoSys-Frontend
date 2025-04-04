@@ -70,7 +70,7 @@ const ErrorCountPie = ({ data }) => {
       style={{
         width: "100%", // Ensures the border only wraps the content
         minWidth: "400px", // Minimum width for the component
-        height: "fit-content", // Ensures the border only wraps the content vertically
+        height: "450px", // Ensures the border only wraps the content vertically
         minHeight: "350px", // Minimum height for the component to prevent shriinkage
         // width: "fit-content", // Ensures the border only wraps the content (just in case responisveness go case)
         // maxWidth: "100%", // Prevents the component from expanding beyond its container

@@ -6,6 +6,7 @@ import UploadedImage from "../components/DisplayImage";
 const Approvals = () => {
   const [formData, setFormData] = useState({});
   const [tableData, setTableData] = useState([]);
+  const [tableData, setTableData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [message, setMessage] = useState("");
@@ -20,6 +21,8 @@ const Approvals = () => {
         const response = await axios.get("http://localhost:8000/upload");
         setFormData(response.data.extracted_text || {});
         setTableData(response.data.table_data || []);
+        setFormData(response.data.extracted_text || {});
+        setTableData(response.data.table_data || []);
       } catch (error) {
         console.error("Error fetching data:", error);
         setMessage("Failed to load data.");
@@ -32,12 +35,22 @@ const Approvals = () => {
   }, []);
 
   // Handle input changes for key-value pairs
+  // Handle input changes for key-value pairs
   const handleChange = (e, key) => {
+    const sanitizedValue = e.target.value.replace(/["',]/g, "");
     const sanitizedValue = e.target.value.replace(/["',]/g, "");
     setFormData({
       ...formData,
       [key]: sanitizedValue,
+      [key]: sanitizedValue,
     });
+  };
+
+  // Handle table input changes
+  const handleTableChange = (e, rowIndex, colIndex) => {
+    const updatedTable = [...tableData];
+    updatedTable[rowIndex][colIndex] = e.target.value;
+    setTableData(updatedTable);
   };
 
   // Handle table input changes
@@ -52,6 +65,26 @@ const Approvals = () => {
     e.preventDefault();
     try {
       setUpdating(true);
+      const payload = {
+        ...formData, // Extracted text data
+        DocDate: formData.DocDate?.replace(/-/g, ""), // Convert YYYY-MM-DD to YYYYMMDD
+        DocDueDate: formData.DocDueDate?.replace(/-/g, ""),
+        TaxDate: formData.TaxDate?.replace(/-/g, ""),
+        DocumentLines: tableData.map((row) => ({
+          ...row,
+          Quantity: parseFloat(row.Quantity),
+          Price: parseFloat(row.Price),
+          LineTotal: parseFloat(row.LineTotal),
+        })),
+      };
+
+      console.log("Submitting JSON:", JSON.stringify(payload, null, 2));
+
+      const response = await axios.post(
+        "http://localhost:8000/approve",
+        payload
+      );
+      console.log("Response:", response.data);
       const payload = {
         ...formData, // Extracted text data
         DocDate: formData.DocDate?.replace(/-/g, ""), // Convert YYYY-MM-DD to YYYYMMDD

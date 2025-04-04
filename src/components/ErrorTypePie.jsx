@@ -71,7 +71,7 @@ const ErrorTypePie = ({ data }) => {
       style={{
         width: "100%", // Ensures the border only wraps the content
         minWidth: "400px", // Minimum width for the component
-        height: "fit-content", // Ensures the border only wraps the content vertically
+        height: "450px", // Ensures the border only wraps the content vertically
         minHeight: "350px", // Minimum height for the component to prevent shriinkage
         border: "1px solid #D3D3D3", // Border around the component
         borderRadius: "0.75rem", // Slightly rounded corners

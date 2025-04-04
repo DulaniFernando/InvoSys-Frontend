@@ -52,7 +52,8 @@ const InvoiceLog = ({ data = [] }) => {
     <div
       className="p-6 bg-white rounded-2xl shadow-lg w-full max-w-4xl mx-auto transition-transform duration-300 border border-blue-300 hover:shadow-xl hover:scale-102"
       style={{
-        height: "fit-content",
+        height: "450px",
+        minHeight: "350px",
         border: "1px solid #D3D3D3", // Border around the component
         borderRadius: "0.75rem", // Slightly rounded corners
         boxSizing: "border-box", // Prevents border from increasing component size
@@ -83,7 +84,7 @@ const InvoiceLog = ({ data = [] }) => {
         <p className="text-center text-gray-500">No data available</p>
       ) : (
         <div className="bg-gray-50 p-4 rounded-xl shadow-inner">
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={250}>
             <LineChart
               data={filteredData}
               margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
@@ -94,12 +95,12 @@ const InvoiceLog = ({ data = [] }) => {
                 contentStyle={{
                   backgroundColor: "rgba(255, 255, 255, 0.85)", // Slightly transparent tooltip
                   borderRadius: "8px",
-                  border: "1px solid #D3D3D3", // Border around the component 
+                  border: "1px solid #D3D3D3", // Border around the component
                   boxShadow: "0 2px 6px rgba(0,0,0,0.1)", // Subtle shadow
                 }}
               />
               <Legend />
-              <Line 
+              <Line
                 type="monotone"
                 dataKey="invoices"
                 stroke="#6366F1"
