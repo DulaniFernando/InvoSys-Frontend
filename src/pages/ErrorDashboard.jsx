@@ -11,11 +11,14 @@ const ErrorDashboard = () => {
   const [errorDataType, setErrorDataType] = useState([]);
   const [errorSummaryData, setErrorSummaryData] = useState(null);
   const [invoiceLogData, setInvoiceLogData] = useState([]);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
+  const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
   return (
     <div className="flex">
       {/* Sidebar (Navbar) */}
-      <SideBar />
+      <SideBar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
 
       {/* Main Content */}
       <div className="flex-1 p-6 ml-[320px]">

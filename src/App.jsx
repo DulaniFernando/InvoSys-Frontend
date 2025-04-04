@@ -32,7 +32,7 @@ function App() {
           <Route path="/otp" element={<Otp />} />
           <Route path="/admin/add_user" element={<AddUser />} />
           <Route path="/reset_password" element={<ResetPassword />} />
-          <Route path="/error-dashboard" element={<ErrorDashboard />} />
+          <Route path="/analytics" element={<ErrorDashboard />} />
           <Route path="/upload" element={<InvoiceUpload />} />
           <Route path="/upload-history" element={<UploadHistory />} />
           <Route path="/approvals" element={<Approvals />} />
