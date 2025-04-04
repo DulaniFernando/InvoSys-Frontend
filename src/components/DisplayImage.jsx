@@ -4,9 +4,6 @@ import axios from "axios";
 const UploadedFile = () => {
   const [fileUrl, setFileUrl] = useState("");
   const [fileType, setFileType] = useState("");
-const UploadedFile = () => {
-  const [fileUrl, setFileUrl] = useState("");
-  const [fileType, setFileType] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -50,7 +47,6 @@ const UploadedFile = () => {
         <p className="text-red-600">{error}</p>
       ) : fileType.includes("image") ? (
         <img
-          src={fileUrl}
           src={fileUrl}
           alt="Uploaded"
           className="w-full max-w-lg rounded-lg shadow-md border border-gray-300"
