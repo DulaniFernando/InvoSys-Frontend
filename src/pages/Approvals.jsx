@@ -54,11 +54,14 @@ const Approvals = () => {
   // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     try {
       setUpdating(true);
+
+      // Reformat the data as required
       const payload = {
-        ...formData, // Extracted text data
-        DocDate: formData.DocDate?.replace(/-/g, ""), // Convert YYYY-MM-DD to YYYYMMDD
+        ...formData,
+        DocDate: formData.DocDate?.replace(/-/g, ""),
         DocDueDate: formData.DocDueDate?.replace(/-/g, ""),
         TaxDate: formData.TaxDate?.replace(/-/g, ""),
         DocumentLines: tableData.map((row) => ({
@@ -69,12 +72,29 @@ const Approvals = () => {
         })),
       };
 
-      console.log("Submitting JSON:", JSON.stringify(payload, null, 2));
+      // Create a FormData object
+      const formDataToSend = new FormData();
+      formDataToSend.append("data", JSON.stringify(payload));
+
+      // You need to fetch the image blob again (or store it from the initial fetch)
+      const fileResponse = await fetch("http://localhost:8000/upload/file");
+      const fileBlob = await fileResponse.blob();
+      const file = new File([fileBlob], "uploaded_image.jpg", {
+        type: fileBlob.type,
+      });
+
+      formDataToSend.append("file", file);
 
       const response = await axios.post(
         "http://localhost:8000/approve",
-        payload
+        formDataToSend,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
       );
+
       console.log("Response:", response.data);
       setMessage("Approval updated successfully!");
     } catch (error) {
@@ -84,6 +104,7 @@ const Approvals = () => {
       setUpdating(false);
     }
   };
+
   return (
     <div className="flex min-h-screen bg-gray-100">
       <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
