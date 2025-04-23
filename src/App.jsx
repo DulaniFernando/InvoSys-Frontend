@@ -2,7 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import Forgot_password from "./pages/Forgot_password";
 import AddFile from "./pages/AddFile";
-import UploadedFiles from "./pages/ViewFiles";
+//import UploadedFiles from "./pages/ViewFiles";
 import AdminAddField from "./pages/AdminAddField";
 import Otp from "./pages/Otp";
 import Dashboard from "./pages/Dashboard";
@@ -17,6 +17,8 @@ import UploadPhoto from "./pages/UploadPhot";
 import AdminErrorDashboard from "./pages/AdminErrorDashboard";
 import ErrorLog from "./pages/AdminErrorLog";
 import SqsTest from "./pages/sqstest";
+import InvoiceDetails from "./pages/InvoiceDetails";
+import InvoiceTable from "./pages/InvoiceTable";
 
 function App() {
   return (
@@ -27,7 +29,6 @@ function App() {
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/forgot_password" element={<Forgot_password />} />
           <Route path="/addfile" element={<AddFile />} />
-          <Route path="/admin/viewFiles" element={<UploadedFiles />} />
           <Route path="/admin/add-field" element={<AdminAddField />} />
           <Route path="/home" element={<Dashboard />} />
           <Route path="/otp" element={<Otp />} />
@@ -48,6 +49,8 @@ function App() {
             element={<ErrorLog />}
           />
           <Route path="/sqs" element={<SqsTest />} />
+          <Route path="/invoices" element={<InvoiceTable />} />  
+          <Route path="/invoice/:invoiceID" element={<InvoiceDetails />} />
         </Routes>
       </Router>
     </>
