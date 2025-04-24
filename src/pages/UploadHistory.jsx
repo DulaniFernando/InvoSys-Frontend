@@ -77,55 +77,58 @@ const UploadHistory = () => {
             <Filter size={18} className="text-gray-400 cursor-pointer" />
           </div>
         </div>
-
         {/* Table */}
-        <div className="rounded-xl overflow-hidden shadow bg-white overflow-x-auto">
+        <div className="rounded-xl shadow bg-white overflow-hidden">
           <div className="min-w-[600px]">
+            {/* Header */}
             <div className="grid grid-cols-3 bg-[#eef4e9] text-sm font-semibold text-gray-600 px-6 py-3">
               <div>Invoice</div>
               <div>Date</div>
               <div>Status</div>
             </div>
 
-            {filteredApprovals.map((item, index) => (
-              <div
-                key={index}
-                className="grid grid-cols-3 items-center border-t px-6 py-4 hover:bg-gray-50 transition"
-              >
-                <div className="flex items-center gap-3">
-                  <img
-                    src="https://www.svgrepo.com/show/508699/file-document.svg"
-                    alt="invoice"
-                    className="w-5 h-5"
-                  />
-                  <span className="text-sm font-medium">
-                    {item.invoice_number || "Invoice #" + (index + 1)}
-                  </span>
+            {/* Scrollable List */}
+            <div className="max-h-[calc(100vh-150px)] overflow-y-auto">
+              {filteredApprovals.map((item, index) => (
+                <div
+                  key={index}
+                  className="grid grid-cols-3 items-center border-t px-6 py-4 hover:bg-gray-50 transition"
+                >
+                  <div className="flex items-center gap-3">
+                    <img
+                      src="https://www.svgrepo.com/show/508699/file-document.svg"
+                      alt="invoice"
+                      className="w-5 h-5"
+                    />
+                    <span className="text-sm font-medium">
+                      {item.invoice_number || "Invoice #" + (index + 1)}
+                    </span>
+                  </div>
+                  <div className="text-sm text-blue-500">
+                    {new Date(
+                      item.date || item.created_at || Date.now()
+                    ).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </div>
+                  <div>
+                    <span
+                      className={`text-xs px-3 py-1 rounded-full font-semibold ${
+                        item.status === "SUCCESS"
+                          ? "bg-green-100 text-green-600"
+                          : item.status === "ERROR"
+                          ? "bg-red-100 text-red-600"
+                          : "bg-gray-100 text-gray-600"
+                      }`}
+                    >
+                      {item.status || "PENDING"}
+                    </span>
+                  </div>
                 </div>
-                <div className="text-sm text-blue-500">
-                  {new Date(
-                    item.date || item.created_at || Date.now()
-                  ).toLocaleDateString("en-US", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })}
-                </div>
-                <div>
-                  <span
-                    className={`text-xs px-3 py-1 rounded-full font-semibold ${
-                      item.status === "SUCCESS"
-                        ? "bg-green-100 text-green-600"
-                        : item.status === "ERROR"
-                        ? "bg-red-100 text-red-600"
-                        : "bg-gray-100 text-gray-600"
-                    }`}
-                  >
-                    {item.status || "PENDING"}
-                  </span>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </div>
