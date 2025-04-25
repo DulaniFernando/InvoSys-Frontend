@@ -20,20 +20,12 @@ const Approvals = () => {
         const response = await axios.get("http://localhost:8000/upload");
         let extracted = response.data.extracted_text;
 
-        // Fallback if it's array of arrays
-        if (Array.isArray(extracted)) {
-          extracted = Object.fromEntries(extracted);
+        // Parse the stringified JSON if needed
+        if (typeof extracted === "string") {
+          extracted = JSON.parse(extracted);
         }
 
-        // Assuming response contains the required data
-        setFormData({
-          Total: 12375.0,
-          Subtotal: 12375.0,
-          "Invoice ID": 2372,
-          "Invoice Date": "2024-12-27",
-          "Payment Due Date": "2024-12-27",
-          "Customer ID": "TOC00003",
-        });
+        setFormData(extracted); // ← Now you're actually using the real data
 
         setTableData(response.data.table_data || []);
       } catch (error) {

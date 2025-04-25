@@ -29,13 +29,20 @@ const UploadHistory = () => {
   const handleOpen = async (item) => {
     setSelectedApproval(item);
     try {
-      const res = await axios.get(`http://localhost:8000/approve/${item._id}`);
+      console.log("Selected item ID: ", item.id);
+      const res = await axios.get(`http://localhost:8000/approve/${item.id}`);
       let extracted = res.data.extracted_text;
       if (Array.isArray(extracted)) {
         extracted = Object.fromEntries(extracted);
       }
+
       setExtractedData(extracted || {});
       setTableData(res.data.table_data || []);
+
+      setSelectedApproval((prev) => ({
+        ...prev,
+        uploaded_image_id: res.data.uploaded_image_id,
+      }));
     } catch (error) {
       console.error("Failed to fetch details:", error);
     }
@@ -53,6 +60,7 @@ const UploadHistory = () => {
       : ""
     ).includes(search.toLowerCase())
   );
+  console.log("Filtered Approvals: ", filteredApprovals);
 
   return (
     <div className="flex bg-[#f8f9fa] min-h-screen relative">
