@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import Sidebar from "../components/SidebarUser";
-import UploadedImage from "../components/DisplayImage";
+import ImageDisplay from "../components/HistoryImageDisplay"; // Import the new ImageDisplay component
 import { Search, Filter } from "lucide-react";
 
 const UploadHistory = () => {
@@ -31,17 +31,17 @@ const UploadHistory = () => {
     try {
       console.log("Selected item ID: ", item.id);
       const res = await axios.get(`http://localhost:8000/approve/${item.id}`);
-      let extracted = res.data.extracted_text;
-      if (Array.isArray(extracted)) {
-        extracted = Object.fromEntries(extracted);
-      }
 
-      setExtractedData(extracted || {});
-      setTableData(res.data.table_data || []);
+      const extracted = res.data.extracted_text || {};
+      const table = res.data.table_data || [];
+      const imageId = res.data.uploaded_image_id;
+
+      setExtractedData(extracted);
+      setTableData(table);
 
       setSelectedApproval((prev) => ({
         ...prev,
-        uploaded_image_id: res.data.uploaded_image_id,
+        uploaded_image_id: imageId,
       }));
     } catch (error) {
       console.error("Failed to fetch details:", error);
@@ -60,7 +60,6 @@ const UploadHistory = () => {
       : ""
     ).includes(search.toLowerCase())
   );
-  console.log("Filtered Approvals: ", filteredApprovals);
 
   return (
     <div className="flex bg-[#f8f9fa] min-h-screen relative">
@@ -176,34 +175,59 @@ const UploadHistory = () => {
             >
               ← Back to list
             </button>
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid md:grid-cols-2 gap-4 h-[calc(100vh-150px)]">
+              {/* Left: Uploaded Image */}
               <div className="bg-white p-4 shadow rounded">
-                <UploadedImage fileId={selectedApproval._id} />
+                <ImageDisplay fileId={selectedApproval.uploaded_image_id} />{" "}
+                {/* Use the new ImageDisplay component */}
               </div>
-              <div className="bg-white p-4 shadow rounded">
+
+              {/* Right: Scrollable Form + Table */}
+              <div className="bg-white p-4 shadow rounded overflow-y-auto h-full">
                 <h2 className="text-xl font-semibold mb-4">Extracted Data</h2>
                 <div className="space-y-3">
                   {Object.entries(extractedData).map(([key, value]) => (
                     <div key={key}>
                       <label className="text-gray-600 font-medium">{key}</label>
-                      <input
-                        type="text"
-                        value={value}
-                        readOnly
-                        className="w-full border mt-1 px-3 py-2 rounded-md"
-                      />
+                      <div className="w-full border mt-1 px-3 py-2 rounded-md bg-gray-100 text-gray-800">
+                        {value}
+                      </div>
                     </div>
                   ))}
                 </div>
+
                 <h3 className="text-lg font-semibold mt-6 mb-2">Table Data</h3>
                 <div className="overflow-x-auto">
                   <table className="w-full border mt-2 text-sm">
+                    <thead>
+                      <tr className="bg-gray-100">
+                        {[
+                          ...new Set(
+                            tableData.flatMap((row) => Object.keys(row || {}))
+                          ),
+                        ].map((key) => (
+                          <th
+                            key={key}
+                            className="border px-2 py-1 font-medium text-left"
+                          >
+                            {key}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
                     <tbody>
                       {tableData.map((row, rowIndex) => (
                         <tr key={rowIndex}>
-                          {Object.entries(row).map(([key, val]) => (
-                            <td key={key} className="border px-2 py-1">
-                              {val}
+                          {[
+                            ...new Set(
+                              tableData.flatMap((row) => Object.keys(row || {}))
+                            ),
+                          ].map((key) => (
+                            <td
+                              key={key}
+                              className="border px-2 py-1 h-10 align-middle"
+                            >
+                              {row[key] || ""}
                             </td>
                           ))}
                         </tr>
