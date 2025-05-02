@@ -178,8 +178,13 @@ const UploadHistory = () => {
             <div className="grid md:grid-cols-2 gap-4 h-[calc(100vh-150px)]">
               {/* Left: Uploaded Image */}
               <div className="bg-white p-4 shadow rounded">
-                <ImageDisplay fileId={selectedApproval.uploaded_image_id} />{" "}
-                {/* Use the new ImageDisplay component */}
+                {selectedApproval.uploaded_image_id ? (
+                  <ImageDisplay fileId={selectedApproval.uploaded_image_id} />
+                ) : (
+                  <p className="text-gray-500">
+                    No image available for this record.
+                  </p>
+                )}
               </div>
 
               {/* Right: Scrollable Form + Table */}
