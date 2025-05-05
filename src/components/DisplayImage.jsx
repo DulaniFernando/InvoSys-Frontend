@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../api"; // ✅ Use your custom axios instance
 
 const UploadedFile = () => {
   const [fileUrl, setFileUrl] = useState("");
@@ -8,15 +8,17 @@ const UploadedFile = () => {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let fileObjectUrl = null;
+
     const fetchFile = async () => {
       try {
-        const response = await axios.get("http://localhost:8000/upload/file", {
-          responseType: "blob", // Ensure response is treated as a file
+        const response = await api.get("/upload/file", {
+          responseType: "blob",
         });
 
-        const fileObjectUrl = URL.createObjectURL(response.data);
+        fileObjectUrl = URL.createObjectURL(response.data);
         setFileUrl(fileObjectUrl);
-        setFileType(response.data.type); // Get MIME type
+        setFileType(response.data.type);
       } catch (error) {
         console.error("Error fetching file:", error);
         setError("Failed to load file.");
@@ -28,9 +30,8 @@ const UploadedFile = () => {
     fetchFile();
 
     return () => {
-      // Cleanup: Revoke the object URL when component unmounts
-      if (fileUrl) {
-        URL.revokeObjectURL(fileUrl);
+      if (fileObjectUrl) {
+        URL.revokeObjectURL(fileObjectUrl);
       }
     };
   }, []);

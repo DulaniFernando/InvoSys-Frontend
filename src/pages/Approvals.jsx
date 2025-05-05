@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../api";
 import Sidebar from "../components/SidebarUser";
 import UploadedImage from "../components/DisplayImage";
 
@@ -17,16 +17,14 @@ const Approvals = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axios.get("http://localhost:8000/upload");
+        const response = await api.get("/upload");
         let extracted = response.data.extracted_text;
 
-        // Parse the stringified JSON if needed
         if (typeof extracted === "string") {
           extracted = JSON.parse(extracted);
         }
 
-        setFormData(extracted); // ← Now you're actually using the real data
-
+        setFormData(extracted);
         setTableData(response.data.table_data || []);
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -39,7 +37,6 @@ const Approvals = () => {
     fetchData();
   }, []);
 
-  // Handle input changes for key-value pairs
   const handleChange = (e, key) => {
     const sanitizedValue = e.target.value.replace(/["',]/g, "");
     setFormData({
@@ -48,21 +45,18 @@ const Approvals = () => {
     });
   };
 
-  // Handle table input changes
   const handleTableChange = (e, rowIndex, colIndex) => {
     const updatedTable = [...tableData];
     updatedTable[rowIndex][colIndex] = e.target.value;
     setTableData(updatedTable);
   };
 
-  // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
       setUpdating(true);
 
-      // Reformat the data as required
       const payload = {
         ...formData,
         DocDate: formData.DocDate?.replace(/-/g, ""),
@@ -76,28 +70,24 @@ const Approvals = () => {
         })),
       };
 
-      // Create a FormData object
       const formDataToSend = new FormData();
       formDataToSend.append("data", JSON.stringify(payload));
 
-      // You need to fetch the image blob again (or store it from the initial fetch)
-      const fileResponse = await fetch("http://localhost:8000/upload/file");
-      const fileBlob = await fileResponse.blob();
-      const file = new File([fileBlob], "uploaded_image.jpg", {
-        type: fileBlob.type,
+      const fileResponse = await api.get("/upload/file", {
+        responseType: "blob",
+      });
+
+      const file = new File([fileResponse.data], "uploaded_image.jpg", {
+        type: fileResponse.data.type,
       });
 
       formDataToSend.append("file", file);
 
-      const response = await axios.post(
-        "http://localhost:8000/approve",
-        formDataToSend,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
+      const response = await api.post("/approve", formDataToSend, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
 
       console.log("Response:", response.data);
       setMessage("Approval updated successfully!");
@@ -118,18 +108,15 @@ const Approvals = () => {
         }`}
       >
         <h1 className="text-3xl font-bold text-gray-800 mb-6">Approvals</h1>
-        {/* Grid container: adjusts columns based on sidebar state */}
         <div
           className={`grid gap-4 transition-all duration-300 ${
             isSidebarOpen ? "grid-cols-1" : "md:grid-cols-2"
           }`}
         >
-          {/* First Grid Item: Always shows the image */}
           <div className="w-full bg-white">
             <UploadedImage />
           </div>
 
-          {/* Second Grid Item: Shows loading message or form */}
           <div>
             {loading ? (
               <p className="text-gray-600">Loading data...</p>
@@ -140,7 +127,6 @@ const Approvals = () => {
               >
                 <div className="space-y-4">
                   {Object.keys(formData).map((key) => {
-                    // Sanitize label by removing special characters
                     const sanitizedLabel = key.replace(/["',]/g, "");
 
                     return (
@@ -164,7 +150,7 @@ const Approvals = () => {
                 </h2>
                 {tableData.length > 0 ? (
                   <div className="overflow-x-auto">
-                    <table className="w-full border-collapse border border-gray-300 mt-4 ">
+                    <table className="w-full border-collapse border border-gray-300 mt-4">
                       <tbody>
                         {tableData.map((row, rowIndex) => (
                           <tr key={rowIndex} className="border border-gray-300">

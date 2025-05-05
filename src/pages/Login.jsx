@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import api from "../api";
 
 const Login = () => {
@@ -72,7 +72,17 @@ const Login = () => {
             required
             className="block w-[280px] h-[66px] rounded-[15px] bg-white px-3 py-1.5 text-[16px] text-[#809FB8] outline outline-2 outline-[#D9E1E7] placeholder:text-gray-400 focus:outline-2 focus:outline-[#217EFD]/[0.29]"
           />
+          {/* Forgot Password link */}
+          <div className="text-center w-[280px] color-[#050505] ">
+            <Link
+              to="/forgot_password"
+              className="text-sm text-600 hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
           {error && <p style={{ color: "red" }}>{error}</p>}
+
           <button
             type="submit"
             disabled={loading}
