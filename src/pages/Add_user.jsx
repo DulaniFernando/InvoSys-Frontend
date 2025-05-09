@@ -23,6 +23,8 @@ const AddUser = () => {
   };
 
   const handleSubmit = async (e) => {
+    console.log("Form submitted");
+
     e.preventDefault();
     setError("");
     setLoading(true);
@@ -31,7 +33,9 @@ const AddUser = () => {
       ...formData,
       userID: Number(formData.userID), // Convert userID to an integer
       role: formData.role.toLowerCase(),
+      disabled: false,
     };
+    console.log("Formatted data:", formattedData);
 
     try {
       const response = await fetch("http://localhost:8000/register", {

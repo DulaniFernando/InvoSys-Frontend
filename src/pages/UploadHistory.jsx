@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import api from "../api";
 import Sidebar from "../components/SidebarUser";
 import ImageDisplay from "../components/HistoryImageDisplay"; // Import the new ImageDisplay component
 import { Search, Filter } from "lucide-react";
@@ -17,7 +18,7 @@ const UploadHistory = () => {
   useEffect(() => {
     const fetchApprovals = async () => {
       try {
-        const res = await axios.get("http://localhost:8000/approve");
+        const res = await api.get("http://localhost:8000/approve");
         setApprovals(res.data);
       } catch (err) {
         console.error("Failed to load:", err);
@@ -30,7 +31,7 @@ const UploadHistory = () => {
     setSelectedApproval(item);
     try {
       console.log("Selected item ID: ", item.id);
-      const res = await axios.get(`http://localhost:8000/approve/${item.id}`);
+      const res = await api.get(`http://localhost:8000/approve/${item.id}`);
 
       const extracted = res.data.extracted_text || {};
       const table = res.data.table_data || [];

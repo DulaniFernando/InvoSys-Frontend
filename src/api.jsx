@@ -22,7 +22,7 @@ const refreshToken = async () => {
     // Optionally, log the user out if refresh fails
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
-    window.location.href = "/login"; // Redirect to login
+    window.location.href = "/"; // Redirect to login
     return null;
   }
 };
