@@ -1,0 +1,155 @@
+import React, { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import api from "../api";
+import arrow from "../assets/Arrow.svg";
+
+const UpdateUser = ({ user, onClose, onUpdate }) => {
+    const params = useParams();
+    const navigate = useNavigate();
+  
+    const userID = user?.userID || params.userID;
+
+  const [formData, setFormData] = useState({
+    userID: "",
+    name: "",
+    mobileNumber: "",
+    role: "admin",
+    address: "",
+    email: "",
+    username: "",
+    hashed_password: "",
+  });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [extraID, setExtraID] = useState("");
+
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        let fetchedUser = user;
+        if (!fetchedUser) {
+          const response = await api.get(`/users/${userID}`);
+          fetchedUser = response.data;
+        }
+
+        setFormData({
+          userID: fetchedUser.userID.toString(),
+          name: fetchedUser.name,
+          mobileNumber: fetchedUser.mobileNumber,
+          role: fetchedUser.role,
+          address: fetchedUser.address,
+          email: fetchedUser.email,
+          username: fetchedUser.username,
+          hashed_password: "",
+        });
+      } catch (err) {
+        console.error("Failed to fetch user data", err);
+      }
+    };
+    if (userID) fetchUserData();
+  }, [userID, user]);
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    const formattedData = {
+      ...formData,
+      userID: Number(formData.userID),
+      role: formData.role.toLowerCase(),
+    };
+
+    try {
+      const response = await api.put(`/update/${userID}`, formattedData);
+      setLoading(false);
+
+      if (response.status === 200) {
+        alert("User updated successfully!");
+        if (onUpdate) onUpdate();
+        if (onClose) onClose();
+        else navigate("/add-user");
+      }      
+    } catch (error) {
+      setLoading(false);
+      if (error.response && error.response.data && error.response.data.detail) {
+        setError(error.response.data.detail);
+      } else {
+        setError("An error occurred. Please try again.");
+      }
+    }
+  };
+
+  return (
+    <div className="flex justify-center items-center w-full h-full relative ml-[320px] p-8">
+      {/* {onClose && ( */}
+        <button onClick={onClose} className="absolute top-0 left-0 z-10">
+            <img src={arrow} alt="Back" className="w-12 h-12 hover:opacity-70" />
+        </button>
+        {/* // )} */}
+
+        <label htmlFor="extraID" className="block text-[18px] font-semibold text-[#050708]">Extra ID</label>
+        <input
+          type="text"
+          name="extraID"
+          placeholder="Extra ID"
+          value={extraID}
+          onChange={(e) => setExtraID(e.target.value)}
+          className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
+        />
+      <div className="flex flex-col justify-center items-center px-6 py-12 w-[717px] h-[700px] bg-[#C9DABF]/[0.31] rounded-[15px]">
+        <h2 className="mt-0 text-left text-[22px] font-bold tracking-tight text-[#050708]">
+          Update User
+        </h2>
+        <form onSubmit={handleSubmit}>
+          <label htmlFor="userID" className="block text-[18px] font-semibold text-[#050708]">User ID</label>
+          <input type="text" name="userID" placeholder="User ID" value={formData.userID} onChange={handleChange} required disabled className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-gray-100 text-[#809FB8] text-[15px]" />
+
+          <label htmlFor="name" className="block text-[18px] font-semibold text-[#050708]">Name</label>
+          <input type="text" name="name" placeholder="Name" value={formData.name} onChange={handleChange} required className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]" />
+
+          <div className="flex space-x-4">
+            <div className="flex flex-col w-[268px]">
+              <label htmlFor="mobileNumber" className="block text-[18px] font-semibold text-[#050708]">Mobile Number</label>
+              <input type="text" name="mobileNumber" placeholder="Mobile Number" value={formData.mobileNumber} onChange={handleChange} required className="block w-full h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]" />
+            </div>
+
+            <div className="flex flex-col w-[364px]">
+              <label htmlFor="role" className="block text-[18px] font-semibold text-[#050708]">Role</label>
+              <select name="role" value={formData.role} onChange={handleChange} className="block w-full h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]">
+                <option value="admin" className="text-[15px] text-[#050708] font-semibold">Admin</option>
+                <option value="user" className="text-[15px] text-[#050708] font-semibold">User</option>
+              </select>
+            </div>
+          </div>
+
+          <label htmlFor="address" className="block text-[18px] font-semibold text-[#050708]">Address</label>
+          <input type="text" name="address" placeholder="Address" value={formData.address} onChange={handleChange} required className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]" />
+
+          <label htmlFor="email" className="block text-[18px] font-semibold text-[#050708]">Email</label>
+          <input type="email" name="email" placeholder="Email" value={formData.email} onChange={handleChange} required className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]" />
+
+          <label htmlFor="username" className="block text-[18px] font-semibold text-[#050708]">Username</label>
+          <input type="text" name="username" placeholder="Username" value={formData.username} onChange={handleChange} required className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]" />
+
+          <label htmlFor="hashed_password" className="block text-[18px] font-semibold text-[#050708]">New Password</label>
+          <input type="password" name="hashed_password" placeholder="New Password" value={formData.hashed_password} onChange={handleChange} className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]" />
+
+          <button type="submit" className="w-[649px] h-[50px] bg-[#4A8E4E] rounded-[15px] text-white mt-4 text-[15px] font-semibold" disabled={loading}>
+            {loading ? "Updating..." : "Update"}
+          </button>
+          {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default UpdateUser;
+
+for the moment consider only this form . i will give the user id of the user through the extra id for the moment. let's start from there and continue. remove unncessary navigations and props if not required for the moment, lets start from the beginning. and also don't change css and the structure of the form or buttons or anything else. i need for the moment is 

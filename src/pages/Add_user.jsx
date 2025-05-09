@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "../../index.css";
 import Navbar from "../components/Navbar";
+import UpdateUser from "../components/UpdateUser";
 import api from "../api";
 import arrow from "../assets/Arrow.svg";
 import add from "../assets/add_icon.svg";
@@ -20,8 +21,11 @@ const AddUser = () => {
   const [users, setUsers] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showDeleteModal, setShowDeleteModal] = useState(false); // state for delete modal
-  const [userToDelete, setUserToDelete] = useState(null); // state for selected user to delete
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [userToDelete, setUserToDelete] = useState(null);
+
+  const [mode, setMode] = useState("default"); // "default", "add", "update"
+  const [selectedUserId, setSelectedUserId] = useState(null);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -54,7 +58,7 @@ const AddUser = () => {
           username: "",
           hashed_password: "",
         });
-        fetchUsers(); // Refresh user list after adding new user
+        fetchUsers();
       } else {
         setError("Registration failed!");
       }
@@ -71,9 +75,9 @@ const AddUser = () => {
   const fetchUsers = async () => {
     try {
       const response = await api.get("/users");
-      const formatted = response.data.map(user => ({
+      const formatted = response.data.map((user) => ({
         ...user,
-        created_at: user.created_at ? user.created_at.split("T")[0] : "N/A"
+        created_at: user.created_at ? user.created_at.split("T")[0] : "N/A",
       }));
       setUsers(formatted);
     } catch (err) {
@@ -90,8 +94,8 @@ const AddUser = () => {
 
     try {
       await api.delete(`http://localhost:8000/users/${userToDelete}`);
-      setShowDeleteModal(false); // Close modal after deletion
-      fetchUsers(); // Refresh user list after deleting user
+      setShowDeleteModal(false);
+      fetchUsers();
     } catch (error) {
       console.error("Error deleting user:", error);
       alert("Failed to delete user.");
@@ -111,6 +115,10 @@ const AddUser = () => {
         fetchUsers={fetchUsers}
         setShowDeleteModal={setShowDeleteModal}
         setUserToDelete={setUserToDelete}
+        mode={mode}
+        setMode={setMode}
+        selectedUserId={selectedUserId}
+        setSelectedUserId={setSelectedUserId}
       />
 
       {/* Delete Confirmation Modal */}
@@ -151,77 +159,26 @@ const HeaderWithForm = ({
   fetchUsers,
   setShowDeleteModal,
   setUserToDelete,
+  mode,
+  setMode,
+  selectedUserId,
+  setSelectedUserId,
 }) => {
-  const [showForm, setShowForm] = useState(false);
-
   const handleDeleteClick = (userID) => {
     setUserToDelete(userID);
-    setShowDeleteModal(true); // Show confirmation modal when delete is clicked
+    setShowDeleteModal(true);
   };
 
-  return (
-    <div>
-      {!showForm ? (
-        <div className="mb-6">
-          <div className="flex justify-between items-center">
-            <h1 className="text-2xl font-bold text-[#050708]">User Management</h1>
-            <button
-              onClick={() => setShowForm(true)}
-              className="flex items-center w-[143px] h-[50px] bg-[#5F6F65] text-white font-bold px-6 py-2 rounded-[15px] hover:bg-[#99B2C6]"
-            >
-              <img src={add} alt="Add Icon" className="w-4 h-4 mr-2" />
-              Add User
-            </button>
-          </div>
-
-          <div className="mt-6 overflow-x-auto">
-            <table className="min-w-full bg-white border border-gray-300 rounded-lg">
-              <thead>
-                <tr className="bg-gray-100 text-left text-sm font-semibold text-gray-700">
-                  <th className="py-3 px-4 border-b">User ID</th>
-                  <th className="py-3 px-4 border-b">Name</th>
-                  <th className="py-3 px-4 border-b">Role</th>
-                  <th className="py-3 px-4 border-b">Created By</th>
-                  <th className="py-3 px-4 border-b">Created At</th>
-                  <th className="py-3 px-4 border-b">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((user, idx) => (
-                  <tr key={idx} className="text-sm text-gray-700 hover:bg-gray-50">
-                    <td className="py-2 px-4 border-b">{user.userID}</td>
-                    <td className="py-2 px-4 border-b">{user.name}</td>
-                    <td className="py-2 px-4 border-b">{user.role}</td>
-                    <td className="py-2 px-4 border-b">{user.created_by || "N/A"}</td>
-                    <td className="py-2 px-4 border-b">{user.created_at}</td>
-                    <td className="py-2 px-4 border-b space-x-2">
-                      <button className="bg-[#7BA275] text-white px-3 py-1 rounded hover:bg-[#6C9067] cursor-pointer">
-                        Update
-                      </button>
-                      <button
-                        onClick={() => handleDeleteClick(user.userID)}
-                        className="bg-[#D47272] text-white px-3 py-1 rounded hover:bg-[#C16060] cursor-pointer"
-                      >
-                        Delete
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      ) : (
-        <div className="flex justify-center items-center w-full h-full relative">
-          {/* Close Button as Image */}
-          <button
-            onClick={() => setShowForm(false)}
-            className="absolute top-0 left-0 z-10"
-          >
-            <img src={arrow} alt="Back" className="w-12 h-12 hover:opacity-70" />
-          </button>
-
-          <div className="flex flex-col justify-center items-center px-6 py-12 w-[717px] h-[700px] bg-[#C9DABF]/[0.31] rounded-[15px]">
+  if (mode === "add") {
+    return (
+      <div className="flex justify-center items-center w-full h-full relative">
+        <button
+          onClick={() => setMode("default")}
+          className="absolute top-0 left-0 z-10"
+        >
+          <img src={arrow} alt="Back" className="w-12 h-12 hover:opacity-70" />
+        </button>
+        <div className="flex flex-col justify-center items-center px-6 py-12 w-[717px] h-[700px] bg-[#C9DABF]/[0.31] rounded-[15px]">
             <h2 className="mt-0 text-left text-[22px] font-bold tracking-tight text-[#050708]">
               Add User
             </h2>
@@ -269,8 +226,84 @@ const HeaderWithForm = ({
               {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
             </form>
           </div>
+      </div>
+    );
+  }
+
+  if (mode === "update" && selectedUserId !== null) {
+    return (
+      <div className="mt-6 flex flex-col items-center justify-center" >
+        <UpdateUser userId={selectedUserId} />
+        <div className="mt-4">
+          <button
+            onClick={() => {
+              setMode("default");
+              setSelectedUserId(null);
+            }}
+            className="bg-gray-300 text-black px-4 py-2 rounded hover:bg-gray-400"
+          >
+            Cancel Update
+          </button>
         </div>
-      )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="mb-6">
+      <div className="flex justify-between items-center">
+        <h1 className="text-2xl font-bold text-[#050708]">User Management</h1>
+        <button
+          onClick={() => setMode("add")}
+          className="flex items-center w-[143px] h-[50px] bg-[#5F6F65] text-white font-bold px-6 py-2 rounded-[15px] hover:bg-[#99B2C6]"
+        >
+          <img src={add} alt="Add Icon" className="w-4 h-4 mr-2" />
+          Add User
+        </button>
+      </div>
+
+      <div className="mt-6 overflow-x-auto">
+        <table className="min-w-full bg-white border border-gray-300 rounded-lg">
+          <thead>
+            <tr className="bg-gray-100 text-left text-sm font-semibold text-gray-700">
+              <th className="py-3 px-4 border-b">User ID</th>
+              <th className="py-3 px-4 border-b">Name</th>
+              <th className="py-3 px-4 border-b">Role</th>
+              <th className="py-3 px-4 border-b">Created By</th>
+              <th className="py-3 px-4 border-b">Created At</th>
+              <th className="py-3 px-4 border-b">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {users.map((user, idx) => (
+              <tr key={idx} className="text-sm text-gray-700 hover:bg-gray-50">
+                <td className="py-2 px-4 border-b">{user.userID}</td>
+                <td className="py-2 px-4 border-b">{user.name}</td>
+                <td className="py-2 px-4 border-b">{user.role}</td>
+                <td className="py-2 px-4 border-b">{user.created_by || "N/A"}</td>
+                <td className="py-2 px-4 border-b">{user.created_at}</td>
+                <td className="py-2 px-4 border-b space-x-2">
+                  <button
+                    onClick={() => {
+                      setSelectedUserId(user.userID);
+                      setMode("update");
+                    }}
+                    className="bg-[#7BA275] text-white px-3 py-1 rounded hover:bg-[#6C9067] cursor-pointer"
+                  >
+                    Update
+                  </button>
+                  <button
+                    onClick={() => handleDeleteClick(user.userID)}
+                    className="bg-[#D47272] text-white px-3 py-1 rounded hover:bg-[#C16060] cursor-pointer"
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 };

@@ -141,24 +141,24 @@ const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
       />
       <label className="text-lg font-nunito text-[#809fb8] mb-2 flex justify-between">INPUT TYPE :</label>
       <select
-        className="w-full p-2 border-2 border-[#d9e1e7] rounded-xl mb-3 text-[#809fb8] font-nunito bg-white h-16"
+        className="w-full p-2 border-2 border-[#d9e1e7] rounded-xl mb-3 text-black font-nunito bg-white h-16"
         value={fieldType}
         onChange={(e) => setFieldType(e.target.value)}
       >
         {fieldTypes.map((type) => (
-          <option key={type} value={type}>
+          <option key={type} value={type} className="text-black">
             {type}
           </option>
         ))}
       </select>
       <label className="text-lg font-nunito text-[#809fb8] mb-2 flex justify-between">REQUIRES :</label>
       <select
-        className="w-full p-2 border-2 border-[#d9e1e7] rounded-xl mb-3 text-[#809fb8] font-nunito bg-white h-16"
+        className="w-full p-2 border-2 border-[#d9e1e7] rounded-xl mb-3 text-black font-nunito bg-white h-16"
         value={requires}
         onChange={(e) => setRequires(e.target.value)}
       >
         {booleanOptions.map((option) => (
-          <option key={option} value={option}>
+          <option key={option} value={option} className="text-black">
             {option}
           </option>
         ))}
@@ -177,7 +177,7 @@ const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
           <div key={index} className="flex items-center gap-2 mb-2">
             <input
               type="text"
-              className="w-[calc(100%-30px)] p-2 border-2 border-[#d9e1e7] rounded-lg h-10 text-[#809fb8] font-nunito"
+              className="w-[calc(100%-30px)] p-2 border-2 border-[#d9e1e7] rounded-lg h-10 text-black font-nunito"
               placeholder={`Option ${index + 1}`}
               value={option}
               onChange={(e) => updateOption(index, e.target.value)}

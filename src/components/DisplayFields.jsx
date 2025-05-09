@@ -76,7 +76,7 @@ const DisplayFields = () => {
                     <th className="px-4 py-2 uppercase w-1/4">Actions</th>
                   </tr>
                 </thead>
-                
+
                 {/* Scrollable Body */}
                 <tbody className="bg-white">
                   {fields.map((field) => (
@@ -85,11 +85,17 @@ const DisplayFields = () => {
                       <td className="px-4 py-2">{field.field_type}</td>
                       <td className="px-4 py-2">{field.is_required ? "Yes" : "No"}</td>
                       <td className="px-4 py-2">{field.options ? field.options.join(", ") : "N/A"}</td>
-                      <td className="px-4 py-2">
-                        <button className="bg-[rgba(26,213,152,0.102)] border border-[rgba(26,213,152,1)] text-[#384455] py-1 px-3 mr-2 cursor-pointer rounded-xl text-sm" onClick={() => setSelectedField(field)}>
+                      <td className="px-4 py-2 flex justify-center gap-2">
+                        <button
+                          className="bg-[rgba(26,213,152,0.102)] border border-[rgba(26,213,152,1)] text-[#384455] py-1 px-3 cursor-pointer rounded-xl text-sm"
+                          onClick={() => setSelectedField(field)}
+                        >
                           Update
                         </button>
-                        <button className="bg-[rgba(234, 58, 61, 0.102)] border border-[rgba(234, 58, 61, 1)] text-[#384455] py-1 px-3 cursor-pointer rounded-xl text-sm" onClick={() => handleDeleteClick(field._id)}>
+                        <button
+                          className="bg-[#ffe5e5] border border-[#cc0000] text-[#384455] py-1 px-3 cursor-pointer rounded-xl text-sm"
+                          onClick={() => handleDeleteClick(field._id)}
+                        >
                           Delete
                         </button>
                       </td>
