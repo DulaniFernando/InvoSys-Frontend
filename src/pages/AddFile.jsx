@@ -67,10 +67,34 @@ function AddFile() {
           htmlFor="fileElem"
           className="flex flex-col items-center justify-center h-full"
         >
-          <img src={uploadIcon} alt="Upload Icon" className="w-16 h-16 mb-4" />
-          <span className="text-gray-600 text-base">Upload Invoice</span>
+          {file ? (
+            <>
+              {file.type.startsWith("image/") ? (
+                <img
+                  src={URL.createObjectURL(file)}
+                  alt="Selected Preview"
+                  className="max-h-[180px] rounded"
+                />
+              ) : (
+                <p className="text-gray-700 text-base">{file.name}</p>
+              )}
+              <span className="text-gray-500 text-sm mt-2">
+                Click to change file
+              </span>
+            </>
+          ) : (
+            <>
+              <img
+                src={uploadIcon}
+                alt="Upload Icon"
+                className="w-16 h-16 mb-4"
+              />
+              <span className="text-gray-600 text-base">Upload Invoice</span>
+            </>
+          )}
         </label>
       </div>
+
       <button
         onClick={handleUpload}
         disabled={uploading}
