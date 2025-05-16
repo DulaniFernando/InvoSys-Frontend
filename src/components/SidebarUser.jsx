@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import "../pages/css/Login.css";
 import { FiMenu, FiX } from "react-icons/fi"; // For menu toggle
 import dashboard from "../assets/Dashboard.svg";
@@ -8,7 +8,20 @@ import analytics from "../assets/Analytics_Icon.svg";
 import upload from "../assets/Upload_Icon.svg";
 import approvals from "../assets/Approvals_Icon.svg";
 
-const Sidebar = ({ isOpen,toggleSidebar }) => {
+const Sidebar = ({ isOpen, toggleSidebar }) => {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    // Clear tokens or any other user data from localStorage/sessionStorage
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
+    localStorage.removeItem("role");
+    localStorage.removeItem("token_type");
+
+    // Redirect user to login page
+    navigate("/");
+  };
+
   return (
     <div>
       {/* Toggle Button */}
@@ -112,6 +125,17 @@ const Sidebar = ({ isOpen,toggleSidebar }) => {
             </NavLink>
           </li>
         </ul>
+
+        {/* Logout Button at the bottom */}
+        <div className="mt-auto">
+          <button
+            onClick={handleLogout}
+            className="mx-auto flex items-center justify-center w-[160px] h-[50px] text-center text-[18px] font-bold text-white bg-[#EA3A3D99] hover:bg-[#99B2C6] hover:text-white py-3 rounded-[15px] mt-4 cursor-pointer
+"
+          >
+            Logout
+          </button>
+        </div>
       </nav>
     </div>
   );

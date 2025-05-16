@@ -1,9 +1,10 @@
+// UploadPhoto.js
 import React, { useState } from "react";
 import axios from "axios";
 
-const UploadPhoto = () => {
+function UploadPhoto() {
   const [file, setFile] = useState(null);
-  const [uploadStatus, setUploadStatus] = useState("");
+  const [status, setStatus] = useState("");
 
   const handleFileChange = (e) => {
     setFile(e.target.files[0]);
@@ -11,44 +12,38 @@ const UploadPhoto = () => {
 
   const handleUpload = async () => {
     if (!file) {
-      alert("Please select a file first.");
+      alert("Select a file first.");
       return;
     }
 
     const formData = new FormData();
-    formData.append("photo", file);
+    formData.append("file", file); // Use "file" to match FastAPI param
 
     try {
-      const response = await axios.post(
-        "http://localhost:8000/upload", // Use the actual backend URL
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
-      setUploadStatus("Upload successful!");
-      console.log("Response:", response.data);
-    } catch (error) {
-      setUploadStatus("Upload failed.");
-      console.error("Error uploading file:", error);
+      const res = await axios.post("http://localhost:8000/upload", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      setStatus("Upload successful!");
+    } catch (err) {
+      console.error(err);
+      setStatus("Upload failed.");
     }
   };
 
   return (
-    <div style={{ textAlign: "center", marginTop: "50px" }}>
-      <h1>Upload a Photo</h1>
+    <div>
+      <h2>Upload Invoice</h2>
       <input
         type="file"
         accept="image/*"
-        capture="environment" // Opens the camera directly on mobile
+        capture="environment"
         onChange={handleFileChange}
       />
+
       <button onClick={handleUpload}>Upload</button>
-      {uploadStatus && <p>{uploadStatus}</p>}
+      <p>{status}</p>
     </div>
   );
-};
+}
 
 export default UploadPhoto;

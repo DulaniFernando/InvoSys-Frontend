@@ -6,7 +6,7 @@ import axios from "axios";
 function App() {
   const [file, setFile] = useState(null);
   const [uploadStatus, setUploadStatus] = useState("");
-  const uploadUrl = "https://xyz123.ngrok.io/upload-photo";
+  const uploadUrl = " http://localhost:5173/upload-photo";
 
   const handleFileChange = (e) => {
     setFile(e.target.files[0]);
