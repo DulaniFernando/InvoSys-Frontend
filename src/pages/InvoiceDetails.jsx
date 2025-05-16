@@ -12,7 +12,7 @@ function InvoiceDetails() {
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);  // Initially closed
   const toggleNavbar = () => setIsNavbarOpen(prev => !prev);
 
-  const navigate = useNavigate();  // Hook to navigate
+  const navigate = useNavigate();  
 
   useEffect(() => {
     const fetchInvoiceDetails = async () => {
@@ -22,27 +22,27 @@ function InvoiceDetails() {
         const invoiceData = await invoiceResponse.json();
         setInvoice(invoiceData);
 
-        if (invoiceData.DocumentLines?.[0]?.uploaded_image_id) {
-          const imageId = invoiceData.DocumentLines[0].uploaded_image_id;
+        // if (invoiceData.DocumentLines?.[0]?.uploaded_image_id) {
+        //   const imageId = invoiceData.DocumentLines[0].uploaded_image_id;
 
-          try {
-            const typeResponse = await fetch(`http://127.0.0.1:8000/approved/files/${imageId}`, {
-              method: 'HEAD'
-            });
+        //   try {
+        //     const typeResponse = await fetch(`http://127.0.0.1:8000/approved/files/${imageId}`, {
+        //       method: 'HEAD'
+        //     });
 
-            if (!typeResponse.ok) throw new Error('HEAD request failed');
+        //     if (!typeResponse.ok) throw new Error('HEAD request failed');
 
-            const contentType = typeResponse.headers.get('content-type');
-            setIsPdf(contentType?.includes('pdf') || false);
+        //     const contentType = typeResponse.headers.get('content-type');
+        //     setIsPdf(contentType?.includes('pdf') || false);
 
-            const url = `http://127.0.0.1:8000/approved/files/${imageId}?t=${Date.now()}`;
-            setFileUrl(url);
+        //     const url = `http://127.0.0.1:8000/approved/files/${imageId}?t=${Date.now()}`;
+        //     setFileUrl(url);
 
-          } catch (error) {
-            console.error('Error checking file type:', error);
-            setLoadingError('Failed to load document');
-          }
-        }
+        //   } catch (error) {
+        //     console.error('Error checking file type:', error);
+        //     setLoadingError('Failed to load document');
+        //   }
+        // }
       } catch (error) {
         console.error('Error fetching invoice:', error);
         setLoadingError(error.message);

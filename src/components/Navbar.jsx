@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
 import "../pages/css/Login.css";
-import { FiMenu, FiX } from "react-icons/fi"; // For menu toggle
+import { FiMenu, FiX } from "react-icons/fi"; 
 import dashboard from "../assets/Dashboard.svg";
 import history from "../assets/History_Icon.svg";
 import analytics from "../assets/Analytics_Icon.svg";
@@ -110,6 +110,22 @@ const Navbar = ({ isOpen,toggleNavbar }) => {
             >
               <img src={history} alt="History" className="w-6 h-6 mr-3" />
               Documents
+            </NavLink>
+          </li>
+          <li>
+            <NavLink
+              to="/ToApprove"
+              className={({ isActive }) =>
+                `block text-[18px] font-bold transition flex items-center rounded-[15px] p-3
+                ${
+                  isActive
+                    ? "bg-[#5F6F65] text-white"
+                    : "hover:bg-[#99B2C6] hover:text-white text-[#384455]"
+                }`
+              }
+            >
+              <img src={upload} alt="Upload" className="w-6 h-6 mr-3" />
+              To Approve
             </NavLink>
           </li>
         </ul>

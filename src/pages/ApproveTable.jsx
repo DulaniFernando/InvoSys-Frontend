@@ -44,12 +44,12 @@ const ApproveTable = () => {
   };
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-[#F1F5F7]">
       <Navbar isOpen={isNavbarOpen} toggleNavbar={toggleNavbar} />
 
-      <div className={`flex-1 p-8 transition-all duration-300 ${isNavbarOpen ? 'ml-[320px]' : 'ml-[80px]'}`}>
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse rounded-lg shadow-sm">
+      <div className={`flex-1 p-8 transition-all duration-300 ${isNavbarOpen? 'ml-[320px]' : 'ml-[50px]' }`}>
+        <div className="overflow-x-auto bg-[#F1F5F7]"> 
+          <table className="w-full border-collapse shadow-sm">
             <thead>
               <tr className="bg-[#5F6F65] text-white">
                 <th className="px-6 py-3 text-left">Invoice ID</th>
@@ -63,9 +63,9 @@ const ApproveTable = () => {
                 const id = invoice['Invoice ID'];
 
                 return (
-                  <tr key={id} className="hover:bg-gray-100">
+                  <tr key={id} className="hover:bg-gray-300 border-b border-black">
                     <td className="px-6 py-4 text-[#5F6F65] font-medium">
-                      <Link to={`/approval/${id}`} className="hover:underline">
+                      <Link to={`/approval/${id}`} className="hover:text-green-500">
                         {id}
                       </Link>
                     </td>

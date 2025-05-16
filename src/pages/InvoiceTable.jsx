@@ -27,8 +27,8 @@ const InvoiceTable = () => {
 
   const toggleFavourite = (invoiceId) => {
     setFavourites((prev) =>
-      prev.includes(invoiceId)
-        ? prev.filter((id) => id !== invoiceId)
+      prev.includes(invoiceId)   //check already a fav
+        ? prev.filter((id) => id !== invoiceId)   //create without id
         : [...prev, invoiceId]
     );
   };
@@ -63,26 +63,27 @@ const InvoiceTable = () => {
     : sortInvoices(invoices.filter((invoice) => favourites.includes(invoice['Invoice ID'])));
 
   // Download Invoice File
-  const downloadInvoice = (fileId) => {
-    axios({
-      url: `http://127.0.0.1:8000/approved/download/${fileId}`,
-      method: 'GET',
-      responseType: 'blob', // Important for downloading files
-    })
-      .then((response) => {
-        // Create a link to trigger download
-        const url = window.URL.createObjectURL(new Blob([response.data]));
-        const link = document.createElement('a');
-        link.href = url;
-        link.setAttribute('download', `${fileId}.pdf`); // Default file name (change if needed)
-        document.body.appendChild(link);
-        link.click();
-      })
-      .catch((error) => {
-        console.error("Error downloading invoice:", error);
-        alert("Failed to download invoice.");
-      });
-  };
+  // const downloadInvoice = (fileId) => {
+  //   axios({
+  //     url: `http://127.0.0.1:8000/approved/download/${fileId}`,
+  //     method: 'GET',
+  //     responseType: 'blob', // Important for downloading files
+  //   })
+  //     .then((response) => {
+  //       // Create a link to trigger download
+  //       const url = window.URL.createObjectURL(new Blob([response.data]));
+  //       const link = document.createElement('a');
+  //       link.href = url;
+  //       link.setAttribute('download', `${fileId}.pdf`); // Default file name (change if needed)
+  //       document.body.appendChild(link);
+  //       link.click();
+  //     })
+  //     .catch((error) => {
+  //       console.error("Error downloading invoice:", error);
+  //       alert("Failed to download invoice.");
+  //     });
+  // };
+
   return (
     <div className="flex min-h-screen">
       <Navbar isOpen={isNavbarOpen} toggleNavbar={toggleNavbar} />

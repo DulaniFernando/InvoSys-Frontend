@@ -19,7 +19,7 @@ import ErrorLog from "./pages/AdminErrorLog";
 import SqsTest from "./pages/sqstest";
 import InvoiceDetails from "./pages/InvoiceDetails";
 import InvoiceTable from "./pages/InvoiceTable";
-import FileApprovalTable from "./pages/CreateFolder";
+import ApproveTable from "./pages/ApproveTable";
 import ApproveDetails from "./pages/ApproveDeatils";
 function App() {
   return (
@@ -40,7 +40,7 @@ function App() {
           <Route path="/upload-history" element={<UploadHistory />} />
           <Route path="/approvals" element={<Approvals />} />
           <Route path="/upload-photo" element={<UploadPhoto />} />
-          <Route path="/ToApprove" element={<FileApprovalTable />}/>
+          <Route path="/ToApprove" element={<ApproveTable />}/>
           <Route
             path="/admin/error-dashboard"
             element={<AdminErrorDashboard />}

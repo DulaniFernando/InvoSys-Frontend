@@ -22,27 +22,27 @@ function ApproveDetails() {
         const invoiceData = await invoiceResponse.json();
         setInvoice(invoiceData);
 
-        if (invoiceData.DocumentLines?.[0]?.uploaded_image_id) {
-          const imageId = invoiceData.DocumentLines[0].uploaded_image_id;
+        // if (invoiceData.DocumentLines?.[0]?.uploaded_image_id) {
+        //   const imageId = invoiceData.DocumentLines[0].uploaded_image_id;
 
-          try {
-            const typeResponse = await fetch(`http://127.0.0.1:8000/approved/files/${imageId}`, {
-              method: 'HEAD'
-            });
+        //   try {
+        //     const typeResponse = await fetch(`http://127.0.0.1:8000/approved/files/${imageId}`, {
+        //       method: 'HEAD'
+        //     });
 
-            if (!typeResponse.ok) throw new Error('HEAD request failed');
+        //     if (!typeResponse.ok) throw new Error('HEAD request failed');
 
-            const contentType = typeResponse.headers.get('content-type');
-            setIsPdf(contentType?.includes('pdf') || false);
+        //     const contentType = typeResponse.headers.get('content-type');
+        //     setIsPdf(contentType?.includes('pdf') || false);
 
-            const url = `http://127.0.0.1:8000/approved/files/${imageId}?t=${Date.now()}`;
-            setFileUrl(url);
+        //     const url = `http://127.0.0.1:8000/approved/files/${imageId}?t=${Date.now()}`;
+        //     setFileUrl(url);
 
-          } catch (error) {
-            console.error('Error checking file type:', error);
-            setLoadingError('Failed to load document');
-          }
-        }
+        //   } catch (error) {
+        //     console.error('Error checking file type:', error);
+        //     setLoadingError('Failed to load document');
+        //   }
+        // }
       } catch (error) {
         console.error('Error fetching invoice:', error);
         setLoadingError(error.message);
@@ -72,18 +72,18 @@ function ApproveDetails() {
             <p>{loadingError}</p>
           </div>
         )}
+        {/* Back to Table Button */}
          <div className="mt-8 text-center">
           <button
             className="bg-[#5F6F65] text-white px-2 py-1 rounded-lg shadow-md hover:bg-[#C9DAC0] absolute right-6 top-6"
 
-            onClick={() => navigate('/ToApprove')}  // Adjust the route to your invoice list page
+            onClick={() => navigate('/ToApprove')} 
           >
             Back to Table
           </button>
         </div>
-
+           {/* left-Document Display Section*/}
         <div className="flex flex-col md:flex-row gap-8 mb-10">
-          {/* Left: Document Display Section (wider) */}
           <div className="flex-[3] flex items-center justify-center bg-white rounded-lg shadow-lg overflow-hidden min-h-[500px]">
             {fileUrl ? (
               isPdf ? (
@@ -112,7 +112,7 @@ function ApproveDetails() {
             )}
           </div>
 
-          {/* Right: Invoice Info & Line Items (narrower) */}
+          {/* Right-Invoice Info & Line Items */}
           <div className="flex-[2] flex flex-col space-y-6">
             {/* Top: Invoice Info */}
             <div className="bg-[#C9DAC0] rounded-lg shadow-lg p-6 space-y-4 overflow-auto">
@@ -136,7 +136,7 @@ function ApproveDetails() {
               </p>
             </div>
 
-            {/* Bottom: Line Items */}
+            {/* Bottom- Line Items */}
             <div className="bg-[#C9DAC0] rounded-lg shadow-lg p-4 overflow-auto">
               <h3 className="text-xl font-semibold mb-4 text-gray-800">Invoice Line Items</h3>
               <div className="overflow-x-auto max-h-96">
@@ -145,17 +145,17 @@ function ApproveDetails() {
                     <tr>
                       <th className="px-4 py-2 font-medium">Item Code</th>
                       <th className="px-4 py-2 font-medium">Item Name</th>
-                      <th className="px-4 py-2 font-medium">Quantity (Str)</th>
-                      <th className="px-4 py-2 font-medium">Unit Price (Str)</th>
-                      <th className="px-4 py-2 font-medium">Amount (Str)</th>
+                      <th className="px-4 py-2 font-medium">Quantity </th>
+                      <th className="px-4 py-2 font-medium">Unit Price </th>
+                      <th className="px-4 py-2 font-medium">Amount </th>
                       <th className="px-4 py-2 font-medium">Quantity</th>
                       <th className="px-4 py-2 font-medium">Price</th>
                       <th className="px-4 py-2 font-medium">Line Total</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
-                    {invoice.DocumentLines.map((line, index) => {
-                      const uniqueKey = line.itemcode ? `${line.itemcode}-${index}` : `line-${index}`;
+                    {invoice.DocumentLines.map((line) => {
+                      const uniqueKey = line.itemcode ? `${line.itemcode}` : `error`;
                       return (
                         <tr key={uniqueKey}>
                           <td className="px-4 py-2">{line.itemcode}</td>
@@ -176,9 +176,6 @@ function ApproveDetails() {
 
           </div>
         </div>
-
-        {/* Back to Table Button */}
-       
       </div>
     </div>
   );
