@@ -232,20 +232,22 @@ const HeaderWithForm = ({
 
   if (mode === "update" && selectedUserId !== null) {
     return (
-      <div className="mt-6 flex flex-col items-center justify-center" >
+      <div className="mt-6 flex flex-col items-center justify-center relative">
+        {/* Back button positioned relative to this container */}
+        <button
+          onClick={() => {
+            setMode("default");
+            setSelectedUserId(null);
+          }}
+          className="absolute left-[-0px] top-[20px]" // Adjust positioning as needed
+        >
+          <img src={arrow} alt="Back" className="w-12 h-12 hover:opacity-70" />
+        </button>
+
+        {/* Centered UpdateUser form */}
         <UpdateUser userId={selectedUserId} />
-        <div className="mt-4">
-          <button
-            onClick={() => {
-              setMode("default");
-              setSelectedUserId(null);
-            }}
-            className="bg-gray-300 text-black px-4 py-2 rounded hover:bg-gray-400"
-          >
-            Cancel Update
-          </button>
-        </div>
       </div>
+
     );
   }
 
