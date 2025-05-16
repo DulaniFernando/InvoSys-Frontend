@@ -2,7 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import Forgot_password from "./pages/Forgot_password";
 import AddFile from "./pages/AddFile";
-import UploadedFiles from "./pages/ViewFiles";
+//import UploadedFiles from "./pages/ViewFiles";
 import AdminAddField from "./pages/AdminAddField";
 import Otp from "./pages/Otp";
 import Dashboard from "./pages/Dashboard";
@@ -17,7 +17,10 @@ import UploadPhoto from "./pages/UploadPhot";
 import AdminErrorDashboard from "./pages/AdminErrorDashboard";
 import ErrorLog from "./pages/AdminErrorLog";
 import SqsTest from "./pages/sqstest";
-
+import InvoiceDetails from "./pages/InvoiceDetails";
+import InvoiceTable from "./pages/InvoiceTable";
+import ApproveTable from "./pages/ApproveTable";
+import ApproveDetails from "./pages/ApproveDeatils";
 function App() {
   return (
     <>
@@ -27,7 +30,6 @@ function App() {
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/forgot_password" element={<Forgot_password />} />
           <Route path="/addfile" element={<AddFile />} />
-          <Route path="/admin/viewFiles" element={<UploadedFiles />} />
           <Route path="/admin/add-field" element={<AdminAddField />} />
           <Route path="/home" element={<Dashboard />} />
           <Route path="/otp" element={<Otp />} />
@@ -38,6 +40,7 @@ function App() {
           <Route path="/upload-history" element={<UploadHistory />} />
           <Route path="/approvals" element={<Approvals />} />
           <Route path="/upload-photo" element={<UploadPhoto />} />
+          <Route path="/ToApprove" element={<ApproveTable />}/>
           <Route
             path="/admin/error-dashboard"
             element={<AdminErrorDashboard />}
@@ -48,6 +51,10 @@ function App() {
             element={<ErrorLog />}
           />
           <Route path="/sqs" element={<SqsTest />} />
+          <Route path="/invoices" element={<InvoiceTable />} />  
+          <Route path="/invoice/:invoiceID" element={<InvoiceDetails />} />
+          <Route path="/approval/:invoiceID" element={<ApproveDetails />} />
+
         </Routes>
       </Router>
     </>
