@@ -27,8 +27,8 @@ const InvoiceTable = () => {
 
   const toggleFavourite = (invoiceId) => {
     setFavourites((prev) =>
-      prev.includes(invoiceId)   //check already a fav
-        ? prev.filter((id) => id !== invoiceId)   //create without id
+      prev.includes(invoiceId)
+        ? prev.filter((id) => id !== invoiceId)
         : [...prev, invoiceId]
     );
   };
@@ -62,27 +62,40 @@ const InvoiceTable = () => {
     ? sortInvoices(invoices)
     : sortInvoices(invoices.filter((invoice) => favourites.includes(invoice['Invoice ID'])));
 
-  // Download Invoice File
-  // const downloadInvoice = (fileId) => {
-  //   axios({
-  //     url: `http://127.0.0.1:8000/approved/download/${fileId}`,
-  //     method: 'GET',
-  //     responseType: 'blob', // Important for downloading files
-  //   })
-  //     .then((response) => {
-  //       // Create a link to trigger download
-  //       const url = window.URL.createObjectURL(new Blob([response.data]));
-  //       const link = document.createElement('a');
-  //       link.href = url;
-  //       link.setAttribute('download', `${fileId}.pdf`); // Default file name (change if needed)
-  //       document.body.appendChild(link);
-  //       link.click();
-  //     })
-  //     .catch((error) => {
-  //       console.error("Error downloading invoice:", error);
-  //       alert("Failed to download invoice.");
-  //     });
-  // };
+  const downloadFile = async (fileId) => {
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/files/${fileId}`);
+
+      if (!response.ok) {
+        throw new Error("Failed to download file");
+      }
+
+      const blob = await response.blob();
+      const contentDisposition = response.headers.get("Content-Disposition");
+      let filename = "downloaded_file";
+
+      if (contentDisposition && contentDisposition.includes("filename=")) {
+        filename = contentDisposition
+          .split("filename=")[1]
+          .replace(/"/g, "")
+          .trim();
+      }
+
+      const url = window.URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Download failed:", error);
+      alert("Download failed: " + error.message);
+    }
+  };
 
   return (
     <div className="flex min-h-screen">
@@ -140,7 +153,7 @@ const InvoiceTable = () => {
                 const isFav = favourites.includes(id);
 
                 return (
-                  <tr key={id} className="hover:bg-gray-100">
+                  <tr key={id} className="hover:bg-gray-100 border-b border-gray-300">
                     <td className="px-6 py-4 text-[#5F6F65] font-medium">
                       <Link to={`/invoice/${id}`} className="hover:underline">
                         {id}
@@ -166,7 +179,7 @@ const InvoiceTable = () => {
                           </button>
 
                           <button
-                            onClick={() => downloadInvoice(id)}
+                            onClick={() => downloadFile(invoice.uploaded_image_id)}
                             className="px-3 py-1 rounded-lg font-semibold bg-blue-500 text-white"
                           >
                             Download
