@@ -31,7 +31,6 @@ function AddFile() {
       setUploading(true);
       setMessage("");
 
-      // Use the secured axios instance (api) instead of axios
       const response = await api.post("/upload", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
@@ -98,15 +97,18 @@ function AddFile() {
       <button
         onClick={handleUpload}
         disabled={uploading}
-        className="bg-[#5F6F65] text-white rounded-[15px] w-[350px] h-[70px] cursor-pointer transition-colors duration-300 hover:bg-[#99B2C6] block mx-auto mt-6"
+        className="bg-[#5F6F65] text-white rounded-[15px] w-[350px] h-[70px] cursor-pointer transition-colors duration-300 hover:bg-[#99B2C6] flex items-center justify-center gap-3 block mx-auto mt-6"
       >
+        {uploading && <span className="loader border-white"></span>}
         {uploading ? "Uploading..." : "Upload"}
       </button>
+
       {message && (
         <p className={`message ${status === "success" ? "success" : "error"}`}>
           {message}
         </p>
       )}
+
       <div>
         <button
           onClick={() => (window.location.href = "/uploadedFiles")}

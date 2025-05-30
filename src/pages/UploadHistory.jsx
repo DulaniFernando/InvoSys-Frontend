@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import api from "../api";
 import Sidebar from "../components/SidebarUser";
 import ImageDisplay from "../components/HistoryImageDisplay"; // Import the new ImageDisplay component

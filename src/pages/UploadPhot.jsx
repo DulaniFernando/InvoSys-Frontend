@@ -1,10 +1,10 @@
-// UploadPhoto.js
 import React, { useState } from "react";
 import axios from "axios";
 
 function UploadPhoto() {
   const [file, setFile] = useState(null);
   const [status, setStatus] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleFileChange = (e) => {
     setFile(e.target.files[0]);
@@ -17,16 +17,21 @@ function UploadPhoto() {
     }
 
     const formData = new FormData();
-    formData.append("file", file); // Use "file" to match FastAPI param
+    formData.append("file", file);
+
+    setIsLoading(true);
+    setStatus("");
 
     try {
-      const res = await axios.post("http://localhost:8000/upload", formData, {
+      await axios.post("http://localhost:8000/upload", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       setStatus("Upload successful!");
     } catch (err) {
       console.error(err);
       setStatus("Upload failed.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -40,8 +45,27 @@ function UploadPhoto() {
         onChange={handleFileChange}
       />
 
-      <button onClick={handleUpload}>Upload</button>
+      <button onClick={handleUpload} disabled={isLoading}>
+        {isLoading ? <span className="spinner"></span> : "Upload"}
+      </button>
+
       <p>{status}</p>
+
+      <style>{`
+        .spinner {
+          display: inline-block;
+          width: 16px;
+          height: 16px;
+          border: 2px solid rgba(0, 0, 0, 0.2);
+          border-top: 2px solid #000;
+          border-radius: 50%;
+          animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+      `}</style>
     </div>
   );
 }
