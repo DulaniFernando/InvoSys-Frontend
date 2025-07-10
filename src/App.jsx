@@ -23,6 +23,7 @@ import ApproveTable from "./pages/ApproveTable";
 import ApproveDetails from "./pages/ApproveDeatils";
 import ApproverInterface from "./pages/approver";
 import RejectTable from "./pages/rejected";
+import FieldMappingForm from "./pages/FieldMapping";
 function App() {
   return (
     <>
@@ -42,7 +43,7 @@ function App() {
           <Route path="/upload-history" element={<UploadHistory />} />
           <Route path="/approvals" element={<Approvals />} />
           <Route path="/upload-photo" element={<UploadPhoto />} />
-          <Route path="/ToApprove" element={<ApproveTable />}/>
+          <Route path="/ToApprove" element={<ApproveTable />} />
           <Route
             path="/admin/error-dashboard"
             element={<AdminErrorDashboard />}
@@ -53,12 +54,12 @@ function App() {
             element={<ErrorLog />}
           />
           <Route path="/sqs" element={<SqsTest />} />
-          <Route path="/invoices" element={<InvoiceTable />} />  
+          <Route path="/invoices" element={<InvoiceTable />} />
           <Route path="/invoice/:invoiceID" element={<InvoiceDetails />} />
           <Route path="/approval/:invoiceID" element={<ApproveDetails />} />
-          <Route path="/approver" element={<ApproverInterface/>}/> 
-          <Route path="/rejected" element={<RejectTable/>}/>
-
+          <Route path="/approver" element={<ApproverInterface />} />
+          <Route path="/rejected" element={<RejectTable />} />
+          <Route path="/admin/field-mapping" element={<FieldMappingForm />} />
         </Routes>
       </Router>
     </>

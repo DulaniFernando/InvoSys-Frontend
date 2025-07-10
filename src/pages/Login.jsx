@@ -31,12 +31,12 @@ const Login = () => {
       const response = await api.post("/login", formDetails, {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
       });
+      
 
       const { access_token, refresh_token, token_type, role } = response.data;
 
       // Store tokens and role
       localStorage.setItem("access_token", access_token);
-      localStorage.setItem("refresh_token", refresh_token);
       localStorage.setItem("token_type", token_type);
       localStorage.setItem("role", role);
 
