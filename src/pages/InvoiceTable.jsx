@@ -1,4 +1,3 @@
-
 import { Link } from 'react-router-dom';
 import React, { useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
@@ -6,14 +5,27 @@ import axios from 'axios';
 
 const InvoiceTable = () => {
   const [invoices, setInvoices] = useState([]);
+  const [favourites, setFavourites] = useState([]);
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortColumn, setSortColumn] = useState('DocDate');
   const [sortOrder, setSortOrder] = useState('asc');
+  const [activeTab, setActiveTab] = useState('all');
 
   useEffect(() => {
     fetchInvoices();
+
+    // Load favourites from localStorage
+    const storedFavourites = localStorage.getItem("favouriteInvoices");
+    if (storedFavourites) {
+      setFavourites(JSON.parse(storedFavourites));
+    }
   }, []);
+
+  // Sync favourites to localStorage
+  useEffect(() => {
+    localStorage.setItem("favouriteInvoices", JSON.stringify(favourites));
+  }, [favourites]);
 
   const fetchInvoices = () => {
     axios.get(`http://127.0.0.1:8000/approved/invoices`)
@@ -21,8 +33,8 @@ const InvoiceTable = () => {
       .catch((error) => console.error("Error fetching invoices:", error));
   };
 
-  const sortInvoices = (invoices) => {
-    return [...invoices].sort((a, b) => {
+  const sortInvoices = (invoicesToSort) => {
+    return [...invoicesToSort].sort((a, b) => {
       const aValue = a[sortColumn];
       const bValue = b[sortColumn];
       if (aValue < bValue) return sortOrder === 'asc' ? -1 : 1;
@@ -37,10 +49,22 @@ const InvoiceTable = () => {
     invoice['DocDueDate']?.toString().toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const shownInvoices = sortInvoices(filteredInvoices);
+  const isFavourite = (id) => favourites.includes(id);
+
+  const shownInvoices = sortInvoices(
+    activeTab === 'favourites'
+      ? filteredInvoices.filter((inv) => isFavourite(inv._id))
+      : filteredInvoices
+  );
 
   const handleFavourite = (id) => {
-    alert(`Favourite clicked for invoice ID: ${id}`);
+    setFavourites((prev) =>
+      prev.includes(id) ? prev.filter((favId) => favId !== id) : [...prev, id]
+    );
+  };
+
+  const removeAllFavourites = () => {
+    setFavourites([]);
   };
 
   const deleteInvoice = (invoiceId) => {
@@ -48,7 +72,8 @@ const InvoiceTable = () => {
 
     axios.delete(`http://127.0.0.1:8000/approved/delete/${invoiceId}`)
       .then(() => {
-        setInvoices((prev) => prev.filter((invoice) => invoice['Invoice ID'] !== invoiceId));
+        setInvoices((prev) => prev.filter((invoice) => invoice._id !== invoiceId));
+        setFavourites((prev) => prev.filter((id) => id !== invoiceId));
       })
       .catch((error) => {
         console.error("Error deleting invoice:", error);
@@ -88,6 +113,9 @@ const InvoiceTable = () => {
       <Navbar isOpen={isNavbarOpen} toggleNavbar={() => setIsNavbarOpen(!isNavbarOpen)} />
 
       <div className={`flex-1 p-8 transition-all duration-300 ${isNavbarOpen ? 'ml-[320px]' : 'ml-[80px]'}`}>
+        {/* Tabs */}
+        
+
         {/* Controls */}
         <div className="flex items-center mb-6 gap-4">
           <select
@@ -109,7 +137,32 @@ const InvoiceTable = () => {
             <option value="desc">Descending</option>
           </select>
 
-          <input
+          
+
+          {/* Show Remove All in Favourites Tab */}
+          {activeTab === 'favourites' && favourites.length > 0 && (
+            <button
+              onClick={removeAllFavourites}
+              className="px-4 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white font-semibold"
+            >
+              Remove All Favourites
+            </button>
+          )}
+        </div>
+        <div className="flex gap-4 mb-6">
+          <button
+            onClick={() => setActiveTab('all')}
+            className={`px-4 py-2 rounded-lg font-semibold ${activeTab === 'all' ? 'bg-[#5F6F65] text-white' : 'bg-gray-200 text-gray-700'}`}
+          >
+            All
+          </button>
+          <button
+            onClick={() => setActiveTab('favourites')}
+            className={`px-4 py-2 rounded-lg font-semibold ${activeTab === 'favourites' ? 'bg-[#5F6F65] text-white' : 'bg-gray-200 text-gray-700'}`}
+          >
+            Favourites
+          </button>
+             <input
             type="text"
             placeholder="Search..."
             value={searchQuery}
@@ -117,7 +170,10 @@ const InvoiceTable = () => {
             className="ml-auto w-2xl px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#5F6F65]"
           />
         </div>
+        
+       
 
+        {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full border-collapse rounded-lg shadow-sm">
             <thead>
@@ -134,33 +190,36 @@ const InvoiceTable = () => {
                   <td className="px-6 py-4 text-[#5F6F65] font-medium">{invoice.DocDate}</td>
                   <td className="px-6 py-4">{invoice.CardCode}</td>
                   <td className="px-6 py-4">{invoice.DocDueDate}</td>
-      <td className="px-6 py-4 flex gap-2 flex-wrap">
-  <button
-    onClick={() => handleFavourite(invoice._id)}
-    className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-sm"
-  >
-    Favourite
-  </button>
-  <button
-    onClick={() => deleteInvoice(invoice._id)}
-    className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm"
-  >
-    Delete
-  </button>
-  <button
-    onClick={() => downloadFile(invoice.uploaded_image_id)}
-    className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm"
-  >
-    Download
-  </button>
-  <Link
-    to={`/invoice/${invoice._id}`}
-    className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm flex items-center justify-center"
-  >
-    Open
-  </Link>
-</td>
-
+                  <td className="px-6 py-4 flex gap-2 flex-wrap">
+                    <Link
+                      to={`/invoice/${invoice._id}`}
+                      className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm flex items-center justify-center"
+                    >
+                      Open
+                    </Link>
+                    <button
+                      onClick={() => handleFavourite(invoice._id)}
+                      className={`px-3 py-1 rounded text-sm ${isFavourite(invoice._id)
+                        ? 'bg-yellow-600 text-white'
+                        : 'bg-yellow-500 hover:bg-yellow-600 text-white'
+                        }`}
+                    >
+                      {isFavourite(invoice._id) ? 'Unfavourite' : 'Favourite'}
+                    </button>
+                    <button
+                      onClick={() => deleteInvoice(invoice._id)}
+                      className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm"
+                    >
+                      Delete
+                    </button>
+                    <button
+                      onClick={() => downloadFile(invoice.uploaded_image_id)}
+                      className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm"
+                    >
+                      Download
+                    </button>
+                    
+                  </td>
                 </tr>
               ))}
             </tbody>

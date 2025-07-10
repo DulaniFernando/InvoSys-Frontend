@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar'; // Make sure this import path is correct
+import Navbar from '../components/Navbar'; // Adjust if needed
 
 const InvoiceDetails = () => {
   const { invoiceID } = useParams();
@@ -19,24 +19,26 @@ const InvoiceDetails = () => {
       try {
         const res = await fetch(`http://127.0.0.1:8000/approved/invoices/${invoiceID}`);
         if (!res.ok) throw new Error('Failed to fetch invoice');
+
         const data = await res.json();
         setInvoice(data);
 
         const imageId = data?.uploaded_image_id;
         if (imageId) {
           const headRes = await fetch(`http://127.0.0.1:8000/approved/files/${imageId}`, {
-            method: 'HEAD',
+            method: 'GET',
           });
 
           if (!headRes.ok) throw new Error('Failed to fetch file metadata');
 
-          const type = headRes.headers.get('content-type');
-          setIsPdf(type?.includes('pdf'));
+          const contentType = headRes.headers.get('content-type');
+          setIsPdf(contentType?.includes('pdf'));
+
           setFileUrl(`http://127.0.0.1:8000/approved/files/${imageId}?t=${Date.now()}`);
         }
       } catch (err) {
         console.error(err);
-        setError(err.message);
+        setError(err.message || 'Something went wrong');
       }
     };
 
@@ -44,9 +46,14 @@ const InvoiceDetails = () => {
   }, [invoiceID]);
 
   if (!invoice) {
-    return <div className="p-10 text-gray-600 text-center">{error || 'Loading...'}</div>;
+    return (
+      <div className="p-10 text-center text-gray-600">
+        {error || 'Loading...'}
+      </div>
+    );
   }
-   return (
+
+  return (
     <div className="flex min-h-screen bg-[#F1F5F7]">
       <Navbar isOpen={isNavbarOpen} toggleNavbar={toggleNavbar} />
 
@@ -55,7 +62,7 @@ const InvoiceDetails = () => {
           isNavbarOpen ? 'ml-[320px]' : 'ml-[50px]'
         }`}
       >
-        {/* Top-right Back Button */}
+        {/* Back Button */}
         <div className="w-full flex justify-end mb-4">
           <button
             onClick={() => navigate(-1)}
@@ -65,22 +72,24 @@ const InvoiceDetails = () => {
           </button>
         </div>
 
+        {/* Content Area */}
         <div className="flex flex-col md:flex-row bg-gray-100 min-h-[600px] p-6 gap-6">
-          {/* Left side: Document preview */}
-          <div className="flex-[3] bg-white rounded-lg shadow-lg p-4 min-h-[500px] flex justify-center items-center">
+          {/* Left: Document Preview */}
+          <div className="flex-[3] bg-white rounded-lg shadow-lg p-4 min-h-[500px] max-h-[700px] overflow-auto flex justify-center items-center">
             {fileUrl ? (
               isPdf ? (
                 <iframe
                   src={fileUrl}
-                  className="w-full h-[600px]"
                   title="PDF Preview"
+                  className="w-full h-[600px] rounded border"
+                  style={{ maxHeight: '100%', objectFit: 'contain' }}
                   frameBorder="0"
                 />
               ) : (
                 <img
                   src={fileUrl}
                   alt="Invoice Document"
-                  className="w-full h-auto object-contain"
+                  className="max-w-full max-h-[600px] object-contain rounded"
                 />
               )
             ) : (
@@ -88,8 +97,9 @@ const InvoiceDetails = () => {
             )}
           </div>
 
-          {/* Right side: Extracted Invoice Info */}
+          {/* Right: Invoice Details */}
           <div className="flex-[2] flex flex-col gap-6">
+            {/* Invoice Info */}
             <div className="bg-white p-6 rounded-lg shadow-lg">
               <h2 className="text-2xl font-bold mb-4 text-gray-800">Extracted Invoice Details</h2>
               <p><strong>Doc Date:</strong> {invoice.DocDate || 'N/A'}</p>
@@ -101,6 +111,7 @@ const InvoiceDetails = () => {
               <p><strong>Total:</strong> ${invoice.DocTotal || 'N/A'}</p>
             </div>
 
+            {/* Line Items */}
             {invoice.DocumentLines?.length > 0 && (
               <div className="bg-white p-6 rounded-lg shadow-lg overflow-auto">
                 <h3 className="text-xl font-semibold mb-3">Line Items</h3>
@@ -133,6 +144,6 @@ const InvoiceDetails = () => {
       </div>
     </div>
   );
-}
+};
 
 export default InvoiceDetails;

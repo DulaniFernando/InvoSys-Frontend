@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar'; // Make sure this import path is correct
+import Navbar from '../components/Navbar'; // Adjust the path if needed
 
 const ApproveDetails = () => {
   const { invoiceID } = useParams();
@@ -24,8 +24,9 @@ const ApproveDetails = () => {
 
         const imageId = data?.uploaded_image_id;
         if (imageId) {
+          // Check content type
           const headRes = await fetch(`http://127.0.0.1:8000/approved/files/${imageId}`, {
-            method: 'HEAD',
+            method: 'GET',
           });
 
           if (!headRes.ok) throw new Error('Failed to fetch file metadata');
@@ -56,7 +57,7 @@ const ApproveDetails = () => {
           isNavbarOpen ? 'ml-[320px]' : 'ml-[50px]'
         }`}
       >
-        {/* Top-right Back Button */}
+        {/* Back Button */}
         <div className="w-full flex justify-end mb-4">
           <button
             onClick={() => navigate(-1)}
@@ -67,7 +68,7 @@ const ApproveDetails = () => {
         </div>
 
         <div className="flex flex-col md:flex-row bg-gray-100 min-h-[600px] p-6 gap-6">
-          {/* Left side: Document preview */}
+          {/* Left: Image or PDF Preview */}
           <div className="flex-[3] bg-white rounded-lg shadow-lg p-4 min-h-[500px] flex justify-center items-center">
             {fileUrl ? (
               isPdf ? (
@@ -81,7 +82,7 @@ const ApproveDetails = () => {
                 <img
                   src={fileUrl}
                   alt="Invoice Document"
-                  className="w-full h-auto object-contain"
+                  className="max-h-[600px] w-auto object-contain"
                 />
               )
             ) : (
@@ -89,7 +90,7 @@ const ApproveDetails = () => {
             )}
           </div>
 
-          {/* Right side: Extracted Invoice Info */}
+          {/* Right: Extracted Invoice Details */}
           <div className="flex-[2] flex flex-col gap-6">
             <div className="bg-white p-6 rounded-lg shadow-lg">
               <h2 className="text-2xl font-bold mb-4 text-gray-800">Extracted Invoice Details</h2>
