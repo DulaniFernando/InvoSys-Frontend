@@ -126,19 +126,19 @@ const ApproveTable = () => {
             <div className="flex space-x-2">
               <Link
                 to={`/approval/${id}`}
-                className="bg-blue-800 hover:bg-blue-700 text-white py-1 px-3 rounded"
+                className="border-2 border-blue-700 bg-blue-400 hover:bg-blue-700 text-white py-1 px-3 rounded"
               >
                 Open
               </Link>
               <button
                 onClick={() => handleApprove(id)}
-                className="bg-green-800 hover:bg-green-700 text-white py-1 px-3 rounded"
+                className="border-2 border-green-700 bg-green-400 hover:bg-green-700 text-white py-1 px-3 rounded"
               >
                 Approve
               </button>
               <button
                 onClick={() => handleReject(id)}
-                className="bg-red-400 hover:bg-red-700 text-white py-1 px-3 rounded"
+                className="border-2 border-red-700 bg-red-400 hover:bg-red-700 text-white py-1 px-3 rounded"
               >
                 Reject
               </button>

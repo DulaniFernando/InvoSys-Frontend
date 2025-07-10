@@ -239,7 +239,7 @@ const InvoiceTable = () => {
         <div className="flex gap-2 flex-wrap">
           <Link
             to={`/invoice/${invoice._id}`}
-            className="bg-blue-800 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm flex items-center justify-center"
+            className="bg-blue-400 border-2 border-blue-800 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm flex items-center justify-center"
           >
             Open
           </Link>
@@ -247,8 +247,8 @@ const InvoiceTable = () => {
             onClick={() => handleFavourite(invoice._id)}
             className={`p-2 rounded ${
               isFavourite(invoice._id)
-                ? 'bg-yellow-400 text-yellow-800'
-                : 'bg-gray-200 text-gray-400 hover:bg-yellow-200 hover:text-yellow-600'
+                ? 'border-2 border-yellow-600 bg-yellow-400 text-yellow-800'
+                : 'border-2 border-b-gray-700 bg-gray-200 text-gray-400 hover:bg-yellow-200 hover:text-yellow-600'
             }`}
             title={isFavourite(invoice._id) ? 'Unfavourite' : 'Favourite'}
           >
@@ -260,14 +260,14 @@ const InvoiceTable = () => {
           </button>
           <button
             onClick={() => deleteInvoice(invoice._id)}
-            className="bg-red-400 hover:bg-red-600 text-white p-2 rounded"
+            className="border-2 border-red-700 bg-red-400 hover:bg-red-600 text-white p-2 rounded"
             title="Delete"
           >
             <TrashIcon className="h-5 w-5" />
           </button>
           <button
             onClick={() => downloadFile(invoice.uploaded_image_id)}
-            className="bg-green-700 hover:bg-green-500 text-white p-2 rounded"
+            className="border-2 border-green-700 bg-green-400 hover:bg-green-500 text-white p-2 rounded"
             title="Download"
           >
             <ArrowDownTrayIcon className="h-5 w-5" />
