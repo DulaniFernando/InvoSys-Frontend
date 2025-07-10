@@ -14,7 +14,6 @@
     "@tailwindcss/vite": "^4.0.9",
     "axios": "^1.8.1",
     "invosys_frontend": "file:",
-    "lucide-react": "^0.488.0",
     "qrcode.react": "^4.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
