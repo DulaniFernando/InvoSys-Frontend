@@ -11,6 +11,10 @@ const ApproveDetails = () => {
   const [isPdf, setIsPdf] = useState(false);
   const [error, setError] = useState(null);
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
+    useEffect(() => {
+          setIsNavbarOpen(true);
+        }, []);
+      
 
   const toggleNavbar = () => setIsNavbarOpen(!isNavbarOpen);
 
@@ -91,22 +95,39 @@ const ApproveDetails = () => {
           </div>
 
           {/* Right: Extracted Invoice Details */}
-          <div className="flex-[2] flex flex-col gap-6">
-            <div className="bg-white p-6 rounded-lg shadow-lg">
-              <h2 className="text-2xl font-bold mb-4 text-gray-800">Extracted Invoice Details</h2>
-              <p><strong>Doc Date:</strong> {invoice.DocDate || 'N/A'}</p>
-              <p><strong>Doc Due Date:</strong> {invoice.DocDueDate || 'N/A'}</p>
-              <p><strong>Card Code:</strong> {invoice.CardCode || 'N/A'}</p>
-              <p><strong>Card Name:</strong> {invoice.CardName || 'N/A'}</p>
-              <p><strong>Comments:</strong> {invoice.Comments || 'N/A'}</p>
-              <p><strong>Tax Date:</strong> {invoice.TaxDate || 'N/A'}</p>
-              <p><strong>Total:</strong> ${invoice.DocTotal || 'N/A'}</p>
-            </div>
+         <div className="flex-[2] flex flex-col gap-6">
+  <div style={{ backgroundColor: '#C9DAC0' }} className="p-6 rounded-lg shadow-lg">
+    <h2 className="text-2xl font-bold mb-4 text-gray-800 dark:black">Extracted Invoice Details</h2>
+
+    <div className="space-y-3 text-black dark:text-black text-base">
+      <div className="bg-white dark:bg-white p-2 rounded">
+        <strong>Doc Date:</strong> {invoice.DocDate || 'N/A'}
+      </div>
+      <div className="bg-white dark:bg-white p-2 rounded">
+        <strong>Doc Due Date:</strong> {invoice.DocDueDate || 'N/A'}
+      </div>
+      <div className="bg-white dark:bg-white p-2 rounded">
+        <strong>Card Code:</strong> {invoice.CardCode || 'N/A'}
+      </div>
+      <div className="bg-white dark:bg-white p-2 rounded">
+        <strong>Card Name:</strong> {invoice.CardName || 'N/A'}
+      </div>
+      <div className="bg-white dark:bg-white p-2 rounded">
+        <strong>Comments:</strong> {invoice.Comments || 'N/A'}
+      </div>
+      <div className="bg-white dark:bg-white p-2 rounded">
+        <strong>Tax Date:</strong> {invoice.TaxDate || 'N/A'}
+      </div>
+      <div className="bg-white dark:bg-white p-2 rounded">
+        <strong>Total:</strong> ${invoice.DocTotal || 'N/A'}
+      </div>
+    </div>
+  </div>
 
             {invoice.DocumentLines?.length > 0 && (
-              <div className="bg-white p-6 rounded-lg shadow-lg overflow-auto">
+              <div style={{ backgroundColor: '#C9DAC0' }} className="p-6 rounded-lg shadow-lg overflow-auto">
                 <h3 className="text-xl font-semibold mb-3">Line Items</h3>
-                <table className="w-full text-left border">
+                <table className="  bg-white w-full text-left border">
                   <thead>
                     <tr>
                       <th className="border px-4 py-2">Item Code</th>
