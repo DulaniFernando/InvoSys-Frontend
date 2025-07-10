@@ -1,14 +1,36 @@
 import React, { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import "../pages/css/Login.css";
-import { FiMenu, FiX } from "react-icons/fi"; 
+import { FiMenu, FiX } from "react-icons/fi";
 import dashboard from "../assets/Dashboard.svg";
-import history from "../assets/History_Icon.svg";
+import dashboardW from "../assets/Dashboard-White.svg";
+import fieldManager from "../assets/Field.svg";
+import fieldW from "../assets/Field-White.svg";
 import analytics from "../assets/Analytics_Icon.svg";
+import analyticsW from "../assets/Analytics-White.svg";
+import document from "../assets/Document.svg";
+import documentW from "../assets/Document-White.svg";
+import userManager from "../assets/User.svg";
+import userW from "../assets/User-White.svg";
 import upload from "../assets/Upload_Icon.svg";
-import approvals from "../assets/Approvals_Icon.svg";
 
-const Navbar = ({ isOpen,toggleNavbar }) => {
+const Navbar = () => {
+  const [isOpen, setIsOpen] = useState(true);
+  const [hovered, setHovered] = useState(null);
+  const navigate = useNavigate();
+
+  const toggleNavbar = () => {
+    setIsOpen((prev) => !prev);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
+    localStorage.removeItem("role");
+    localStorage.removeItem("token_type");
+    navigate("/");
+  };
+
   return (
     <div>
       {/* Toggle Button */}
@@ -29,109 +51,139 @@ const Navbar = ({ isOpen,toggleNavbar }) => {
         <ul className="flex flex-col space-y-3">
           <li>
             <NavLink
-              to="/home"
-              className={({ isActive }) =>
-                `block text-[18px] font-bold transition flex items-center rounded-[15px] p-3
-                ${
-                  isActive
-                    ? "bg-[#5F6F65] text-white"
-                    : "hover:bg-[#99B2C6] hover:text-white text-[#384455]"
-                }`
-              }
+              to="/admin/dashboard"
+              className={navLinkStyle}
+              onMouseEnter={() => setHovered("dashboard")}
+              onMouseLeave={() => setHovered(null)}
             >
-              <img src={dashboard} alt="Dashboard" className="w-6 h-6 mr-3" />
-              Dashboard
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={isActive || hovered === "dashboard" ? dashboardW : dashboard}
+                    alt="Dashboard"
+                    className="w-6 h-6 mr-3"
+                  />
+                  Dashboard
+                </>
+              )}
             </NavLink>
           </li>
-
           <li>
             <NavLink
-              to="/upload"
-              className={({ isActive }) =>
-                `block text-[18px] font-bold transition flex items-center rounded-[15px] p-3
-                ${
-                  isActive
-                    ? "bg-[#5F6F65] text-white"
-                    : "hover:bg-[#99B2C6] hover:text-white text-[#384455]"
-                }`
-              }
+              to="/admin/add-field"
+              className={navLinkStyle}
+              onMouseEnter={() => setHovered("field")}
+              onMouseLeave={() => setHovered(null)}
             >
-              <img src={upload} alt="Upload" className="w-6 h-6 mr-3" />
-              Field Manager
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={isActive || hovered === "field" ? fieldW : fieldManager}
+                    alt="Field"
+                    className="w-6 h-6 mr-3"
+                  />
+                  Field Manager
+                </>
+              )}
             </NavLink>
           </li>
-
           <li>
             <NavLink
-              to="/approvals"
-              className={({ isActive }) =>
-                `block text-[18px] font-bold transition flex items-center rounded-[15px] p-3
-                ${
-                  isActive
-                    ? "bg-[#5F6F65] text-white"
-                    : "hover:bg-[#99B2C6] hover:text-white text-[#384455]"
-                }`
-              }
+              to="/admin/add_user"
+              className={navLinkStyle}
+              onMouseEnter={() => setHovered("user")}
+              onMouseLeave={() => setHovered(null)}
             >
-              <img src={approvals} alt="Approvals" className="w-6 h-6 mr-3" />
-               User Manager
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={isActive || hovered === "user" ? userW : userManager}
+                    alt="User Manager"
+                    className="w-6 h-6 mr-3"
+                  />
+                  User Manager
+                </>
+              )}
             </NavLink>
           </li>
-
           <li>
             <NavLink
-              to="/analytics"
-              className={({ isActive }) =>
-                `block text-[18px] font-bold transition flex items-center rounded-[15px] p-3
-                ${
-                  isActive
-                    ? "bg-[#5F6F65] text-white"
-                    : "hover:bg-[#99B2C6] hover:text-white text-[#384455]"
-                }`
-              }
+              to="/admin/error-dashboard"
+              className={navLinkStyle}
+              onMouseEnter={() => setHovered("analytics")}
+              onMouseLeave={() => setHovered(null)}
             >
-              <img src={analytics} alt="Analytics" className="w-6 h-6 mr-3" />
-              Analytics
-
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={isActive || hovered === "analytics" ? analyticsW : analytics}
+                    alt="Analytics"
+                    className="w-6 h-6 mr-3"
+                  />
+                  Analytics
+                </>
+              )}
             </NavLink>
           </li>
-
           <li>
             <NavLink
               to="/invoices"
-              className={({ isActive }) =>
-                `block text-[18px] font-bold transition flex items-center rounded-[15px] p-3
-                ${
-                  isActive
-                    ? "bg-[#5F6F65] text-white"
-                    : "hover:bg-[#99B2C6] hover:text-white text-[#384455]"
-                }`
-              }
+              className={navLinkStyle}
+              onMouseEnter={() => setHovered("documents")}
+              onMouseLeave={() => setHovered(null)}
             >
-              <img src={history} alt="History" className="w-6 h-6 mr-3" />
-              Documents
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={isActive || hovered === "documents" ? documentW : document}
+                    alt="Documents"
+                    className="w-6 h-6 mr-3"
+                  />
+                  Documents
+                </>
+              )}
             </NavLink>
           </li>
           <li>
             <NavLink
               to="/ToApprove"
-              className={({ isActive }) =>
-                `block text-[18px] font-bold transition flex items-center rounded-[15px] p-3
-                ${
-                  isActive
-                    ? "bg-[#5F6F65] text-white"
-                    : "hover:bg-[#99B2C6] hover:text-white text-[#384455]"
-                }`
-              }
+              className={navLinkStyle}
+              onMouseEnter={() => setHovered("approve")}
+              onMouseLeave={() => setHovered(null)}
             >
-              <img src={upload} alt="Upload" className="w-6 h-6 mr-3" />
-              To Approve
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={upload}
+                    alt="To Approve"
+                    className="w-6 h-6 mr-3"
+                  />
+                  To Approve
+                </>
+              )}
             </NavLink>
           </li>
         </ul>
+
+        {/* Logout Button */}
+        <div className="mt-auto">
+          <button
+            onClick={handleLogout}
+            className="mx-auto flex items-center justify-center w-[160px] h-[50px] text-center text-[18px] font-bold text-white bg-[#EA3A3D99] hover:bg-[#99B2C6] hover:text-white py-3 rounded-[15px] mt-4 cursor-pointer"
+          >
+            Logout
+          </button>
+        </div>
       </nav>
     </div>
   );
 };
+
+const navLinkStyle = ({ isActive }) =>
+  `block text-[18px] font-bold transition flex items-center rounded-[15px] p-3 ${
+    isActive
+      ? "bg-[#5F6F65] text-white"
+      : "hover:bg-[#99B2C6] hover:text-white text-[#384455]"
+  }`;
 
 export default Navbar;
