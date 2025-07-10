@@ -1,13 +1,17 @@
-
-
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import Navbar from '../components/Navbar';
 import { Link } from 'react-router-dom';
+import { FaSun, FaMoon } from 'react-icons/fa';
 
 const ApproveTable = () => {
   const [invoices, setInvoices] = useState([]);
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(false); // 👈 Dark mode state
+
+  useEffect(() => {
+    setIsNavbarOpen(true);
+  }, []);
 
   useEffect(() => {
     fetchInvoices();
@@ -57,71 +61,101 @@ const ApproveTable = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#F1F5F7]">
+    <div
+      className={`flex min-h-screen transition-colors duration-300 ${
+        darkMode ? 'bg-gray-900 text-white' : 'bg-[#F1F5F7] text-black'
+      }`}
+    >
       {/* Sidebar */}
       <Navbar isOpen={isNavbarOpen} toggleNavbar={toggleNavbar} />
 
       {/* Main Content */}
       <div
-        className={`flex-1 p-8 transition-all duration-300 ${
+        className={`flex-1 p-8 pt-35 transition-all duration-300 ${
           isNavbarOpen ? 'ml-[320px]' : 'ml-[50px]'
         }`}
       >
-        <table className="w-full border-collapse shadow-sm">
+        {/* Dark Mode Toggle Button */}
+        <button
+          onClick={() => setDarkMode((prev) => !prev)}
+          className="fixed top-4 right-4 z-50 text-2xl p-2  rounded-full shadow-md bg-gray-200 dark:bg-gray-700 text-yellow-500 dark:text-white hover:scale-110 transition-transform"
+          title="Toggle Dark Mode"
+        >
+          {darkMode ? <FaSun /> : <FaMoon />}
+        </button>
+        <Link
+  to="/rejected"
+  className="fixed top-16 right-4 z-50 bg-red-400 hover:bg-red-700 text-white py-2 px-4 rounded shadow-md transition"
+>
+  Rejected
+</Link>
+
+
+        <table
+          className={`w-full border-collapse shadow-sm ${
+            darkMode ? 'bg-gray-800 text-gray-100' : 'bg-[#C9DABF] text-gray-900'
+          }`}
+        >
           <thead>
-            <tr className="bg-[#5F6F65] text-white">
-              <th className="px-6 py-3 text-left">ID</th>
+            <tr className={`${darkMode ? 'bg-gray-700 text-white' : 'bg-[#5F6F65] text-white'}`}>
+              {/* Removed ID column */}
               <th className="px-6 py-3 text-left">Doc Date</th>
               <th className="px-6 py-3 text-left">Card code</th>
               <th className="px-6 py-3 text-left">Doc due date</th>
-              <th className="px-6 py-3 text-left">Actions</th>
+              <th className="px-6 py-3 text-left rounded-tr-lg">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {invoices.length > 0 ? (
-              invoices.map((invoice) => {
-                const id = invoice._id?.$oid || invoice._id;
-                return (
-                  <tr key={id} className="hover:bg-gray-300 border-b border-black">
-                    <td className="px-6 py-4 text-[#5F6F65] font-medium">
-                      <Link to={`/approval/${id}`} className="hover:text-green-500">
-                        {id}
-                      </Link>
-                    </td>
-                    <td className="px-6 py-4">{invoice.DocDate}</td>
-                    <td className="px-6 py-4">{invoice.CardCode}</td>
-                    <td className="px-6 py-4">{invoice.DocDueDate}</td>
-                    <td className="px-6 py-4 space-x-2">
-                      <Link
-                        to={`/approval/${id}`}
-                        className="bg-blue-600 hover:bg-blue-700 text-white py-1 px-3 rounded"
-                      >
-                        Open
-                      </Link>
-                      <button
-                        onClick={() => handleApprove(id)}
-                        className="bg-green-600 hover:bg-green-700 text-white py-1 px-3 rounded"
-                      >
-                        Approve
-                      </button>
-                      <button
-                        onClick={() => handleReject(id)}
-                        className="bg-red-600 hover:bg-red-700 text-white py-1 px-3 rounded"
-                      >
-                        Reject
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })
-            ) : (
-              <tr>
-                <td colSpan={5} className="text-center py-6 text-gray-600">
-                  No invoices found.
-                </td>
-              </tr>
-            )}
-          </tbody>
+  {invoices.length > 0 ? (
+    invoices.map((invoice) => {
+      const id = invoice._id?.$oid || invoice._id;
+      return (
+        <tr key={id} className={`${darkMode ? 'bg-gray-700' : 'bg-[#C9DABF]'} hover:shadow-lg`}>
+          <td className="px-6 py-4 border-b">
+            {invoice.DocDate?.length === 8
+              ? `${invoice.DocDate.slice(0, 2)}/${invoice.DocDate.slice(2, 4)}/${invoice.DocDate.slice(4)}`
+              : invoice.DocDate}
+          </td>
+          <td className="px-6 py-4 border-b">{invoice.CardCode}</td>
+          <td className="px-6 py-4 border-b">
+            {invoice.DocDueDate?.length === 8
+              ? `${invoice.DocDueDate.slice(0, 2)}/${invoice.DocDueDate.slice(2, 4)}/${invoice.DocDueDate.slice(4)}`
+              : invoice.DocDueDate}
+          </td>
+          <td className="px-6 py-4 border-b">
+            <div className="flex space-x-2">
+              <Link
+                to={`/approval/${id}`}
+                className="bg-blue-800 hover:bg-blue-700 text-white py-1 px-3 rounded"
+              >
+                Open
+              </Link>
+              <button
+                onClick={() => handleApprove(id)}
+                className="bg-green-800 hover:bg-green-700 text-white py-1 px-3 rounded"
+              >
+                Approve
+              </button>
+              <button
+                onClick={() => handleReject(id)}
+                className="bg-red-400 hover:bg-red-700 text-white py-1 px-3 rounded"
+              >
+                Reject
+              </button>
+            </div>
+          </td>
+        </tr>
+      );
+    })
+  ) : (
+    <tr>
+      <td colSpan={4} className="text-center py-6 text-gray-600">
+        No invoices found.
+      </td>
+    </tr>
+  )}
+</tbody>
+
         </table>
       </div>
     </div>
