@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../api";
 import Sidebar from "../components/SidebarUser";
 import ImageDisplay from "../components/HistoryImageDisplay"; // Import the new ImageDisplay component
-import { Search, Filter } from "lucide-react";
+// import { Search, Filter } from "lucide-react";
 
 const UploadHistory = () => {
   const [approvals, setApprovals] = useState([]);
@@ -100,7 +100,7 @@ const UploadHistory = () => {
               </div>
 
               <div className="flex items-center gap-3 bg-white px-3 py-1.5 rounded-lg shadow-sm border w-full sm:w-auto">
-                <Search size={18} className="text-gray-400" />
+                {/* <Search size={18} className="text-gray-400" /> */}
                 <input
                   type="text"
                   placeholder="search..."
@@ -108,7 +108,7 @@ const UploadHistory = () => {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
-                <Filter size={18} className="text-gray-400 cursor-pointer" />
+                {/* <Filter size={18} className="text-gray-400 cursor-pointer" /> */}
               </div>
             </div>
 
