@@ -374,57 +374,59 @@ const HeaderWithForm = ({
         <h1 className="text-2xl font-bold text-[#050708]">User Management</h1>
         <button
           onClick={() => setMode("add")}
-          className="flex items-center w-[143px] h-[50px] bg-[#5F6F65] text-white font-bold px-6 py-2 rounded-[15px] hover:bg-[#99B2C6]"
+          className="flex items-center justify-center bg-[#5f6f65] text-white p-3 rounded-lg w-[143px] h-12 font-nunito transition-all duration-200 hover:opacity-80"
         >
           <img src={add} alt="Add Icon" className="w-4 h-4 mr-2" />
           Add User
         </button>
+
       </div>
 
-      <div className="mt-6 overflow-x-auto">
-        <table className="min-w-full bg-white border border-gray-300 rounded-lg">
-          <thead>
-            <tr className="bg-gray-100 text-left text-sm font-semibold text-gray-700">
-              <th className="py-3 px-4 border-b">User ID</th>
-              <th className="py-3 px-4 border-b">Name</th>
-              <th className="py-3 px-4 border-b">Role</th>
-              <th className="py-3 px-4 border-b">Created By</th>
-              <th className="py-3 px-4 border-b">Created At</th>
-              <th className="py-3 px-4 border-b">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map((user, idx) => (
-              <tr key={idx} className="text-sm text-gray-700 hover:bg-gray-50">
-                <td className="py-2 px-4 border-b">{user.userID}</td>
-                <td className="py-2 px-4 border-b">{user.name}</td>
-                <td className="py-2 px-4 border-b">{user.role}</td>
-                <td className="py-2 px-4 border-b">
-                  {user.created_by || "N/A"}
-                </td>
-                <td className="py-2 px-4 border-b">{user.created_at}</td>
-                <td className="py-2 px-4 border-b space-x-2">
-                  <button
-                    onClick={() => {
-                      setSelectedUserId(user.userID);
-                      setMode("update");
-                    }}
-                    className="bg-[#7BA275] text-white px-3 py-1 rounded hover:bg-[#6C9067] cursor-pointer"
-                  >
-                    Update
-                  </button>
-                  <button
-                    onClick={() => handleDeleteClick(user.userID)}
-                    className="bg-[#D47272] text-white px-3 py-1 rounded hover:bg-[#C16060] cursor-pointer"
-                  >
-                    Delete
-                  </button>
-                </td>
+      <div className="mt-6 overflow-hidden border border-gray-300 rounded-md">
+        <div className="overflow-y-auto max-h-[500px]">
+          <table className="w-full table-auto text-sm">
+            <thead className="bg-gray-100 sticky top-0 shadow-md">
+              <tr>
+                <th className="px-4 py-2 text-left uppercase">User ID</th>
+                <th className="px-4 py-2 text-left uppercase">Name</th>
+                <th className="px-4 py-2 text-left uppercase">Role</th>
+                <th className="px-4 py-2 text-left uppercase">Created By</th>
+                <th className="px-4 py-2 text-left uppercase whitespace-nowrap">Created At</th>
+                <th className="px-4 py-2 text-left uppercase">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="bg-white">
+              {users.map((user, idx) => (
+                <tr key={idx} className="border-b">
+                  <td className="px-4 py-2 whitespace-nowrap">{user.userID}</td>
+                  <td className="px-4 py-2 break-words max-w-[200px]">{user.name}</td>
+                  <td className="px-4 py-2 whitespace-nowrap">{user.role}</td>
+                  <td className="px-4 py-2 break-words max-w-[180px]">{user.created_by || "N/A"}</td>
+                  <td className="px-4 py-2 whitespace-nowrap">{user.created_at}</td>
+                  <td className="px-4 py-2 flex justify-center gap-2">
+                    <button
+                      onClick={() => {
+                        setSelectedUserId(user.userID);
+                        setMode("update");
+                      }}
+                      className="bg-[#E6F4EA] border border-[#4CAF50] text-[#2E7D32] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#C8E6C9] transition-colors duration-200"
+                    >
+                      Update
+                    </button>
+                    <button
+                      onClick={() => handleDeleteClick(user.userID)}
+                      className="bg-[#FDECEA] border border-[#F44336] text-[#C62828] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#FFCDD2] transition-colors duration-200"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
+
     </div>
   );
 };

@@ -87,18 +87,19 @@ const DisplayFields = () => {
                       <td className="px-4 py-2">{field.options ? field.options.join(", ") : "N/A"}</td>
                       <td className="px-4 py-2 flex justify-center gap-2">
                         <button
-                          className="bg-[rgba(26,213,152,0.102)] border border-[rgba(26,213,152,1)] text-[#384455] py-1 px-3 cursor-pointer rounded-xl text-sm"
+                          className="bg-[#E6F4EA] border border-[#4CAF50] text-[#2E7D32] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#C8E6C9] transition-colors duration-200"
                           onClick={() => setSelectedField(field)}
                         >
                           Update
                         </button>
                         <button
-                          className="bg-[#ffe5e5] border border-[#cc0000] text-[#384455] py-1 px-3 cursor-pointer rounded-xl text-sm"
+                          className="bg-[#FDECEA] border border-[#F44336] text-[#C62828] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#FFCDD2] transition-colors duration-200"
                           onClick={() => handleDeleteClick(field._id)}
                         >
                           Delete
                         </button>
                       </td>
+
                     </tr>
                   ))}
                 </tbody>
