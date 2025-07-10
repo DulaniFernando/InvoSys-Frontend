@@ -21,6 +21,8 @@ import InvoiceDetails from "./pages/InvoiceDetails";
 import InvoiceTable from "./pages/InvoiceTable";
 import ApproveTable from "./pages/ApproveTable";
 import ApproveDetails from "./pages/ApproveDeatils";
+import ApproverInterface from "./pages/approver";
+import RejectTable from "./pages/rejected";
 function App() {
   return (
     <>
@@ -54,6 +56,8 @@ function App() {
           <Route path="/invoices" element={<InvoiceTable />} />  
           <Route path="/invoice/:invoiceID" element={<InvoiceDetails />} />
           <Route path="/approval/:invoiceID" element={<ApproveDetails />} />
+          <Route path="/approver" element={<ApproverInterface/>}/> 
+          <Route path="/rejected" element={<RejectTable/>}/>
 
         </Routes>
       </Router>
