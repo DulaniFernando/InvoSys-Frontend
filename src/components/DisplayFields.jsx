@@ -36,9 +36,11 @@ const DisplayFields = () => {
       const response = await axios.get("http://127.0.0.1:8000/data/fields");
       setFields(response.data);
       setError(""); // Clear error if request succeeds
-    } catch (err) {
+    } 
+    catch (err){
       setError("Failed to load fields. Please try again later.");
-    } finally {
+    } 
+    finally {
       setLoading(false);
     }
   };
