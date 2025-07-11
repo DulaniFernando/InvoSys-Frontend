@@ -1,3 +1,5 @@
+// frontend/src/components/InvoiceLog.jsx
+
 import React, { useState, useMemo } from "react";
 import {
   LineChart,

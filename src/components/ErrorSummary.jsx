@@ -1,3 +1,5 @@
+// frontend/src/components/ErrorSummary.jsx
+
 import React from "react";
 
 const ErrorSummary = ({ data }) => {

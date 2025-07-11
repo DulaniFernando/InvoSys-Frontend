@@ -1,3 +1,5 @@
+// frontend/src/pages/ErrorDashboard.jsx
+
 import React, { useState, useEffect } from "react";
 import ErrorTypePie from "../components/ErrorTypePie";
 import ErrorCountPie from "../components/ErrorCountPie";
