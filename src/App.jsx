@@ -23,6 +23,7 @@ import ApproveTable from "./pages/ApproveTable";
 import ApproveDetails from "./pages/ApproveDeatils";
 import ApproverInterface from "./pages/approver";
 import RejectTable from "./pages/rejected";
+import MobileApproveDetails from "./pages/MobileAprroved";
 function App() {
   return (
     <>
@@ -58,6 +59,7 @@ function App() {
           <Route path="/approval/:invoiceID" element={<ApproveDetails />} />
           <Route path="/approver" element={<ApproverInterface/>}/> 
           <Route path="/rejected" element={<RejectTable/>}/>
+          <Route path="/MobApproved/:invoiceID" element={<MobileApproveDetails/>}/>
 
         </Routes>
       </Router>
