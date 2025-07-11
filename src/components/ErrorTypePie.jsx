@@ -1,3 +1,5 @@
+// frontend/src/components/ErrorTypePie.jsx
+
 import React, { useState } from "react";
 import { PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
 
