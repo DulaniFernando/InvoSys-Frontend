@@ -1,4 +1,3 @@
-// frontend/src/pages/ErrorDashboard.jsx
 import React, { useState, useEffect } from "react";
 import ErrorTypePie from "../components/ErrorTypePie";
 import ErrorCountPie from "../components/ErrorCountPie";
@@ -9,6 +8,8 @@ import UserErrorLog from "../components/UserErrorLog";
 import axios from "axios";
 
 const ErrorDashboard = () => {
+  // ✅ --- START: MODIFIED SECTION ---
+  const [user, setUser] = useState(null); // State to hold the logged-in user's data
   const [errorData, setErrorData] = useState([]);
   const [errorDataType, setErrorDataType] = useState([]);
   const [errorSummaryData, setErrorSummaryData] = useState(null);
@@ -17,12 +18,39 @@ const ErrorDashboard = () => {
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
-  // get current user from localStorage
-  const storedUser = localStorage.getItem("user");
-  const user = storedUser ? JSON.parse(storedUser) : null;
-  const userIdentifier = user && user.role !== "admin" ? user.userID : "admin";
-
+  // 1. Fetch the current user's data when the component loads
   useEffect(() => {
+    const fetchCurrentUser = async () => {
+      const token = localStorage.getItem("access_token");
+      if (token) {
+        try {
+          // Use the /users/me endpoint to get the authenticated user's details
+          const { data } = await axios.get("http://localhost:8000/errors/me", {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          setUser(data); // Store the full user object in state
+        } catch (error) {
+          console.error("Failed to fetch user details:", error);
+          // Handle error, maybe redirect to login
+        }
+      }
+    };
+
+    fetchCurrentUser();
+  }, []); // The empty array ensures this runs only once on mount
+
+  // 2. Derive the identifier from the 'user' state object
+  const userIdentifier = user
+    ? user.role === "admin"
+      ? "admin"
+      : user.id
+    : null;
+
+  // 3. This effect now depends on 'userIdentifier' and will run after user data is fetched
+  useEffect(() => {
+    // Only fetch data if we have a valid identifier
+    if (!userIdentifier) return;
+
     const fetchErrorData = async () => {
       try {
         // pie data
@@ -57,12 +85,14 @@ const ErrorDashboard = () => {
             : []
         );
       } catch (err) {
-        console.error(err);
+        console.error("Error fetching dashboard data:", err);
       }
     };
 
-    if (userIdentifier) fetchErrorData();
-  }, [userIdentifier]);
+    fetchErrorData();
+  }, [userIdentifier]); // This dependency is key
+
+  // --- END: MODIFIED SECTION ---
 
   return (
     <div className="flex">
@@ -78,7 +108,8 @@ const ErrorDashboard = () => {
         <div className="flex justify-between mt-6 w-full">
           <div className="flex-1 mr-6 space-y-6">
             <InvoiceLog data={invoiceLogData} />
-            <UserErrorLog userId={userIdentifier} />
+            {/* Pass the identifier only when it's ready */}
+            {userIdentifier && <UserErrorLog userId={userIdentifier} />}
           </div>
 
           <div className="flex flex-col space-y-6 max-w-[400px]">
