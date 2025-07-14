@@ -1,7 +1,8 @@
+// frontend/src/components/ErrorDetailModal.jsx
+
 import React, { useState, useEffect } from "react";
 
-const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin = true }) => {
-  // Added isAdmin back as a prop
+const ErrorDetailModal = ({ error, onClose, onRetry }) => {
   const [editablePayload, setEditablePayload] = useState("");
   const [isEditing, setIsEditing] = useState(false);
 
@@ -34,24 +35,24 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin = true }) => {
   };
 
   const renderAction = () => {
-    // This combines the logic from your original and the new implementation
+    const actionButtonBaseStyles =
+      "px-5 py-2 rounded-lg font-semibold  text-gray-800 transition-all duration-300 shadow-md hover:shadow-lg bg-gray-200 hover:bg-green-300 transition-colors";
+
     if (isEditing) {
       return (
         <button
           onClick={handleRetryWithPayload}
-          className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600"
+          className={`${actionButtonBaseStyles} bg-green-600 hover:bg-green-700`}
         >
           Retry with Edited Payload
         </button>
       );
     }
 
-    // For non-editing mode, fall back to the simple retry button
-    // This button will be used for both system errors and for data errors before clicking "edit"
     return (
       <button
         onClick={handleSimpleRetry}
-        className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+        className={`${actionButtonBaseStyles} bg-accent-darkest hover:bg-accent-dark`}
       >
         Retry Integration
       </button>
@@ -60,24 +61,29 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin = true }) => {
 
   return (
     // Backdrop
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      {/* ✅ KEY CHANGES HERE:
-        - Removed `flex flex-col`
-        - Added `max-h-[90vh] overflow-y-auto` to make the modal itself scrollable only when needed.
-      */}
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-bold mb-4">Error Details</h2>
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      {/* ✅ Modal container with new styling */}
+      <div className="bg-white/30 rounded-2xl shadow-2xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto border border-white/20">
+        <h2 className="text-2xl font-bold mb-4 text-accent-darkest">
+          Error Details
+        </h2>
 
-        {/* ✅ The inline style for max-height has been removed from this div */}
-        <div className="text-sm bg-gray-100 p-4 rounded mb-6 space-y-2">
+        {/* ✅ Details box with new styling */}
+        <div className="text-sm bg-white/70 p-4 rounded-lg mb-6 space-y-2 text-gray-800">
           <p>
-            <strong>Error ID:</strong> {error.errorId}
+            <strong>Error ID:</strong>{" "}
+            <span className="font-mono text-accent-darkest">
+              {error.errorId}
+            </span>
           </p>
           <p>
             <strong>Invoice ID:</strong> {error.relatedInvoiceId || "—"}
           </p>
           <p>
-            <strong>User ID:</strong> {error.userId}
+            <strong>User ID:</strong>{" "}
+            <span className="font-mono text-accent-darkest">
+              {error.userId}
+            </span>
           </p>
           <p>
             <strong>Category:</strong>{" "}
@@ -88,7 +94,9 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin = true }) => {
           </p>
           <p>
             <strong>Description:</strong>{" "}
-            <span className="text-red-600">{error.description}</span>
+            <span className="text-red-700 font-medium">
+              {error.description}
+            </span>
           </p>
           <p>
             <strong>Timestamp:</strong>{" "}
@@ -101,7 +109,7 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin = true }) => {
           <div className="my-4">
             <button
               onClick={() => setIsEditing(!isEditing)}
-              className="text-sm text-blue-600 hover:underline mb-2"
+              className="text-sm font-semibold text-accent-darkest hover:underline mb-2"
             >
               {isEditing ? "Cancel Edit" : "Edit and Retry Payload"}
             </button>
@@ -109,16 +117,16 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin = true }) => {
               <textarea
                 value={editablePayload}
                 onChange={(e) => setEditablePayload(e.target.value)}
-                className="w-full h-80 p-2 border rounded font-mono text-xs bg-gray-50"
+                className="w-full h-80 p-3 border border-primary-medium rounded-lg font-mono text-xs bg-white/90 focus:ring-2 focus:ring-accent-dark focus:outline-none"
               />
             )}
           </div>
         )}
 
-        <div className="flex justify-end space-x-3">
+        <div className="flex justify-end space-x-4 mt-4">
           <button
             onClick={onClose}
-            className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+            className="px-5 py-2 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-red-300 transition-colors"
           >
             Close
           </button>
