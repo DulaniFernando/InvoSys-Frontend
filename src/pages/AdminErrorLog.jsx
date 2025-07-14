@@ -58,16 +58,30 @@ const AdminErrorLog = () => {
     window.open(`${url}${params.toString()}`, "_blank");
   };
 
-  const handleRetry = async (logId) => {
+  const handleRetry = async (logId, payload) => {
     if (!logId) {
       alert("Error: Log ID is missing.");
       return;
     }
+
     try {
-      await axios.post(`http://localhost:8000/errors/retry/${logId}`);
-      alert("The integration has been successfully re-queued.");
-      setIsModalOpen(false);
-      fetchErrors();
+      if (payload) {
+        // If a payload is provided, use the new endpoint
+        await axios.post(
+          `http://localhost:8000/errors/retry-with-payload/${logId}`,
+          payload
+        );
+        alert(
+          "The integration has been successfully re-queued with the edited payload."
+        );
+      } else {
+        // Otherwise, use the simple retry endpoint
+        await axios.post(`http://localhost:8000/errors/retry/${logId}`);
+        alert("The integration has been successfully re-queued.");
+      }
+
+      setIsModalOpen(false); // Close modal on success
+      fetchErrors(); // Refresh the error list
     } catch (err) {
       alert(`Retry failed: ${err.response?.data?.detail || err.message}`);
     }
