@@ -44,7 +44,7 @@ const RejectTable = () => {
           <table className="w-full border-collapse shadow-sm">
             <thead>
               <tr className="bg-[#5F6F65] text-white">
-                <th className="px-6 py-3 text-left">ID</th>
+                <th className="px-6 py-3 text-left">Rejection Reason</th>
                 <th className="px-6 py-3 text-left">Doc Date</th>
                 <th className="px-6 py-3 text-left">Card Code</th>
                 <th className="px-6 py-3 text-left">Doc Due Date</th>
@@ -55,13 +55,12 @@ const RejectTable = () => {
               {invoices.length > 0 ? (
                 invoices.map((invoice) => {
                   const id = invoice._id?.$oid || invoice._id;
+                  const reason = invoice.rejection_reason || "No reason provided";
 
                   return (
                     <tr key={id} className="hover:bg-gray-300 border-b border-black">
                       <td className="px-6 py-4 text-[#5F6F65] font-medium">
-                        <Link to={`/approval/${id}`} className="hover:text-green-500">
-                          {id}
-                        </Link>
+                        {reason}
                       </td>
                       <td className="px-6 py-4">{invoice.DocDate}</td>
                       <td className="px-6 py-4">{invoice.CardCode}</td>

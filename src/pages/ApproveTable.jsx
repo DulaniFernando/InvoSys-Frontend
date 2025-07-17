@@ -6,9 +6,13 @@ import { FaSun, FaMoon } from 'react-icons/fa';
 
 const ApproveTable = () => {
   const [invoices, setInvoices] = useState([]);
-  const [mobileInvoices, setMobileInvoices] = useState([]); // 👈 Mobile extracted data
+  const [mobileInvoices, setMobileInvoices] = useState([]);
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
+  const [showRejectModal, setShowRejectModal] = useState(false);
+  const [currentRejectId, setCurrentRejectId] = useState(null);
+  const [rejectionReason, setRejectionReason] = useState('');
+  const [isMobileReject, setIsMobileReject] = useState(false);
 
   useEffect(() => {
     setIsNavbarOpen(true);
@@ -52,7 +56,7 @@ const ApproveTable = () => {
     }
   };
 
-   const handleMobApprove = async (id) => {
+  const handleMobApprove = async (id) => {
     if (!id) return;
     try {
       await axios.post(`http://127.0.0.1:8000/approved/approveMob/${id}`);
@@ -66,32 +70,35 @@ const ApproveTable = () => {
       console.error(`Approval failed for ID ${id}:`, error);
     }
   };
-  const handleReject = async (id) => {
-    if (!id) return;
-    try {
-      await axios.post(`http://127.0.0.1:8000/approved/reject/${id}`);
-      setInvoices((prev) =>
-        prev.filter((invoice) => {
-          const invId = typeof invoice._id === 'object' ? invoice._id.$oid : invoice._id;
-          return invId !== id;
-        })
-      );
-    } catch (error) {
-      console.error(`Rejection failed for ID ${id}:`, error);
-    }
+
+  const openRejectModal = (id, isMobile) => {
+    setCurrentRejectId(id);
+    setIsMobileReject(isMobile);
+    setShowRejectModal(true);
   };
-  const handleMobReject = async (id) => {
-    if (!id) return;
+
+  const submitRejection = async () => {
+    if (!currentRejectId || !rejectionReason) return;
+
+    const url = isMobileReject
+      ? `http://127.0.0.1:8000/approved/rejectMob/${currentRejectId}`
+      : `http://127.0.0.1:8000/approved/reject/${currentRejectId}`;
+
     try {
-      await axios.post(`http://127.0.0.1:8000/approved/rejectMob/${id}`);
+      await axios.post(url, { reason: rejectionReason });
+
       setInvoices((prev) =>
         prev.filter((invoice) => {
           const invId = typeof invoice._id === 'object' ? invoice._id.$oid : invoice._id;
-          return invId !== id;
+          return invId !== currentRejectId;
         })
       );
+
+      setShowRejectModal(false);
+      setCurrentRejectId(null);
+      setRejectionReason('');
     } catch (error) {
-      console.error(`Rejection failed for ID ${id}:`, error);
+      console.error(`Rejection failed for ID ${currentRejectId}:`, error);
     }
   };
 
@@ -105,16 +112,13 @@ const ApproveTable = () => {
         darkMode ? 'bg-gray-900 text-white' : 'bg-[#F1F5F7] text-black'
       }`}
     >
-      {/* Sidebar */}
       <Navbar isOpen={isNavbarOpen} toggleNavbar={toggleNavbar} />
 
-      {/* Main Content */}
       <div
         className={`flex-1 p-8 pt-35 transition-all duration-300 ${
           isNavbarOpen ? 'ml-[320px]' : 'ml-[50px]'
         }`}
       >
-        {/* Dark Mode Toggle */}
         <button
           onClick={() => setDarkMode((prev) => !prev)}
           className="fixed top-4 right-4 z-50 text-2xl p-2 rounded-full shadow-md bg-gray-200 dark:bg-gray-700 text-yellow-500 dark:text-white hover:scale-110 transition-transform"
@@ -123,7 +127,6 @@ const ApproveTable = () => {
           {darkMode ? <FaSun /> : <FaMoon />}
         </button>
 
-        {/* Rejected Page Link */}
         <Link
           to="/rejected"
           className="fixed top-16 right-4 z-50 bg-red-400 hover:bg-red-700 text-white py-2 px-4 rounded shadow-md transition"
@@ -131,13 +134,8 @@ const ApproveTable = () => {
           Rejected
         </Link>
 
-        {/* Approved Invoices Table */}
         <h2 className="text-2xl font-semibold mb-4">Web Extracted Invoices</h2>
-        <table
-          className={`w-full border-collapse shadow-sm mb-10 ${
-            darkMode ? 'bg-gray-800 text-gray-100' : 'bg-[#C9DABF] text-gray-900'
-          }`}
-        >
+        <table className={`w-full border-collapse shadow-sm mb-10 ${darkMode ? 'bg-gray-800 text-gray-100' : 'bg-[#C9DABF] text-gray-900'}`}>
           <thead>
             <tr className={`${darkMode ? 'bg-gray-700 text-white' : 'bg-[#5F6F65] text-white'}`}>
               <th className="px-6 py-3 text-left">Doc Date</th>
@@ -151,69 +149,36 @@ const ApproveTable = () => {
               invoices.map((invoice) => {
                 const id = invoice._id?.$oid || invoice._id;
                 return (
-                  <tr
-                    key={id}
-                    className={`${darkMode ? 'bg-gray-700' : 'bg-[#C9DABF]'} hover:shadow-lg`}
-                  >
+                  <tr key={id} className={`${darkMode ? 'bg-gray-700' : 'bg-[#C9DABF]'} hover:shadow-lg`}>
                     <td className="px-6 py-4 border-b">
                       {invoice.DocDate?.length === 8
-                        ? `${invoice.DocDate.slice(0, 2)}/${invoice.DocDate.slice(
-                            2,
-                            4
-                          )}/${invoice.DocDate.slice(4)}`
+                        ? `${invoice.DocDate.slice(0, 2)}/${invoice.DocDate.slice(2, 4)}/${invoice.DocDate.slice(4)}`
                         : invoice.DocDate}
                     </td>
                     <td className="px-6 py-4 border-b">{invoice.CardCode}</td>
                     <td className="px-6 py-4 border-b">
                       {invoice.DocDueDate?.length === 8
-                        ? `${invoice.DocDueDate.slice(0, 2)}/${invoice.DocDueDate.slice(
-                            2,
-                            4
-                          )}/${invoice.DocDueDate.slice(4)}`
+                        ? `${invoice.DocDueDate.slice(0, 2)}/${invoice.DocDueDate.slice(2, 4)}/${invoice.DocDueDate.slice(4)}`
                         : invoice.DocDueDate}
                     </td>
                     <td className="px-6 py-4 border-b">
                       <div className="flex space-x-2">
-                        <Link
-                          to={`/approval/${id}`}
-                          className="border-2 border-blue-700 bg-blue-400 hover:bg-blue-700 text-white py-1 px-3 rounded"
-                        >
-                          Open
-                        </Link>
-                        <button
-                          onClick={() => handleApprove(id)}
-                          className="border-2 border-green-700 bg-green-400 hover:bg-green-700 text-white py-1 px-3 rounded"
-                        >
-                          Approve
-                        </button>
-                        <button
-                          onClick={() => handleReject(id)}
-                          className="border-2 border-red-700 bg-red-400 hover:bg-red-700 text-white py-1 px-3 rounded"
-                        >
-                          Reject
-                        </button>
+                        <Link to={`/approval/${id}`} className="border-2 border-blue-700 bg-blue-400 hover:bg-blue-700 text-white py-1 px-3 rounded">Open</Link>
+                        <button onClick={() => handleApprove(id)} className="border-2 border-green-700 bg-green-400 hover:bg-green-700 text-white py-1 px-3 rounded">Approve</button>
+                        <button onClick={() => openRejectModal(id, false)} className="border-2 border-red-700 bg-red-400 hover:bg-red-700 text-white py-1 px-3 rounded">Reject</button>
                       </div>
                     </td>
                   </tr>
                 );
               })
             ) : (
-              <tr>
-                <td colSpan={4} className="text-center py-6 text-gray-600">
-                  No invoices found.
-                </td>
-              </tr>
+              <tr><td colSpan={4} className="text-center py-6 text-gray-600">No invoices found.</td></tr>
             )}
           </tbody>
         </table>
 
-        {/* Mobile Extracted Invoices Table */}
         <h2 className="text-2xl font-semibold mb-4">Mobile Extracted Invoices</h2>
-        <table
-          className={`w-full border-collapse shadow-sm ${
-            darkMode ? 'bg-gray-800 text-gray-100' : 'bg-white text-gray-900'
-          }`}
-        >
+        <table className={`w-full border-collapse shadow-sm ${darkMode ? 'bg-gray-800 text-gray-100' : 'bg-white text-gray-900'}`}>
           <thead>
             <tr className={`${darkMode ? 'bg-gray-700 text-white' : 'bg-gray-300 text-black'}`}>
               <th className="px-6 py-3 text-left">Doc Date</th>
@@ -227,61 +192,63 @@ const ApproveTable = () => {
               mobileInvoices.map((invoice) => {
                 const id = invoice._id?.$oid || invoice._id;
                 return (
-                  <tr
-                    key={id}
-                    className={`${darkMode ? 'bg-gray-700' : 'bg-gray-100'} hover:shadow-lg`}
-                  >
+                  <tr key={id} className={`${darkMode ? 'bg-gray-700' : 'bg-gray-100'} hover:shadow-lg`}>
                     <td className="px-6 py-4 border-b">
                       {invoice.DocDate?.length === 8
-                        ? `${invoice.DocDate.slice(0, 2)}/${invoice.DocDate.slice(
-                            2,
-                            4
-                          )}/${invoice.DocDate.slice(4)}`
+                        ? `${invoice.DocDate.slice(0, 2)}/${invoice.DocDate.slice(2, 4)}/${invoice.DocDate.slice(4)}`
                         : invoice.DocDate}
                     </td>
                     <td className="px-6 py-4 border-b">{invoice.CardCode}</td>
                     <td className="px-6 py-4 border-b">
                       {invoice.DocDueDate?.length === 8
-                        ? `${invoice.DocDueDate.slice(0, 2)}/${invoice.DocDueDate.slice(
-                            2,
-                            4
-                          )}/${invoice.DocDueDate.slice(4)}`
+                        ? `${invoice.DocDueDate.slice(0, 2)}/${invoice.DocDueDate.slice(2, 4)}/${invoice.DocDueDate.slice(4)}`
                         : invoice.DocDueDate}
                     </td>
-                     <td className="px-6 py-4 border-b">
+                    <td className="px-6 py-4 border-b">
                       <div className="flex space-x-2">
-                        <Link
-                          to={`/MobApproved/${id}`}
-                          className="border-2 border-blue-700 bg-blue-400 hover:bg-blue-700 text-white py-1 px-3 rounded"
-                        >
-                          Open
-                        </Link>
-                        <button
-                          onClick={() => handleMobApprove(id)}
-                          className="border-2 border-green-700 bg-green-400 hover:bg-green-700 text-white py-1 px-3 rounded"
-                        >
-                          Approve
-                        </button>
-                        <button
-                          onClick={() => handleMobReject(id)}
-                          className="border-2 border-red-700 bg-red-400 hover:bg-red-700 text-white py-1 px-3 rounded"
-                        >
-                          Reject
-                        </button>
+                        <Link to={`/MobApproved/${id}`} className="border-2 border-blue-700 bg-blue-400 hover:bg-blue-700 text-white py-1 px-3 rounded">Open</Link>
+                        <button onClick={() => handleMobApprove(id)} className="border-2 border-green-700 bg-green-400 hover:bg-green-700 text-white py-1 px-3 rounded">Approve</button>
+                        <button onClick={() => openRejectModal(id, true)} className="border-2 border-red-700 bg-red-400 hover:bg-red-700 text-white py-1 px-3 rounded">Reject</button>
                       </div>
                     </td>
                   </tr>
                 );
               })
             ) : (
-              <tr>
-                <td colSpan={3} className="text-center py-6 text-gray-600">
-                  No mobile invoices found.
-                </td>
-              </tr>
+              <tr><td colSpan={4} className="text-center py-6 text-gray-600">No mobile invoices found.</td></tr>
             )}
           </tbody>
         </table>
+
+        {/* Rejection Reason Modal */}
+        {showRejectModal && (
+          <div className="fixed inset-0 flex items-center justify-center bg-white bg-opacity-50 z-50">
+            <div className="bg-white dark:bg-[#C9DABF] p-6 rounded shadow-lg w-96">
+              <h3 className="text-lg font-semibold mb-4 text-gray-800 dark:text-black">Reject Invoice</h3>
+              <textarea
+                rows="4"
+                className="w-full p-2 border dark:bg-white dark:text-black"
+                placeholder="Enter rejection reason..."
+                value={rejectionReason}
+                onChange={(e) => setRejectionReason(e.target.value)}
+              />
+              <div className="flex justify-end space-x-2 mt-4">
+                <button
+                  onClick={() => setShowRejectModal(false)}
+                  className="px-4 py-2 bg-gray-400 text-white rounded hover:bg-gray-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={submitRejection}
+                  className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-700"
+                >
+                  Confirm Reject
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
