@@ -99,7 +99,7 @@ const ErrorDashboard = () => {
       <SideBar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
 
       <div className="flex-1 p-6 ml-[320px]">
-        <h1 className="text-2xl font-bold">Error Dashboard</h1>
+        <h1 className="text-2xl font-bold">Analytics & Error Dashboard</h1>
 
         <div className="w-full mt-4">
           <ErrorSummary data={errorSummaryData} />

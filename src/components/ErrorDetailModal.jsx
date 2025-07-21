@@ -17,12 +17,12 @@ const ErrorDetailModal = ({ error, onClose, onRetry }) => {
 
   if (!error) return null;
 
-  const isDataError = error.httpStatusCode >= 400 && error.httpStatusCode < 500;
+  const isDataError = error.category === "validation";
 
   const handleRetryWithPayload = () => {
     try {
       const parsedPayload = JSON.parse(editablePayload);
-      onRetry(error._id, parsedPayload);
+      onRetry(error.errorId, parsedPayload);
     } catch (e) {
       alert(
         "Invalid JSON format. Please correct the payload syntax before retrying."
@@ -31,7 +31,7 @@ const ErrorDetailModal = ({ error, onClose, onRetry }) => {
   };
 
   const handleSimpleRetry = () => {
-    onRetry(error._id, null);
+    onRetry(error.errorId, null);
   };
 
   const renderAction = () => {

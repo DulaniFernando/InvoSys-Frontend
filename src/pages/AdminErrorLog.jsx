@@ -195,7 +195,7 @@ const AdminErrorLog = () => {
           </thead>
           <tbody>
             {errors.map((error) => (
-              <tr key={error._id} className="border-b hover:bg-gray-50">
+              <tr key={error.errorId} className="border-b hover:bg-gray-50">
                 <td className="p-3 font-mono text-xs">{error.errorId}</td>
                 <td className="p-3">
                   <span
