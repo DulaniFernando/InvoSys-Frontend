@@ -336,7 +336,7 @@ const HeaderWithForm = ({
 
             <button
               type="submit"
-              className="w-[649px] h-[50px] bg-[#4A8E4E] rounded-[15px] text-white mt-4 text-[15px] font-semibold"
+              className="w-[649px] h-[50px] bg-[#5F6F65]  rounded-[15px] text-white mt-4 text-[15px] font-semibold hover:bg-[#99B2C6] transition duration-300 disabled:opacity-50"
               disabled={loading}
             >
               {loading ? "Registering..." : "Register"}
@@ -379,7 +379,6 @@ const HeaderWithForm = ({
           <img src={add} alt="Add Icon" className="w-4 h-4 mr-2" />
           Add User
         </button>
-
       </div>
 
       <div className="mt-6 overflow-hidden border border-gray-300 rounded-md">
@@ -391,7 +390,9 @@ const HeaderWithForm = ({
                 <th className="px-4 py-2 text-left uppercase">Name</th>
                 <th className="px-4 py-2 text-left uppercase">Role</th>
                 <th className="px-4 py-2 text-left uppercase">Created By</th>
-                <th className="px-4 py-2 text-left uppercase whitespace-nowrap">Created At</th>
+                <th className="px-4 py-2 text-left uppercase whitespace-nowrap">
+                  Created At
+                </th>
                 <th className="px-4 py-2 text-left uppercase">Actions</th>
               </tr>
             </thead>
@@ -399,10 +400,16 @@ const HeaderWithForm = ({
               {users.map((user, idx) => (
                 <tr key={idx} className="border-b">
                   <td className="px-4 py-2 whitespace-nowrap">{user.userID}</td>
-                  <td className="px-4 py-2 break-words max-w-[200px]">{user.name}</td>
+                  <td className="px-4 py-2 break-words max-w-[200px]">
+                    {user.name}
+                  </td>
                   <td className="px-4 py-2 whitespace-nowrap">{user.role}</td>
-                  <td className="px-4 py-2 break-words max-w-[180px]">{user.created_by || "N/A"}</td>
-                  <td className="px-4 py-2 whitespace-nowrap">{user.created_at}</td>
+                  <td className="px-4 py-2 break-words max-w-[180px]">
+                    {user.created_by || "N/A"}
+                  </td>
+                  <td className="px-4 py-2 whitespace-nowrap">
+                    {user.created_at}
+                  </td>
                   <td className="px-4 py-2 flex justify-center gap-2">
                     <button
                       onClick={() => {
@@ -426,7 +433,6 @@ const HeaderWithForm = ({
           </table>
         </div>
       </div>
-
     </div>
   );
 };

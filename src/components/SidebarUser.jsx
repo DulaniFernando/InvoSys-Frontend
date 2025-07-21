@@ -124,14 +124,45 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
               History
             </NavLink>
           </li>
+
+          {/* New Field Mapping Item */}
+          <li>
+            <NavLink
+              to="/field-mapping"
+              className={({ isActive }) =>
+                `block text-[18px] font-bold transition flex items-center rounded-[15px] p-3
+                ${
+                  isActive
+                    ? "bg-[#5F6F65] text-white"
+                    : "hover:bg-[#99B2C6] hover:text-white text-[#384455]"
+                }`
+              }
+            >
+              {/* Simple SVG icon for field mapping */}
+              <svg
+                className="w-6 h-6 mr-3 text-[#384455]"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M3 7h18M3 12h18M3 17h18"
+                ></path>
+              </svg>
+              Field Mapping
+            </NavLink>
+          </li>
         </ul>
 
         {/* Logout Button at the bottom */}
         <div className="mt-auto">
           <button
             onClick={handleLogout}
-            className="mx-auto flex items-center justify-center w-[160px] h-[50px] text-center text-[18px] font-bold text-white bg-[#EA3A3D99] hover:bg-[#99B2C6] hover:text-white py-3 rounded-[15px] mt-4 cursor-pointer
-"
+            className="mx-auto flex items-center justify-center w-[160px] h-[50px] text-center text-[18px] font-bold text-white bg-[#EA3A3D99] hover:bg-[#99B2C6] hover:text-white py-3 rounded-[15px] mt-4 cursor-pointer"
           >
             Logout
           </button>

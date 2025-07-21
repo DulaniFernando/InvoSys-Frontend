@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api from "../api";
+import backgroundSvg from "../assets/login_back.svg";
 
 const Login = () => {
   const [username, setUsername] = useState("");
@@ -31,16 +32,13 @@ const Login = () => {
       const response = await api.post("/login", formDetails, {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
       });
-      
 
       const { access_token, refresh_token, token_type, role } = response.data;
 
-      // Store tokens and role
       localStorage.setItem("access_token", access_token);
       localStorage.setItem("token_type", token_type);
       localStorage.setItem("role", role);
 
-      // Redirect based on role
       navigate(role === "admin" ? "/admin/dashboard" : "/home");
     } catch (error) {
       setError(error.response?.data?.detail || "Authentication failed!");
@@ -50,8 +48,14 @@ const Login = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="flex flex-col justify-center items-center w-[400px] h-[420px] border-3 border-[#D9E1E7] rounded-[15px] bg-[#F1F5F7] px-6 py-12 lg:px-8">
+    <div className="relative flex min-h-screen items-center justify-center bg-[#F8FAFC] overflow-hidden">
+      {/* Bottom Positioned SVG */}
+      <img
+        src={backgroundSvg}
+        alt="Background Decoration"
+        className="absolute bottom-0 w-[1200px] opacity-70 left-0"
+      />
+      <div className="relative z-10 flex flex-col justify-center items-center w-[400px] h-[420px] border-3 border-[#D9E1E7] rounded-[15px] bg-[#F1F5F7]/90 px-6 py-12 lg:px-8 shadow-md backdrop-blur-sm">
         <h1 className="mt-10 text-center text-2xl font-bold tracking-tight text-gray-900">
           Login
         </h1>
@@ -72,8 +76,7 @@ const Login = () => {
             required
             className="block w-[280px] h-[66px] rounded-[15px] bg-white px-3 py-1.5 text-[16px] text-[#809FB8] outline outline-2 outline-[#D9E1E7] placeholder:text-gray-400 focus:outline-2 focus:outline-[#217EFD]/[0.29]"
           />
-          {/* Forgot Password link */}
-          <div className="text-center w-[280px] color-[#050505] ">
+          <div className="text-center w-[280px] color-[#050505]">
             <Link
               to="/forgot_password"
               className="text-sm text-600 hover:underline"

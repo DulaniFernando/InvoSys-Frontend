@@ -139,8 +139,6 @@ const Approvals = () => {
           isSidebarOpen ? "md:ml-[320px]" : "ml-[25px]"
         }`}
       >
-        <h1 className="text-3xl font-bold text-gray-800 mb-4">Approvals</h1>
-
         {/* Main Grid: Fixed height minus header */}
         <div
           className={`grid gap-4 transition-all duration-300 ${
@@ -233,13 +231,16 @@ const Approvals = () => {
                   <p className="text-gray-600">No table data available.</p>
                 )}
 
-                <button
-                  type="submit"
-                  disabled={updating}
-                  className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition duration-300 disabled:opacity-50"
-                >
-                  {updating ? "Updating..." : "Submit"}
-                </button>
+                {/* Floating Submit Button */}
+                <div className="sticky bottom-0 bg-white p-4 mt-6 rounded-b-lg shadow-inner">
+                  <button
+                    type="submit"
+                    disabled={updating}
+                    className="w-full h-[64px] bg-[#5F6F65] text-white font-semibold rounded-lg hover:bg-[#99B2C6] transition duration-300 disabled:opacity-50"
+                  >
+                    {updating ? "Updating..." : "Submit"}
+                  </button>
+                </div>
               </form>
             )}
           </div>

@@ -61,7 +61,7 @@ function App() {
           <Route path="/approver" element={<ApproverInterface />} />
           <Route path="/rejected" element={<RejectTable />} />
           <Route path="/MobApproved/:invoiceID" element={<MobileApproveDetails/>}/>
-          <Route path="/admin/field-mapping" element={<FieldMappingForm />} />
+          <Route path="/field-mapping" element={<FieldMappingForm />} />
         </Routes>
       </Router>
     </>
