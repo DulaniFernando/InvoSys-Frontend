@@ -77,6 +77,15 @@ const RejectTable = () => {
     setIsPdf(false);
   };
 
+  const formatDateFromDDMMYYYY = (dateStr) => {
+  if (!dateStr || dateStr.length !== 8) return '-';
+  const day = dateStr.slice(0, 2);
+  const month = dateStr.slice(2, 4);
+  const year = dateStr.slice(4, 8);
+  return `${day}/${month}/${year}`;
+};
+
+
   return (
     <div className="flex bg-[#F1F5F7] min-h-screen px-18 relative">
       {/* Sidebar Navbar */}
@@ -143,79 +152,83 @@ const RejectTable = () => {
       </div>
 
       {/* Side Panel */}
-      {selectedInvoice && (
-        <div className="fixed top-0 right-0 w-[600px] h-full bg-white shadow-xl border-l border-gray-200 z-50 overflow-y-auto transition-transform duration-300 transform">
-          <div className="flex justify-between items-center p-4 border-b">
-            <h3 className="text-xl font-semibold text-[#5F6F65]">Invoice Details</h3>
-            <button
-              onClick={closeSidePanel}
-              className="text-gray-500 hover:text-red-500 text-lg font-bold"
-            >
-              ✕
-            </button>
-          </div>
-          <div className="p-6 space-y-4 text-sm text-gray-700">
-            <div>
-              <p><strong>Rejection Reason:</strong> {selectedInvoice.rejection_reason}</p>
-              <p><strong>Doc Date:</strong> {selectedInvoice.DocDate}</p>
-              <p><strong>Doc Due Date:</strong> {selectedInvoice.DocDueDate}</p>
-              <p><strong>Card Code:</strong> {selectedInvoice.CardCode}</p>
-              <p><strong>Card Name:</strong> {selectedInvoice.CardName || '-'}</p>
-              <p><strong>Invoice ID:</strong> {selectedInvoice.invoice_id}</p>
-              <p><strong>Comments:</strong> {selectedInvoice.Comments || '-'}</p>
-              <p><strong>Doc Total:</strong> {selectedInvoice.DocTotal}</p>
-            </div>
+{selectedInvoice && (
+  <div className="fixed top-0 right-0 w-full h-full bg-white shadow-xl border-l border-gray-200 z-50 overflow-y-auto transition-transform duration-300 transform">
+    <div className="flex justify-between items-center p-4 border-b">
+      <h3 className="text-xl font-semibold text-[#5F6F65]">Invoice Details</h3>
+      <button
+        onClick={closeSidePanel}
+        className="text-gray-500 hover:text-red-500 text-lg font-bold"
+      >
+        ✕
+      </button>
+    </div>
 
-            <div className="border-t pt-4">
-              <h4 className="font-semibold text-[#5F6F65] mb-2">Items:</h4>
-              <table className="w-full text-left text-sm border">
-                <thead className="bg-gray-100">
-                  <tr>
-                    <th className="p-2 border">Item Code</th>
-                    <th className="p-2 border">Quantity</th>
-                    <th className="p-2 border">Price</th>
-                    <th className="p-2 border">Line Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {selectedInvoice.DocumentLines?.map((item, idx) => (
-                    <tr key={idx} className="border-t">
-                      <td className="p-2 border">{item.ItemCode}</td>
-                      <td className="p-2 border">{item.Quantity}</td>
-                      <td className="p-2 border">{item.Price}</td>
-                      <td className="p-2 border">{item.LineTotal}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+    {/* Flex container for side by side layout */}
+    <div className="p-6 flex space-x-6 text-sm text-gray-700">
+      {/* Left side: Image */}
+      <div className="w-1/2 border rounded shadow p-2 overflow-auto max-h-[600px]">
+        <h4 className="font-semibold text-[#5F6F65] mb-2">Invoice Image:</h4>
+        {selectedInvoiceImageUrl ? (
+          isPdf ? (
+            <embed
+              src={selectedInvoiceImageUrl}
+              type="application/pdf"
+              width="100%"
+              height="580px"
+            />
+          ) : (
+            <img
+              src={selectedInvoiceImageUrl}
+              alt="Invoice"
+              className="w-full h-auto rounded"
+            />
+          )
+        ) : (
+          <p className="text-gray-500">No image available</p>
+        )}
+      </div>
+{/* Right side: Invoice details and items */}
+<div className="w-1/2 max-h-[600px] flex flex-col">
+  <div>
+    <p><strong>Rejection Reason:</strong> {selectedInvoice.rejection_reason}</p>
+  <p><strong>Doc Date:</strong> {formatDateFromDDMMYYYY(selectedInvoice.DocDate)}</p>
+<p><strong>Doc Due Date:</strong> {formatDateFromDDMMYYYY(selectedInvoice.DocDueDate)}</p>
+    <p><strong>Card Code:</strong> {selectedInvoice.CardCode}</p>
+    <p><strong>Card Name:</strong> {selectedInvoice.CardName || '-'}</p>
+    <p><strong>Doc Total:</strong> {selectedInvoice.DocTotal}</p>
+  </div>
 
-            <div className="border-t pt-4">
-              <h4 className="font-semibold text-[#5F6F65] mb-2">Invoice Image:</h4>
-              {selectedInvoiceImageUrl ? (
-                isPdf ? (
-                  <embed
-                    src={selectedInvoiceImageUrl}
-                    type="application/pdf"
-                    width="100%"
-                    height="600px"
-                  />
-                ) : (
-                  <img
-                    src={selectedInvoiceImageUrl}
-                    alt="Invoice"
-                    className="w-full h-auto rounded shadow border"
-                  />
-                )
-              ) : (
-                <p className="text-gray-500">No image available</p>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+  <div className="border-t pt-4 mt-4 flex-grow overflow-auto">
+    <h4 className="font-semibold text-[#5F6F65] mb-2">Items:</h4>
+    <table className="w-full text-left text-sm border">
+      <thead className="bg-gray-100">
+        <tr>
+          <th className="p-2 border">Item Code</th>
+          <th className="p-2 border">Quantity</th>
+          <th className="p-2 border">Price</th>
+          <th className="p-2 border">Line Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {selectedInvoice.DocumentLines?.map((item, idx) => (
+          <tr key={idx} className="border-t">
+            <td className="p-2 border">{item.ItemCode}</td>
+            <td className="p-2 border">{item.Quantity}</td>
+            <td className="p-2 border">{item.Price}</td>
+            <td className="p-2 border">{item.LineTotal}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>
+    </div>
+  </div>
+)}
+
     </div>
   );
-};
+} 
 
 export default RejectTable;
