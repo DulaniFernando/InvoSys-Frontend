@@ -131,7 +131,7 @@ const ApproveDetails = () => {
                   <thead>
                     <tr>
                       <th className="border px-4 py-2">Item Code</th>
-                      <th className="border px-4 py-2">Description</th>
+                      {/* <th className="border px-4 py-2">Description</th> */}
                       <th className="border px-4 py-2">Quantity</th>
                       <th className="border px-4 py-2">Price</th>
                       <th className="border px-4 py-2">Line Total</th>
@@ -141,7 +141,7 @@ const ApproveDetails = () => {
                     {invoice.DocumentLines.map((line, index) => (
                       <tr key={index}>
                         <td className="border px-4 py-2">{line.ItemCode || 'N/A'}</td>
-                        <td className="border px-4 py-2">{line.ItemDescription || 'N/A'}</td>
+                        {/* <td className="border px-4 py-2">{line.ItemDescription || 'N/A'}</td> */}
                         <td className="border px-4 py-2">{line.Quantity || 'N/A'}</td>
                         <td className="border px-4 py-2">${line.Price || 'N/A'}</td>
                         <td className="border px-4 py-2">${line.LineTotal || 'N/A'}</td>
