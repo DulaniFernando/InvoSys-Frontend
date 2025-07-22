@@ -4,12 +4,14 @@ import Navbar from '../components/Navbar';
 
 const RejectTable = () => {
   const [invoices, setInvoices] = useState([]);
-  const [isNavbarOpen, setIsNavbarOpen] = useState(true); // default open
-  const [isVisible, setIsVisible] = useState(false); // for transition
+  const [isNavbarOpen, setIsNavbarOpen] = useState(true);
+  const [isVisible, setIsVisible] = useState(false);
+  const [selectedInvoice, setSelectedInvoice] = useState(null);
+  const [selectedInvoiceImageUrl, setSelectedInvoiceImageUrl] = useState(null);
+  const [isPdf, setIsPdf] = useState(false);
 
   useEffect(() => {
     fetchInvoices();
-    // Trigger the animation
     setTimeout(() => setIsVisible(true), 50);
   }, []);
 
@@ -34,26 +36,61 @@ const RejectTable = () => {
         })
       );
       alert("File deleted!");
+      if (selectedInvoice && selectedInvoice._id === fileId) {
+        setSelectedInvoice(null);
+        setSelectedInvoiceImageUrl(null);
+      }
     } catch (error) {
       console.error("Error deleting file:", error);
       alert("Failed to delete file");
     }
   };
 
+  const openInvoice = async (invoice) => {
+    setSelectedInvoice(invoice);
+    setSelectedInvoiceImageUrl(null);
+    setIsPdf(false);
+
+    const imageId = invoice.uploaded_image_id;
+    if (!imageId) return;
+
+    try {
+      // Fetch file metadata to determine content type
+      const headRes = await fetch(`http://127.0.0.1:8000/approved/files/${imageId}`, {
+        method: 'GET',
+      });
+      if (!headRes.ok) throw new Error('Failed to fetch file metadata');
+      const type = headRes.headers.get('content-type');
+      setIsPdf(type?.includes('pdf'));
+
+      // Construct file URL with timestamp to avoid caching
+      setSelectedInvoiceImageUrl(`http://127.0.0.1:8000/approved/files/${imageId}?t=${Date.now()}`);
+    } catch (error) {
+      console.error('Error fetching invoice image:', error);
+      setSelectedInvoiceImageUrl(null);
+    }
+  };
+
+  const closeSidePanel = () => {
+    setSelectedInvoice(null);
+    setSelectedInvoiceImageUrl(null);
+    setIsPdf(false);
+  };
+
   return (
-    <div className="flex bg-[#F1F5F7] min-h-screen px-18">
+    <div className="flex bg-[#F1F5F7] min-h-screen px-18 relative">
       {/* Sidebar Navbar */}
       <Navbar isOpen={isNavbarOpen} toggleNavbar={toggleNavbar} />
 
-      {/* Main Content with fade-in transition */}
+      {/* Main Content */}
       <div
-        className={`flex-1 p-8 transform transition-all duration-700 ease-out ${
+        className={`flex-1 p-8 transition-all duration-700 ease-out ${
           isNavbarOpen ? 'ml-[250px]' : 'ml-[64px]'
         } ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
       >
         <h2 className="text-2xl font-semibold mb-6 text-[#5F6F65]">Rejected Invoices</h2>
 
-        <div className="overflow-x-auto bg-white rounded-lg shadow-md ">
+        <div className="overflow-x-auto bg-white rounded-lg shadow-md">
           <table className="w-full table-auto border-collapse">
             <thead>
               <tr className="bg-[#5F6F65] text-white">
@@ -76,7 +113,13 @@ const RejectTable = () => {
                       <td className="px-6 py-4">{invoice.DocDate}</td>
                       <td className="px-6 py-4">{invoice.CardCode}</td>
                       <td className="px-6 py-4">{invoice.DocDueDate}</td>
-                      <td className="px-6 py-4">
+                      <td className="px-6 py-4 space-x-2">
+                        <button
+                          onClick={() => openInvoice(invoice)}
+                          className="bg-[#E3F2FD] border border-[#2196F3] text-[#0D47A1] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#BBDEFB] transition duration-200"
+                        >
+                          Open
+                        </button>
                         <button
                           onClick={() => deleteFile(id)}
                           className="bg-[#f4e6e6] border border-[#F44336] text-[#C62828] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#FFCDD2] transition duration-200"
@@ -98,6 +141,79 @@ const RejectTable = () => {
           </table>
         </div>
       </div>
+
+      {/* Side Panel */}
+      {selectedInvoice && (
+        <div className="fixed top-0 right-0 w-[600px] h-full bg-white shadow-xl border-l border-gray-200 z-50 overflow-y-auto transition-transform duration-300 transform">
+          <div className="flex justify-between items-center p-4 border-b">
+            <h3 className="text-xl font-semibold text-[#5F6F65]">Invoice Details</h3>
+            <button
+              onClick={closeSidePanel}
+              className="text-gray-500 hover:text-red-500 text-lg font-bold"
+            >
+              ✕
+            </button>
+          </div>
+          <div className="p-6 space-y-4 text-sm text-gray-700">
+            <div>
+              <p><strong>Rejection Reason:</strong> {selectedInvoice.rejection_reason}</p>
+              <p><strong>Doc Date:</strong> {selectedInvoice.DocDate}</p>
+              <p><strong>Doc Due Date:</strong> {selectedInvoice.DocDueDate}</p>
+              <p><strong>Card Code:</strong> {selectedInvoice.CardCode}</p>
+              <p><strong>Card Name:</strong> {selectedInvoice.CardName || '-'}</p>
+              <p><strong>Invoice ID:</strong> {selectedInvoice.invoice_id}</p>
+              <p><strong>Comments:</strong> {selectedInvoice.Comments || '-'}</p>
+              <p><strong>Doc Total:</strong> {selectedInvoice.DocTotal}</p>
+            </div>
+
+            <div className="border-t pt-4">
+              <h4 className="font-semibold text-[#5F6F65] mb-2">Items:</h4>
+              <table className="w-full text-left text-sm border">
+                <thead className="bg-gray-100">
+                  <tr>
+                    <th className="p-2 border">Item Code</th>
+                    <th className="p-2 border">Quantity</th>
+                    <th className="p-2 border">Price</th>
+                    <th className="p-2 border">Line Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {selectedInvoice.DocumentLines?.map((item, idx) => (
+                    <tr key={idx} className="border-t">
+                      <td className="p-2 border">{item.ItemCode}</td>
+                      <td className="p-2 border">{item.Quantity}</td>
+                      <td className="p-2 border">{item.Price}</td>
+                      <td className="p-2 border">{item.LineTotal}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="border-t pt-4">
+              <h4 className="font-semibold text-[#5F6F65] mb-2">Invoice Image:</h4>
+              {selectedInvoiceImageUrl ? (
+                isPdf ? (
+                  <embed
+                    src={selectedInvoiceImageUrl}
+                    type="application/pdf"
+                    width="100%"
+                    height="600px"
+                  />
+                ) : (
+                  <img
+                    src={selectedInvoiceImageUrl}
+                    alt="Invoice"
+                    className="w-full h-auto rounded shadow border"
+                  />
+                )
+              ) : (
+                <p className="text-gray-500">No image available</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
