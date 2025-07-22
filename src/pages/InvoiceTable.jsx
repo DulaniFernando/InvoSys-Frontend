@@ -175,7 +175,7 @@ const InvoiceTable = () => {
           {activeTab === 'favourites' && favourites.length > 0 && (
             <button
               onClick={removeAllFavourites}
-              className="px-4 py-2 rounded-lg bg-red-400 hover:bg-red-600 text-white font-semibold"
+              className="bg-[#f4e6e6] border border-[#F44336] text-[#C62828] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#FFCDD2] transition duration-200"
             >
               Remove All Favourites
             </button>
@@ -239,16 +239,15 @@ const InvoiceTable = () => {
         <div className="flex gap-2 flex-wrap">
           <Link
             to={`/invoice/${invoice._id}`}
-            className="bg-blue-400 border-2 border-blue-800 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm flex items-center justify-center"
-          >
+            className="bg-[#E3F2FD] border border-[#2196F3] text-[#1565C0] px-3 py-1 rounded-xl text-sm font-medium hover:bg-[#BBDEFB] transition-colors duration-200 flex items-center justify-center"                      >
             Open
           </Link>
           <button
             onClick={() => handleFavourite(invoice._id)}
             className={`p-2 rounded ${
               isFavourite(invoice._id)
-                ? 'border-2 border-yellow-600 bg-yellow-400 text-yellow-800'
-                : 'border-2 border-b-gray-700 bg-gray-200 text-gray-400 hover:bg-yellow-200 hover:text-yellow-600'
+                ? "bg-[#FFF8E1] border border-[#FBC02D] text-[#F9A825] hover:bg-[#FFECB3]"
+               : "bg-[#F5F5F5] border border-[#BDBDBD] text-[#9E9E9E] hover:bg-[#FFF9C4] hover:text-[#FBC02D]"
             }`}
             title={isFavourite(invoice._id) ? 'Unfavourite' : 'Favourite'}
           >
@@ -260,14 +259,14 @@ const InvoiceTable = () => {
           </button>
           <button
             onClick={() => deleteInvoice(invoice._id)}
-            className="border-2 border-red-700 bg-red-400 hover:bg-red-600 text-white p-2 rounded"
+            className="bg-[#FDECEA] border border-[#F44336] text-[#C62828] p-2 rounded-xl text-sm font-medium hover:bg-[#FFCDD2] transition-colors duration-200"
             title="Delete"
           >
             <TrashIcon className="h-5 w-5" />
           </button>
           <button
             onClick={() => downloadFile(invoice.uploaded_image_id)}
-            className="border-2 border-green-700 bg-green-400 hover:bg-green-500 text-white p-2 rounded"
+            className="bg-[#E6F4EA] border border-[#4CAF50] text-[#2E7D32] p-2 rounded-xl text-sm font-medium hover:bg-[#C8E6C9] transition-colors duration-200"
             title="Download"
           >
             <ArrowDownTrayIcon className="h-5 w-5" />

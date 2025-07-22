@@ -1,18 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import axios from 'axios';
+import Navbar from '../components/Navbar';
 
 const RejectTable = () => {
   const [invoices, setInvoices] = useState([]);
-  const [isNavbarOpen, setIsNavbarOpen] = useState(false);
+  const [isNavbarOpen, setIsNavbarOpen] = useState(true); // default open
+  const [isVisible, setIsVisible] = useState(false); // for transition
 
   useEffect(() => {
     fetchInvoices();
+    // Trigger the animation
+    setTimeout(() => setIsVisible(true), 50);
   }, []);
 
   const fetchInvoices = () => {
-    axios.get(`http://127.0.0.1:8000/approved/rejects`)
+    axios
+      .get(`http://127.0.0.1:8000/approved/rejects`)
       .then((response) => setInvoices(response.data))
       .catch((error) => console.error("Error fetching invoices:", error));
   };
@@ -24,10 +27,12 @@ const RejectTable = () => {
   const deleteFile = async (fileId) => {
     try {
       await axios.post(`http://127.0.0.1:8000/approved/todelete/${fileId}`);
-      setInvoices((prev) => prev.filter((inv) => {
-        const id = typeof inv._id === 'object' ? inv._id.$oid : inv._id;
-        return id !== fileId;
-      }));
+      setInvoices((prev) =>
+        prev.filter((inv) => {
+          const id = typeof inv._id === 'object' ? inv._id.$oid : inv._id;
+          return id !== fileId;
+        })
+      );
       alert("File deleted!");
     } catch (error) {
       console.error("Error deleting file:", error);
@@ -36,12 +41,20 @@ const RejectTable = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#F1F5F7]">
+    <div className="flex bg-[#F1F5F7] min-h-screen px-18">
+      {/* Sidebar Navbar */}
       <Navbar isOpen={isNavbarOpen} toggleNavbar={toggleNavbar} />
 
-      <div className={`flex-1 p-8 transition-all duration-300 ${isNavbarOpen ? 'ml-[320px]' : 'ml-[50px]'}`}>
-        <div className="overflow-x-auto bg-[#F1F5F7]">
-          <table className="w-full border-collapse shadow-sm">
+      {/* Main Content with fade-in transition */}
+      <div
+        className={`flex-1 p-8 transform transition-all duration-700 ease-out ${
+          isNavbarOpen ? 'ml-[250px]' : 'ml-[64px]'
+        } ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
+      >
+        <h2 className="text-2xl font-semibold mb-6 text-[#5F6F65]">Rejected Invoices</h2>
+
+        <div className="overflow-x-auto bg-white rounded-lg shadow-md ">
+          <table className="w-full table-auto border-collapse">
             <thead>
               <tr className="bg-[#5F6F65] text-white">
                 <th className="px-6 py-3 text-left">Rejection Reason</th>
@@ -58,17 +71,15 @@ const RejectTable = () => {
                   const reason = invoice.rejection_reason || "No reason provided";
 
                   return (
-                    <tr key={id} className="hover:bg-gray-300 border-b border-black">
-                      <td className="px-6 py-4 text-[#5F6F65] font-medium">
-                        {reason}
-                      </td>
+                    <tr key={id} className="hover:bg-gray-100 border-b">
+                      <td className="px-6 py-4 text-[#5F6F65] font-medium">{reason}</td>
                       <td className="px-6 py-4">{invoice.DocDate}</td>
                       <td className="px-6 py-4">{invoice.CardCode}</td>
                       <td className="px-6 py-4">{invoice.DocDueDate}</td>
                       <td className="px-6 py-4">
                         <button
                           onClick={() => deleteFile(id)}
-                          className="px-3 py-1 rounded-lg font-semibold bg-red-500 text-white"
+                          className="bg-[#f4e6e6] border border-[#F44336] text-[#C62828] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#FFCDD2] transition duration-200"
                         >
                           Delete
                         </button>
@@ -78,7 +89,7 @@ const RejectTable = () => {
                 })
               ) : (
                 <tr>
-                  <td colSpan={5} className="text-center py-6 text-gray-600">
+                  <td colSpan={5} className="text-center py-6 text-gray-500">
                     No invoices found.
                   </td>
                 </tr>
