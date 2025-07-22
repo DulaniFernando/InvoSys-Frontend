@@ -38,7 +38,7 @@ function App() {
           <Route path="/home" element={<Dashboard />} />
           <Route path="/otp" element={<Otp />} />
           <Route path="/admin/add_user" element={<AddUser />} />
-          <Route path="/reset_password" element={<ResetPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/analytics" element={<ErrorDashboard />} />
           <Route path="/upload" element={<InvoiceUpload />} />
           <Route path="/upload-history" element={<UploadHistory />} />
@@ -60,7 +60,10 @@ function App() {
           <Route path="/approval/:invoiceID" element={<ApproveDetails />} />
           <Route path="/approver" element={<ApproverInterface />} />
           <Route path="/rejected" element={<RejectTable />} />
-          <Route path="/MobApproved/:invoiceID" element={<MobileApproveDetails/>}/>
+          <Route
+            path="/MobApproved/:invoiceID"
+            element={<MobileApproveDetails />}
+          />
           <Route path="/field-mapping" element={<FieldMappingForm />} />
         </Routes>
       </Router>

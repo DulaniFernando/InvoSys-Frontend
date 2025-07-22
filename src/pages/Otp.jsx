@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
-import "./css/Login.css";
+// ... other imports
 
 const OTPVerification = () => {
   const [otp, setOTP] = useState("");
@@ -9,10 +9,16 @@ const OTPVerification = () => {
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const email = location.state?.email; // retrieve email passed from previous page
 
   const validateForm = () => {
     if (!otp.trim()) {
       setError("OTP is required");
+      return false;
+    }
+    if (!email) {
+      setError("Email not found. Please restart the process.");
       return false;
     }
     setError("");
@@ -26,20 +32,22 @@ const OTPVerification = () => {
 
     try {
       const response = await axios.post("http://localhost:8000/verify-otp", {
+        email, // include email here
         otp,
       });
 
       setLoading(false);
 
       if (response.status === 200) {
-        navigate("/dashboard"); // Redirect on successful OTP verification
+        navigate("/reset-password", { state: { email } });
+        // Redirect on successful OTP verification
       } else {
         setError("Invalid OTP. Please try again.");
       }
     } catch (error) {
       setLoading(false);
       setError(
-        error.response?.data?.message || "An error occurred. Please try again."
+        error.response?.data?.detail || "An error occurred. Please try again."
       );
     }
   };
@@ -47,7 +55,7 @@ const OTPVerification = () => {
   return (
     <div className="flex min-h-screen items-center justify-center">
       <div className="flex flex-col justify-center items-center w-[400px] h-[420px] border-3 border-[#D9E1E7] rounded-[15px] bg-[#F1F5F7] px-6 py-12 lg:px-8">
-        <h1 className="mt-10 text-center text-2xl/9 font-bold tracking-tight text-gray-900mt-10 text-center text-[32px] font-bold tracking-tight text-[#050505]">
+        <h1 className="mt-10 text-center text-[32px] font-bold tracking-tight text-[#050505]">
           Enter OTP
         </h1>
         <form onSubmit={handleSubmit} className="space-y-4 mt-6">
@@ -63,8 +71,7 @@ const OTPVerification = () => {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-[280px] h-[66px] items-center justify-center rounded-[15px] bg-[#5F6F65] px-3 py-1.5 text-[18px] font-bold text-white shadow-xs hover:bg-[#99B2C6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5F6F65] cursor-pointer
-"
+            className="flex w-[280px] h-[66px] items-center justify-center rounded-[15px] bg-[#5F6F65] px-3 py-1.5 text-[18px] font-bold text-white shadow-xs hover:bg-[#99B2C6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5F6F65] cursor-pointer"
           >
             {loading ? "Verifying..." : "Submit OTP"}
           </button>
