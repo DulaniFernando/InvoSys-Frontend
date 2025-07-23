@@ -46,6 +46,26 @@ const RejectTable = () => {
     }
   };
 
+  const recoverInvoice = async (fileId) => {
+    try {
+      await axios.post(`http://127.0.0.1:8000/approved/recover/${fileId}`);
+      setInvoices((prev) =>
+        prev.filter((inv) => {
+          const id = typeof inv._id === 'object' ? inv._id.$oid : inv._id;
+          return id !== fileId;
+        })
+      );
+      alert("Invoice recovered!");
+      if (selectedInvoice && selectedInvoice._id === fileId) {
+        setSelectedInvoice(null);
+        setSelectedInvoiceImageUrl(null);
+      }
+    } catch (error) {
+      console.error("Error recovering invoice:", error);
+      alert("Failed to recover invoice");
+    }
+  };
+
   const openInvoice = async (invoice) => {
     setSelectedInvoice(invoice);
     setSelectedInvoiceImageUrl(null);
@@ -55,7 +75,6 @@ const RejectTable = () => {
     if (!imageId) return;
 
     try {
-      // Fetch file metadata to determine content type
       const headRes = await fetch(`http://127.0.0.1:8000/approved/files/${imageId}`, {
         method: 'GET',
       });
@@ -63,7 +82,6 @@ const RejectTable = () => {
       const type = headRes.headers.get('content-type');
       setIsPdf(type?.includes('pdf'));
 
-      // Construct file URL with timestamp to avoid caching
       setSelectedInvoiceImageUrl(`http://127.0.0.1:8000/approved/files/${imageId}?t=${Date.now()}`);
     } catch (error) {
       console.error('Error fetching invoice image:', error);
@@ -78,20 +96,17 @@ const RejectTable = () => {
   };
 
   const formatDateFromDDMMYYYY = (dateStr) => {
-  if (!dateStr || dateStr.length !== 8) return '-';
-  const day = dateStr.slice(0, 2);
-  const month = dateStr.slice(2, 4);
-  const year = dateStr.slice(4, 8);
-  return `${day}/${month}/${year}`;
-};
-
+    if (!dateStr || dateStr.length !== 8) return '-';
+    const day = dateStr.slice(0, 2);
+    const month = dateStr.slice(2, 4);
+    const year = dateStr.slice(4, 8);
+    return `${day}/${month}/${year}`;
+  };
 
   return (
     <div className="flex bg-[#F1F5F7] min-h-screen px-18 relative">
-      {/* Sidebar Navbar */}
       <Navbar isOpen={isNavbarOpen} toggleNavbar={toggleNavbar} />
 
-      {/* Main Content */}
       <div
         className={`flex-1 p-8 transition-all duration-700 ease-out ${
           isNavbarOpen ? 'ml-[250px]' : 'ml-[64px]'
@@ -119,9 +134,9 @@ const RejectTable = () => {
                   return (
                     <tr key={id} className="hover:bg-gray-100 border-b">
                       <td className="px-6 py-4 text-[#5F6F65] font-medium">{reason}</td>
-                      <td className="px-6 py-4">{invoice.DocDate}</td>
+                      <td className="px-6 py-4">{formatDateFromDDMMYYYY(invoice.DocDate)}</td>
                       <td className="px-6 py-4">{invoice.CardCode}</td>
-                      <td className="px-6 py-4">{invoice.DocDueDate}</td>
+                      <td className="px-6 py-4">{formatDateFromDDMMYYYY(invoice.DocDueDate)}</td>
                       <td className="px-6 py-4 space-x-2">
                         <button
                           onClick={() => openInvoice(invoice)}
@@ -134,6 +149,12 @@ const RejectTable = () => {
                           className="bg-[#f4e6e6] border border-[#F44336] text-[#C62828] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#FFCDD2] transition duration-200"
                         >
                           Delete
+                        </button>
+                        <button
+                          onClick={() => recoverInvoice(id)}
+                          className="bg-[#e8f5e9] border border-[#4CAF50] text-[#2E7D32] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#C8E6C9] transition duration-200"
+                        >
+                          Recover
                         </button>
                       </td>
                     </tr>
@@ -151,84 +172,87 @@ const RejectTable = () => {
         </div>
       </div>
 
-      {/* Side Panel */}
-{selectedInvoice && (
-  <div className="fixed top-0 right-0 w-full h-full bg-white shadow-xl border-l border-gray-200 z-50 overflow-y-auto transition-transform duration-300 transform">
-    <div className="flex justify-between items-center p-4 border-b">
-      <h3 className="text-xl font-semibold text-[#5F6F65]">Invoice Details</h3>
-      <button
-        onClick={closeSidePanel}
-        className="text-gray-500 hover:text-red-500 text-lg font-bold"
-      >
-        ✕
-      </button>
-    </div>
+      {selectedInvoice && (
+        <div className="fixed top-0 right-0 w-full h-full bg-white shadow-xl border-l border-gray-200 z-50 overflow-y-auto transition-transform duration-300 transform">
+          <div className="flex justify-between items-center p-4 border-b">
+            <h3 className="text-xl font-semibold text-black">Invoice Details</h3>
+            <button
+              onClick={closeSidePanel}
+              className="text-gray-500 hover:text-red-500 text-lg font-bold"
+            >
+              ✕
+            </button>
+          </div>
 
-    {/* Flex container for side by side layout */}
-    <div className="p-6 flex space-x-6 text-sm text-gray-700">
-      {/* Left side: Image */}
-      <div className="w-1/2 border rounded shadow p-2 overflow-auto max-h-[600px]">
-        <h4 className="font-semibold text-[#5F6F65] mb-2">Invoice Image:</h4>
-        {selectedInvoiceImageUrl ? (
-          isPdf ? (
-            <embed
-              src={selectedInvoiceImageUrl}
-              type="application/pdf"
-              width="100%"
-              height="580px"
-            />
-          ) : (
-            <img
-              src={selectedInvoiceImageUrl}
-              alt="Invoice"
-              className="w-full h-auto rounded"
-            />
-          )
-        ) : (
-          <p className="text-gray-500">No image available</p>
-        )}
-      </div>
-{/* Right side: Invoice details and items */}
-<div className="w-1/2 max-h-[600px] flex flex-col">
-  <div>
-    <p><strong>Rejection Reason:</strong> {selectedInvoice.rejection_reason}</p>
-  <p><strong>Doc Date:</strong> {formatDateFromDDMMYYYY(selectedInvoice.DocDate)}</p>
-<p><strong>Doc Due Date:</strong> {formatDateFromDDMMYYYY(selectedInvoice.DocDueDate)}</p>
-    <p><strong>Card Code:</strong> {selectedInvoice.CardCode}</p>
-    <p><strong>Card Name:</strong> {selectedInvoice.CardName || '-'}</p>
-    <p><strong>Doc Total:</strong> {selectedInvoice.DocTotal}</p>
-  </div>
+          <div className="p-6 flex space-x-6 text-sm text-gray-700">
+            <div className="w-1/2 border rounded shadow p-2 overflow-auto max-h-[600px]">
+              <h4 className="font-semibold text-[#5F6F65] mb-2">Invoice Image:</h4>
+              {selectedInvoiceImageUrl ? (
+                isPdf ? (
+                  <embed
+                    src={selectedInvoiceImageUrl}
+                    type="application/pdf"
+                    width="100%"
+                    height="580px"
+                  />
+                ) : (
+                  <img
+                    src={selectedInvoiceImageUrl}
+                    alt="Invoice"
+                    className="w-full h-auto rounded"
+                  />
+                )
+              ) : (
+                <p className="text-gray-500">No image available</p>
+              )}
+            </div>
 
-  <div className="border-t pt-4 mt-4 flex-grow overflow-auto">
-    <h4 className="font-semibold text-[#5F6F65] mb-2">Items:</h4>
-    <table className="w-full text-left text-sm border">
-      <thead className="bg-gray-100">
-        <tr>
-          <th className="p-2 border">Item Code</th>
-          <th className="p-2 border">Quantity</th>
-          <th className="p-2 border">Price</th>
-          <th className="p-2 border">Line Total</th>
-        </tr>
-      </thead>
-      <tbody>
-        {selectedInvoice.DocumentLines?.map((item, idx) => (
-          <tr key={idx} className="border-t">
-            <td className="p-2 border">{item.ItemCode}</td>
-            <td className="p-2 border">{item.Quantity}</td>
-            <td className="p-2 border">{item.Price}</td>
-            <td className="p-2 border">{item.LineTotal}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-</div>
-    </div>
-  </div>
-)}
+            <div className="w-1/2 max-h-[600px] flex flex-col">
+             
+              <div>
+                <div style={{ backgroundColor: '#C9DAC0' }} className="p-6 rounded-lg shadow-lg">
+                <p><strong>Rejection Reason:</strong> {selectedInvoice.rejection_reason}</p>
+                <p><strong>Doc Date:</strong> {formatDateFromDDMMYYYY(selectedInvoice.DocDate)}</p>
+                <p><strong>Doc Due Date:</strong> {formatDateFromDDMMYYYY(selectedInvoice.DocDueDate)}</p>
+                <p><strong>Card Code:</strong> {selectedInvoice.CardCode}</p>
+                <p><strong>Card Name:</strong> {selectedInvoice.CardName || '-'}</p>
+                <p><strong>Doc Total:</strong> {selectedInvoice.DocTotal}</p>
+                </div>
+              </div>
 
+              <div className="border-t pt-4 mt-4 flex-grow overflow-auto">
+               
+                <h4 className="font-bold text-black mb-2">Items:</h4>
+                 <div style={{ backgroundColor: '#C9DAC0' }} className="p-6 rounded-lg shadow-lg">
+                <table className="w-full text-left text-sm border">
+                  <thead className="bg-gray-100">
+                    <tr>
+                      <th className="p-2 border">Item Code</th>
+                      <th className="p-2 border">Quantity</th>
+                      <th className="p-2 border">Price</th>
+                      <th className="p-2 border">Line Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selectedInvoice.DocumentLines?.map((item, idx) => (
+                      <tr key={idx} className="border-t">
+                        <td className="p-2 border">{item.ItemCode}</td>
+                        <td className="p-2 border">{item.Quantity}</td>
+                        <td className="p-2 border">{item.Price}</td>
+                        <td className="p-2 border">{item.LineTotal}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+                    
+        </div>
+          </div>
+      )}
     </div>
   );
-} 
+};
 
 export default RejectTable;
