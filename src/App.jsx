@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import PrivateRoute from "./components/PrivateRoute";
 import Login from "./pages/Login";
 import Forgot_password from "./pages/Forgot_password";
 import AddFile from "./pages/AddFile";
@@ -25,6 +26,8 @@ import ApproverInterface from "./pages/approver";
 import RejectTable from "./pages/rejected";
 import MobileApproveDetails from "./pages/MobileAprroved";
 import FieldMappingForm from "./pages/FieldMapping";
+import Unauthorized from "./pages/Unauthorized";
+import { AuthProvider } from "./components/AuthContext";
 
 import { useContext } from "react";
 import {
@@ -55,44 +58,65 @@ function App() {
     <>
       <NotificationProvider>
         <Router>
-          <NotificationContainer />
+        <AuthProvider>
+            <NotificationContainer />
           <Routes>
-            <Route path="/" element={<Login />} />
-            <Route path="/admin/dashboard" element={<AdminDashboard />} />
-            <Route path="/forgot_password" element={<Forgot_password />} />
-            <Route path="/addfile" element={<AddFile />} />
-            <Route path="/admin/add-field" element={<AdminAddField />} />
-            <Route path="/home" element={<Dashboard />} />
-            <Route path="/otp" element={<Otp />} />
-            <Route path="/admin/add_user" element={<AddUser />} />
-            <Route path="/reset_password" element={<ResetPassword />} />
-            <Route path="/analytics" element={<ErrorDashboard />} />
-            <Route path="/upload" element={<InvoiceUpload />} />
-            <Route path="/upload-history" element={<UploadHistory />} />
-            <Route path="/approvals" element={<Approvals />} />
-            <Route path="/upload-photo" element={<UploadPhoto />} />
-            <Route path="/ToApprove" element={<ApproveTable />} />
-            <Route
-              path="/admin/error-dashboard"
-              element={<AdminErrorDashboard />}
-            />
-            <Route path="/error-dashboard" element={<ErrorDashboard />} />
-            <Route
-              path="/admin/error-dashboard/error-log"
-              element={<ErrorLog />}
-            />
-            <Route path="/sqs" element={<SqsTest />} />
-            <Route path="/invoices" element={<InvoiceTable />} />
-            <Route path="/invoice/:invoiceID" element={<InvoiceDetails />} />
-            <Route path="/approval/:invoiceID" element={<ApproveDetails />} />
-            <Route path="/approver" element={<ApproverInterface />} />
-            <Route path="/rejected" element={<RejectTable />} />
-            <Route
+              <Route path="/" element={<Login />} />
+              <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/forgot_password" element={<Forgot_password />} />
+              <Route path="/addfile" element={<AddFile />} />
+              <Route path="/admin/add-field" element={<AdminAddField />} />
+            {/* <Route path="/admin/add_user" element={
+              <PrivateRoute allowedRoles={['admin']} user={user} />
+            }>
+              <Route path="/admin/add_user" element={<Add_user />} />
+            </Route> */}
+            {/* <Route
+              path="/admin/add_user"
+              element={
+                <PrivateRoute allowedRoles={["Admin"]}>
+                  <AddUser />
+                </PrivateRoute>
+              }
+            /> */}
+            <Route element={<PrivateRoute allowedRoles={['admin']} />}>
+              <Route path="/admin/add_user" element={<AddUser />} />
+            </Route>
+
+              <Route path="/home" element={<Dashboard />} />
+              <Route path="/otp" element={<Otp />} />
+              <Route path="/admin/add_user" element={<AddUser />} />
+              <Route path="/reset_password" element={<ResetPassword />} />
+              <Route path="/analytics" element={<ErrorDashboard />} />
+              <Route path="/upload" element={<InvoiceUpload />} />
+              <Route path="/upload-history" element={<UploadHistory />} />
+              <Route path="/approvals" element={<Approvals />} />
+              <Route path="/upload-photo" element={<UploadPhoto />} />
+              <Route path="/ToApprove" element={<ApproveTable />} />
+              <Route
+                path="/admin/error-dashboard"
+                element={<AdminErrorDashboard />}
+              />
+              <Route path="/error-dashboard" element={<ErrorDashboard />} />
+              <Route
+                path="/admin/error-dashboard/error-log"
+                element={<ErrorLog />}
+              />
+              <Route path="/sqs" element={<SqsTest />} />
+              <Route path="/invoices" element={<InvoiceTable />} />
+              <Route path="/invoice/:invoiceID" element={<InvoiceDetails />} />
+              <Route path="/approval/:invoiceID" element={<ApproveDetails />} />
+              <Route path="/approver" element={<ApproverInterface />} />
+              <Route path="/rejected" element={<RejectTable />} />
+              <Route
               path="/MobApproved/:invoiceID"
               element={<MobileApproveDetails />}
             />
-            <Route path="/field-mapping" element={<FieldMappingForm />} />
-          </Routes>
+              <Route path="/field-mapping" element={<FieldMappingForm />} />
+            <Route path="/unauthorized" element={<Unauthorized />} />
+
+            </Routes>
+        </AuthProvider>
         </Router>
       </NotificationProvider>
     </>
