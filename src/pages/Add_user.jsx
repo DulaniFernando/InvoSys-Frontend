@@ -34,11 +34,61 @@ const AddUser = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const validateForm = () => {
+  const nameRegex = /^[A-Za-z\s]+$/;
+  const mobileRegex = /^0\d{9}$/;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const addressRegex = /^[A-Za-z0-9\s,.-]+$/;
+  const usernameRegex = /^[A-Za-z0-9 ]+$/;
+  const requiredFields = [formData.name, formData.mobileNumber, formData.role]; // Add all required fields here
+
+  if (requiredFields.some(field => !field.trim())) {
+    setError("All fields are required.");
+    return;
+  }
+
+  if (!nameRegex.test(formData.name)) {
+    setError("Invalid Name.");
+    return false;
+  }
+
+  if (!mobileRegex.test(formData.mobileNumber)) {
+    setError("Invalid Mobile number.");
+    return false;
+  }
+
+  if (!emailRegex.test(formData.email)) {
+    setError("Invalid email address.");
+    return false;
+  }
+
+  if (!addressRegex.test(formData.address)) {
+    setError("Invalid address format.");
+    return false;
+  }
+
+  if (!usernameRegex.test(formData.username)) {
+    setError("Invalid username.");
+    return false;
+  }
+
+  if (formData.hashed_password.length < 12) {
+    setError("Password must be at least 12 characters long.");
+    return false;
+  }
+
+  return true;
+};
+
+
   const handleSubmit = async (e) => {
     console.log("Form submitted");
 
     e.preventDefault();
     setError("");
+
+    if (!validateForm()) return;
+
     setLoading(true);
 
     const formattedData = {
@@ -54,7 +104,8 @@ const AddUser = () => {
       setLoading(false);
 
       if (response.status === 200 || response.status === 201) {
-        alert("User registered successfully!");
+        setError("User registered successfully!");
+        setTimeout(() => setError(""), 2000);
         setFormData({
           userID: "",
           name: "",
@@ -130,21 +181,20 @@ const AddUser = () => {
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
-        <div className="fixed inset-0 z-50 flex justify-center items-center bg-black bg-opacity-50">
-          <div className="backdrop-blur-sm absolute inset-0 bg-black bg-opacity-30" />
-          <div className="bg-white p-8 rounded-lg shadow-lg z-60 w-1/3">
-            <h2 className="text-xl font-bold mb-4">Confirm Deletion</h2>
-            <p>Are you sure you want to delete this user?</p>
-            <div className="flex justify-end space-x-4 mt-4">
+        <div className="fixed inset-0 z-50 flex justify-center items-center">
+          <div className="bg-[#EDEDED] text-[#5F6F65] p-8 rounded-xl border border-gray-300 shadow-[0_4px_12px_rgba(0,0,0,0.1)] z-50 w-1/3">
+            <h2 className="text-lg font-semibold mb-2 text-center">Are you sure?</h2>
+            <p>Do you really want to delete this user?</p>
+            <div className="flex justify-end space-x-3 mt-4">
               <button
                 onClick={() => setShowDeleteModal(false)}
-                className="bg-gray-500 text-white py-2 px-4 rounded"
+                className="px-4 py-2 rounded-[15px] border border-[#5F6F65] bg-[#E8EEE6] text-[#5F6F65] hover:bg-[#DDE5DC] cursor-pointer transition"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDelete}
-                className="bg-red-500 text-white py-2 px-4 rounded"
+                className="px-4 py-2 rounded-[15px] border border-[#B91C1C] bg-[#FEE2E2] text-[#B91C1C] hover:bg-[#FECACA] cursor-pointer transition"
               >
                 Delete
               </button>
@@ -152,6 +202,8 @@ const AddUser = () => {
           </div>
         </div>
       )}
+
+
     </div>
   );
 };
@@ -185,11 +237,25 @@ const HeaderWithForm = ({
         >
           <img src={arrow} alt="Back" className="w-12 h-12 hover:opacity-70" />
         </button>
-        <div className="flex flex-col justify-center items-center px-6 py-12 w-[717px] h-[700px] bg-[#C9DABF]/[0.31] rounded-[15px]">
-          <h2 className="mt-0 text-left text-[22px] font-bold tracking-tight text-[#050708]">
+        <div className="bg-[#c9dabf4d] p-5 rounded-[15px] shadow-lg max-w-2xl w-full mx-auto overflow-y-auto transition-all duration-300">
+          <h2 className="text-2xl font-bold text-center font-nunito mb-4">
             Add User
           </h2>
           <form onSubmit={handleSubmit}>
+            
+              {error && (
+                <div
+                  className={`p-3 rounded-md text-center transition-all duration-300 ${
+                    error.toLowerCase().includes("success")
+                      ? "bg-[#1ad5981a] text-[#384455]"
+                      : "bg-[#ea3a3d1a] text-[#384455]"
+                  }`}
+                >
+                  {error}
+                </div>
+              )}
+
+
             <label
               htmlFor="userID"
               className="block text-[18px] font-semibold text-[#050708]"
@@ -218,7 +284,6 @@ const HeaderWithForm = ({
               placeholder="Name"
               value={formData.name}
               onChange={handleChange}
-              required
               className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
             />
 
@@ -293,7 +358,7 @@ const HeaderWithForm = ({
               Email
             </label>
             <input
-              type="email"
+              type="text"
               name="email"
               placeholder="Email"
               value={formData.email}
@@ -341,7 +406,7 @@ const HeaderWithForm = ({
             >
               {loading ? "Registering..." : "Register"}
             </button>
-            {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+            
           </form>
         </div>
       </div>

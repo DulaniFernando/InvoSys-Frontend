@@ -35,24 +35,22 @@ const DisplayFields = () => {
     try {
       const response = await axios.get("http://127.0.0.1:8000/data/fields");
       setFields(response.data);
-      setError(""); // Clear error if request succeeds
-    } 
-    catch (err){
+      setError("");
+    } catch (err) {
       setError("Failed to load fields. Please try again later.");
-    } 
-    finally {
+    } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchFields(); // Fetch once on component mount
+    fetchFields();
 
     const interval = setInterval(() => {
-      fetchFields(); // Fetch data every 5 seconds
+      fetchFields();
     }, 5000);
 
-    return () => clearInterval(interval); // Cleanup interval on unmount
+    return () => clearInterval(interval);
   }, []);
 
   return (
@@ -68,25 +66,18 @@ const DisplayFields = () => {
           <div className="overflow-hidden border border-gray-300 rounded-md">
             <div className="overflow-y-auto max-h-[500px]">
               <table className="w-full table-auto">
-                {/* Fixed Column Headers */}
                 <thead className="bg-gray-100 sticky top-0 shadow-md">
                   <tr>
-                    <th className="px-4 py-2 uppercase w-1/4">Field Name</th>
-                    <th className="px-4 py-2 uppercase w-1/4">Field Type</th>
-                    <th className="px-4 py-2 uppercase w-1/4">Requires</th>
-                    <th className="px-4 py-2 uppercase w-1/4">Options</th>
-                    <th className="px-4 py-2 uppercase w-1/4">Actions</th>
+                    <th className="px-4 py-2 uppercase w-1/3">Field Name</th>
+                    <th className="px-4 py-2 uppercase w-1/3">Section</th>
+                    <th className="px-4 py-2 uppercase w-1/3">Actions</th>
                   </tr>
                 </thead>
-
-                {/* Scrollable Body */}
                 <tbody className="bg-white">
                   {fields.map((field) => (
                     <tr key={field._id} className="border-b">
                       <td className="px-4 py-2">{field.field_name}</td>
-                      <td className="px-4 py-2">{field.field_type}</td>
-                      <td className="px-4 py-2">{field.is_required ? "Yes" : "No"}</td>
-                      <td className="px-4 py-2">{field.options ? field.options.join(", ") : "N/A"}</td>
+                      <td className="px-4 py-2">{field.section}</td>
                       <td className="px-4 py-2 flex justify-center gap-2">
                         <button
                           className="bg-[#E6F4EA] border border-[#4CAF50] text-[#2E7D32] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#C8E6C9] transition-colors duration-200"
@@ -101,7 +92,6 @@ const DisplayFields = () => {
                           Delete
                         </button>
                       </td>
-
                     </tr>
                   ))}
                 </tbody>

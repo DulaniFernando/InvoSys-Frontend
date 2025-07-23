@@ -47,9 +47,58 @@ const UpdateUser = ({ userId }) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const validateForm = () => {
+    const nameRegex = /^[A-Za-z\s]+$/;
+    const mobileRegex = /^0\d{9}$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const addressRegex = /^[A-Za-z0-9\s,.-]+$/;
+    const usernameRegex = /^[A-Za-z0-9 ]+$/;
+    const requiredFields = [formData.userID, formData.name, formData.mobileNumber, formData.address, formData.hashed_password, formData.role];
+
+    if (requiredFields.some(field => !field.trim())) {
+      setError("All fields are required.");
+      return;
+    }
+
+    if (!nameRegex.test(formData.name)) {
+      setError("Invalid Name.");
+      return false;
+    }
+
+    if (!mobileRegex.test(formData.mobileNumber)) {
+      setError("Invalid Mobile number.");
+      return false;
+    }
+
+    if (!emailRegex.test(formData.email)) {
+      setError("Invalid email address.");
+      return false;
+    }
+
+    if (!addressRegex.test(formData.address)) {
+      setError("Invalid address format.");
+      return false;
+    }
+
+    if (!usernameRegex.test(formData.username)) {
+      setError("Invalid username.");
+      return false;
+    }
+
+    if (formData.hashed_password.length < 12) {
+      setError("Password must be at least 12 characters long.");
+      return false;
+    }
+
+    return true;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (!validateForm()) return;
+
     setLoading(true);
 
     const formattedData = {
@@ -61,7 +110,18 @@ const UpdateUser = ({ userId }) => {
     try {
       const response = await api.put(`/update/${formData.userID}`, formattedData);
       if (response.status === 200) {
-        alert("User updated successfully!");
+        setError("User updated successfully!");
+        setTimeout(() => setError(""), 2000);
+        setFormData({
+          userID: "",
+          name: "",
+          mobileNumber: "",
+          role: "admin",
+          address: "",
+          email: "",
+          username: "",
+          hashed_password: "",
+        });
       }
     } catch (error) {
       if (error.response?.data?.detail) {
@@ -75,10 +135,25 @@ const UpdateUser = ({ userId }) => {
   };
 
   return (
-    <div className="flex flex-col justify-center items-center px-6 py-12 w-[717px] h-[700px] bg-[#C9DABF]/[0.31] rounded-[15px]">
-      <h2 className="mt-0 text-left text-[22px] font-bold tracking-tight text-[#050708]">
+    <div className="bg-[#c9dabf4d] p-5 rounded-[15px] shadow-lg max-w-2xl w-full mx-auto overflow-y-auto transition-all duration-300">
+      <h2 className="text-2xl font-bold text-center font-nunito mb-4">
         Update User
       </h2>
+
+      <div className={error ? "mb-6" : "mb-2"}>
+        {error && (
+          <div
+            className={`p-3 rounded-md text-center transition-all duration-300 ${
+              error.toLowerCase().includes("success")
+                ? "bg-[#1ad5981a] text-[#384455]"
+                : "bg-[#ea3a3d1a] text-[#384455]"
+            }`}
+          >
+            {error}
+          </div>
+        )}
+      </div>
+
       <form onSubmit={handleSubmit}>
         <label htmlFor="userID" className="block text-[18px] font-semibold text-[#050708]">User ID</label>
         <input
@@ -182,7 +257,6 @@ const UpdateUser = ({ userId }) => {
           {loading ? "Updating..." : "Update"}
         </button>
 
-        {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
       </form>
     </div>
   );
