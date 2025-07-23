@@ -1,4 +1,7 @@
+// frontend/src/pages/Approvals.jsx
+
 import { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import api from "../api";
 import Sidebar from "../components/SidebarUser";
 import UploadedImage from "../components/DisplayImage";
@@ -12,29 +15,34 @@ const Approvals = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [formErrors, setFormErrors] = useState({});
 
+  const [resolvingErrorId, setResolvingErrorId] = useState(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
-  // Fetch uploaded file data
   useEffect(() => {
+    // Check for the resolvingErrorId in the navigation state when the component loads.
+    const errorId = location.state?.resolvingErrorId;
+    if (errorId) {
+      setResolvingErrorId(errorId);
+      console.log(`Approval page loaded to resolve error: ${errorId}`);
+    }
+
     const fetchData = async () => {
       try {
         const response = await api.get("/upload");
         let extracted = response.data.extracted_text;
 
-        // If the extracted text is a string and contains markdown code blocks, clean it
         if (typeof extracted === "string") {
-          // Remove any markdown code block markers (` ```json ` and ` ``` `)
           extracted = extracted.replace(/^```json\s*|\s*```$/g, "").trim();
-
-          // Now try to parse the cleaned string into JSON
           try {
             extracted = JSON.parse(extracted);
           } catch (err) {
             console.warn("Failed to parse extracted_text:", err);
-            extracted = {}; // fallback to empty object if JSON parsing fails
+            extracted = {};
           }
         }
-
         setFormData(extracted || {});
         setTableData(response.data.table_data || []);
       } catch (error) {
@@ -46,7 +54,7 @@ const Approvals = () => {
     };
 
     fetchData();
-  }, []);
+  }, [location.state]);
 
   const handleChange = (e, key) => {
     const sanitizedValue = e.target.value.replace(/["',]/g, "");
@@ -75,7 +83,6 @@ const Approvals = () => {
         errors[key] = "This field is required";
       }
     }
-
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -89,6 +96,7 @@ const Approvals = () => {
 
     try {
       setUpdating(true);
+      setMessage(""); // Clear previous messages
 
       const payload = {
         ...formData,
@@ -100,18 +108,31 @@ const Approvals = () => {
         })),
       };
 
+      // ✅ --- START: MODIFIED SECTION ---
+      // 1. Added detailed logging.
+      // REASON: To help debug backend issues by showing the exact data structure being sent.
+      // This allows you to compare the frontend payload with the backend Pydantic model.
+      console.log("Submitting payload to /approve:", payload);
+      if (resolvingErrorId) {
+        console.log("This submission is resolving errorId:", resolvingErrorId);
+      }
+      // ✅ --- END: MODIFIED SECTION ---
+
       const formDataToSend = new FormData();
       formDataToSend.append("data", JSON.stringify(payload));
 
       const fileResponse = await api.get("/upload/file", {
         responseType: "blob",
       });
-
       const file = new File([fileResponse.data], "uploaded_image.jpg", {
         type: fileResponse.data.type,
       });
-
       formDataToSend.append("file", file);
+
+      // If we are resolving an error, append the ID to the form data.
+      if (resolvingErrorId) {
+        formDataToSend.append("resolving_error_id", resolvingErrorId);
+      }
 
       const response = await api.post("/approve", formDataToSend, {
         headers: {
@@ -119,11 +140,21 @@ const Approvals = () => {
         },
       });
 
-      console.log("Response:", response.data);
-      setMessage("Approval updated successfully!");
+      console.log("Response from /approve:", response.data);
+
+      // Set the success message based on the context.
+      if (resolvingErrorId) {
+        setMessage(
+          "Approval submitted successfully! The error is now resolved."
+        );
+      } else {
+        setMessage("Approval updated successfully!");
+      }
     } catch (error) {
       console.error("Error updating approval:", error);
-      setMessage("Update failed. Please try again.");
+      const errorMessage =
+        error.response?.data?.detail || "Update failed. Please try again.";
+      setMessage(errorMessage);
     } finally {
       setUpdating(false);
     }
@@ -131,32 +162,25 @@ const Approvals = () => {
 
   return (
     <div className="flex h-screen bg-gray-100 overflow-hidden">
-      {" "}
-      {/* Fixed height */}
       <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
       <div
         className={`flex flex-col w-full p-8 transition-all duration-300 ${
           isSidebarOpen ? "md:ml-[320px]" : "ml-[25px]"
         }`}
       >
-        {/* Main Grid: Fixed height minus header */}
         <div
           className={`grid gap-4 transition-all duration-300 ${
             isSidebarOpen ? "grid-cols-1" : "md:grid-cols-2"
-          } flex-1 h-[calc(100vh-6rem)]`} // adjust for padding/header
+          } flex-1 h-[calc(100vh-6rem)]`}
         >
-          {/* Left Panel (Image) */}
           <div className="bg-white rounded-lg shadow overflow-hidden">
             <UploadedImage />
           </div>
-
-          {/* Right Panel (Form) */}
           <div className="bg-white rounded-lg shadow overflow-y-auto p-4">
             {loading ? (
               <p className="text-gray-600">Loading data...</p>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6 min-w-[300px]">
-                {/* Form Inputs */}
                 <div className="space-y-4">
                   {Object.keys(formData).map((key) => {
                     const sanitizedLabel = key.replace(/["',]/g, "");
@@ -167,7 +191,7 @@ const Approvals = () => {
                         </label>
                         <input
                           type="text"
-                          value={formData[key]}
+                          value={formData[key] || ""} // Ensures the input is always controlled
                           onChange={(e) => handleChange(e, key)}
                           className={`border p-2 rounded-md focus:outline-none focus:ring-2 ${
                             formErrors[key]
@@ -184,8 +208,6 @@ const Approvals = () => {
                     );
                   })}
                 </div>
-
-                {/* Table */}
                 <h2 className="text-xl md:text-2xl font-bold text-gray-800 mt-6">
                   Table Data
                 </h2>
@@ -230,8 +252,6 @@ const Approvals = () => {
                 ) : (
                   <p className="text-gray-600">No table data available.</p>
                 )}
-
-                {/* Floating Submit Button */}
                 <div className="sticky bottom-0 bg-white p-4 mt-6 rounded-b-lg shadow-inner">
                   <button
                     type="submit"
@@ -245,7 +265,6 @@ const Approvals = () => {
             )}
           </div>
         </div>
-
         {message && (
           <p className="mt-4 text-lg font-semibold text-green-600">{message}</p>
         )}

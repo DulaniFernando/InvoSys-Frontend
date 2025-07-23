@@ -1,15 +1,16 @@
+// frontend/src/pages/ErrorDashboard.jsx
+
 import React, { useState, useEffect } from "react";
-import ErrorTypePie from "../components/ErrorTypePie";
-import ErrorCountPie from "../components/ErrorCountPie";
+import axios from "axios";
 import SideBar from "../components/SidebarUser";
 import ErrorSummary from "../components/ErrorSummary";
 import InvoiceLog from "../components/InvoiceLog";
 import UserErrorLog from "../components/UserErrorLog";
-import axios from "axios";
+import ErrorCountPie from "../components/ErrorCountPie";
+import ErrorTypePie from "../components/ErrorTypePie";
 
 const ErrorDashboard = () => {
-  // ✅ --- START: MODIFIED SECTION ---
-  const [user, setUser] = useState(null); // State to hold the logged-in user's data
+  const [user, setUser] = useState(null);
   const [errorData, setErrorData] = useState([]);
   const [errorDataType, setErrorDataType] = useState([]);
   const [errorSummaryData, setErrorSummaryData] = useState(null);
@@ -18,42 +19,34 @@ const ErrorDashboard = () => {
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
-  // 1. Fetch the current user's data when the component loads
   useEffect(() => {
     const fetchCurrentUser = async () => {
       const token = localStorage.getItem("access_token");
       if (token) {
         try {
-          // Use the /users/me endpoint to get the authenticated user's details
           const { data } = await axios.get("http://localhost:8000/errors/me", {
             headers: { Authorization: `Bearer ${token}` },
           });
-          setUser(data); // Store the full user object in state
+          setUser(data);
         } catch (error) {
           console.error("Failed to fetch user details:", error);
-          // Handle error, maybe redirect to login
         }
       }
     };
-
     fetchCurrentUser();
-  }, []); // The empty array ensures this runs only once on mount
+  }, []);
 
-  // 2. Derive the identifier from the 'user' state object
   const userIdentifier = user
     ? user.role === "admin"
       ? "admin"
       : user.id
     : null;
 
-  // 3. This effect now depends on 'userIdentifier' and will run after user data is fetched
   useEffect(() => {
-    // Only fetch data if we have a valid identifier
     if (!userIdentifier) return;
 
     const fetchErrorData = async () => {
       try {
-        // pie data
         const { data } = await axios.get(
           `http://localhost:8000/errors/errors-pie/${userIdentifier}`
         );
@@ -69,13 +62,11 @@ const ErrorDashboard = () => {
           }))
         );
 
-        // summary
         const summaryResponse = await axios.get(
           `http://localhost:8000/errors/error-summary/${userIdentifier}`
         );
         setErrorSummaryData(summaryResponse.data);
 
-        // invoice log
         const invoiceResponse = await axios.get(
           `http://localhost:8000/errors/invoice-log/${userIdentifier}`
         );
@@ -90,33 +81,43 @@ const ErrorDashboard = () => {
     };
 
     fetchErrorData();
-  }, [userIdentifier]); // This dependency is key
-
-  // --- END: MODIFIED SECTION ---
+  }, [userIdentifier]);
 
   return (
-    <div className="flex">
+    <div className="flex bg-gray-50 min-h-screen">
       <SideBar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
 
-      <div className="flex-1 p-6 ml-[320px]">
-        <h1 className="text-2xl font-bold">Analytics & Error Dashboard</h1>
+      {/* ✅ --- START: MODIFIED SECTION --- */}
+      {/* 1. Main content wrapper with responsive margin-left based on sidebar state */}
+      <div
+        className={`flex-1 p-4 sm:p-6 transition-all duration-300 ${
+          isSidebarOpen ? "lg:ml-[320px]" : "lg:ml-20"
+        }`}
+      >
+        <h1 className="text-2xl font-bold text-gray-800">
+          Analytics & Error Dashboard
+        </h1>
 
+        {/* 2. ErrorSummary is now full-width */}
         <div className="w-full mt-4">
           <ErrorSummary data={errorSummaryData} />
         </div>
 
-        <div className="flex justify-between mt-6 w-full">
-          <div className="flex-1 mr-6 space-y-6">
+        {/* 3. Main content area now uses flex-col on small screens and lg:flex-row on large screens */}
+        <div className="flex flex-col lg:flex-row gap-6 mt-6 w-full">
+          {/* 4. Left column containing logs. It takes full width on small screens. */}
+          <div className="flex-1 flex flex-col gap-6">
             <InvoiceLog data={invoiceLogData} />
-            {/* Pass the identifier only when it's ready */}
             {userIdentifier && <UserErrorLog userId={userIdentifier} />}
           </div>
 
-          <div className="flex flex-col space-y-6 max-w-[400px]">
+          {/* 5. Right column for pie charts. Stacks below on small screens. */}
+          <div className="w-full lg:w-auto lg:max-w-[400px] flex flex-col gap-6">
             <ErrorCountPie data={errorData} />
             <ErrorTypePie data={errorDataType} />
           </div>
         </div>
+        {/* ✅ --- END: MODIFIED SECTION --- */}
       </div>
     </div>
   );

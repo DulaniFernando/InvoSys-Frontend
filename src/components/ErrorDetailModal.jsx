@@ -1,33 +1,26 @@
 // frontend/src/components/ErrorDetailModal.jsx
 
 import React, { useState, useEffect } from "react";
-// ✅ CHANGE: Import `useNavigate` to handle redirection for the user.
 import { useNavigate } from "react-router-dom";
 
-// ✅ CHANGE: Added `isAdmin` prop. It defaults to `true` to avoid breaking the admin view.
-const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin = true }) => {
+const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
   const [editablePayload, setEditablePayload] = useState("");
   const [isEditing, setIsEditing] = useState(false);
-  // ✅ CHANGE: Initialize the navigate function.
   const navigate = useNavigate();
 
   useEffect(() => {
-    // This effect for editing the payload is admin-specific, so we check `isAdmin`.
-    if (isAdmin && error && error.payload) {
+    if (error && error.payload) {
       setEditablePayload(JSON.stringify(error.payload, null, 2));
     } else {
       setEditablePayload("");
     }
     setIsEditing(false);
-  }, [error, isAdmin]);
+  }, [error]);
 
   if (!error) return null;
 
-  // This logic is for the admin's "Edit and Retry" feature.
-  const isDataError =
-    error.category === "integration" || error.category === "validation";
+  const isDataError = error.category === "validation";
 
-  // --- Admin-specific functions (No changes needed here) ---
   const handleRetryWithPayload = () => {
     try {
       const parsedPayload = JSON.parse(editablePayload);
@@ -43,7 +36,17 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin = true }) => {
     onRetry(error.errorId, null);
   };
 
-  // ✅ CHANGE: Renamed this function for clarity. It only renders admin buttons.
+  // ✅ --- START: MODIFIED SECTION ---
+  // 1. Modified the re-upload handler.
+  // PURPOSE: To pass the ID of the error being resolved to the upload page.
+  // HOW: It now includes the error's ID as a URL query parameter (`?resolving_error=...`).
+  // This allows the upload page to know which error the new file is intended to fix.
+  const handleReuploadRedirect = () => {
+    navigate(`/upload?resolving_error=${error.errorId}`);
+    onClose();
+  };
+  // ✅ --- END: MODIFIED SECTION ---
+
   const renderAdminAction = () => {
     const actionButtonBaseStyles =
       "px-5 py-2 rounded-lg font-semibold text-gray-800 transition-all duration-300 shadow-md hover:shadow-lg bg-gray-200 hover:bg-green-300 transition-colors";
@@ -52,63 +55,25 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin = true }) => {
       return (
         <button
           onClick={handleRetryWithPayload}
-          className={`${actionButtonBaseStyles} bg-green-600 hover:bg-green-700 text-white`}
+          className={`${actionButtonBaseStyles} bg-green-600 hover:bg-green-700`}
         >
           Retry with Edited Payload
         </button>
       );
     }
 
-    // Admins can retry integration errors or system errors
-    if (error.category === "integration" || error.category === "system") {
-      return (
-        <button
-          onClick={handleSimpleRetry}
-          className={`${actionButtonBaseStyles} bg-accent-darkest hover:bg-accent-dark text-white`}
-        >
-          Retry Integration
-        </button>
-      );
-    }
-    return null; // No action for admin on validation errors (rejections)
+    return (
+      <button
+        onClick={handleSimpleRetry}
+        className={`${actionButtonBaseStyles} bg-accent-darkest hover:bg-accent-dark`}
+      >
+        Retry Integration
+      </button>
+    );
   };
 
-  // ✅ CHANGE: Added a new function to render actions specifically for regular users.
-  const renderUserAction = () => {
-    const actionButtonBaseStyles =
-      "px-5 py-2 rounded-lg font-semibold text-white transition-all duration-300 shadow-md hover:shadow-lg";
-
-    // For validation errors (rejections), show "Re-upload Photo" button.
-    if (error.category === "validation") {
-      return (
-        <button
-          onClick={() => {
-            // This button redirects the user to the upload page.
-            // It passes the invoice ID in the URL as a query parameter.
-            navigate(`/upload?update_invoice_id=${error.relatedInvoiceId}`);
-          }}
-          className={`${actionButtonBaseStyles} bg-blue-600 hover:bg-blue-700`}
-        >
-          Re-upload Photo
-        </button>
-      );
-    }
-
-    // For system errors, show "Notify Admin" button.
-    if (error.category === "system") {
-      return (
-        <button
-          className={`${actionButtonBaseStyles} bg-orange-500 hover:bg-orange-600 cursor-not-allowed`}
-          title="This will notify an administrator to resolve the issue."
-          disabled
-        >
-          Notify Admin
-        </button>
-      );
-    }
-
-    return null; // No action for users on other error types like 'integration'.
-  };
+  const userActionButtonStyles =
+    "px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-md transition-colors";
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
@@ -117,7 +82,6 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin = true }) => {
           Error Details
         </h2>
 
-        {/* Details Box (No changes needed) */}
         <div className="text-sm bg-white/70 p-4 rounded-lg mb-6 space-y-2 text-gray-800">
           <p>
             <strong>Error ID:</strong>{" "}
@@ -139,6 +103,9 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin = true }) => {
             {error.category?.charAt(0).toUpperCase() + error.category?.slice(1)}
           </p>
           <p>
+            <strong>HTTP Code:</strong> {error.httpStatusCode || "N/A"}
+          </p>
+          <p>
             <strong>Description:</strong>{" "}
             <span className="text-red-700 font-medium">
               {error.description}
@@ -150,7 +117,6 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin = true }) => {
           </p>
         </div>
 
-        {/* Conditional Payload Editor for Admins */}
         {isAdmin && isDataError && (
           <div className="my-4">
             <button
@@ -176,8 +142,28 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin = true }) => {
           >
             Close
           </button>
-          {/* ✅ CHANGE: Conditionally render the correct action buttons based on the `isAdmin` prop. */}
-          {isAdmin ? renderAdminAction() : renderUserAction()}
+
+          {isAdmin ? (
+            renderAdminAction()
+          ) : (
+            <>
+              {error.category === "validation" && (
+                <button
+                  onClick={handleReuploadRedirect}
+                  className={`${userActionButtonStyles} bg-green-500 hover:bg-green-600`}
+                >
+                  Re-upload Photo
+                </button>
+              )}
+              {error.category === "system" && (
+                <button
+                  className={`${userActionButtonStyles} bg-orange-500 hover:bg-orange-600 cursor-pointer`}
+                >
+                  Notify Admin
+                </button>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

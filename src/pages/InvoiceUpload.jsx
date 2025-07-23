@@ -1,4 +1,11 @@
+// frontend/src/pages/InvoiceUpload.jsx
+
 import { useState } from "react";
+// ✅ --- START: MODIFIED SECTION ---
+// 1. Import the `useSearchParams` hook.
+// PURPOSE: To read query parameters from the URL.
+import { useSearchParams } from "react-router-dom";
+// ✅ --- END: MODIFIED SECTION ---
 import Sidebar from "../components/SidebarUser";
 import QR from "../components/QR";
 import AddFile from "./AddFile";
@@ -6,6 +13,14 @@ import AddFile from "./AddFile";
 function InvoiceUpload() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
+
+  // ✅ --- START: MODIFIED SECTION ---
+  // 2. Initialize the hook to get access to URL search parameters.
+  const [searchParams] = useSearchParams();
+  // 3. Read the specific 'resolving_error' parameter from the URL.
+  // If it doesn't exist, this will be null.
+  const resolvingErrorId = searchParams.get("resolving_error");
+  // ✅ --- END: MODIFIED SECTION ---
 
   return (
     <div className="flex">
@@ -28,7 +43,8 @@ function InvoiceUpload() {
               isSidebarOpen ? "md:mr-4" : "md:mr-0"
             }`}
           >
-            <AddFile />
+            {/* 4. Pass the extracted error ID down to the AddFile component as a prop. */}
+            <AddFile resolvingErrorId={resolvingErrorId} />
           </div>
         </div>
       </div>
