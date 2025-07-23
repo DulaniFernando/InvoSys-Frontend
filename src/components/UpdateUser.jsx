@@ -52,7 +52,7 @@ const UpdateUser = ({ userId }) => {
     const mobileRegex = /^0\d{9}$/;
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const addressRegex = /^[A-Za-z0-9\s,.-]+$/;
-    const usernameRegex = /^[A-Za-z0-9_]+$/;
+    const usernameRegex = /^[A-Za-z0-9 ]+$/;
     const requiredFields = [formData.userID, formData.name, formData.mobileNumber, formData.address, formData.hashed_password, formData.role];
 
     if (requiredFields.some(field => !field.trim())) {

@@ -39,7 +39,7 @@ const AddUser = () => {
   const mobileRegex = /^0\d{9}$/;
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const addressRegex = /^[A-Za-z0-9\s,.-]+$/;
-  const usernameRegex = /^[A-Za-z0-9_]+$/;
+  const usernameRegex = /^[A-Za-z0-9 ]+$/;
   const requiredFields = [formData.name, formData.mobileNumber, formData.role]; // Add all required fields here
 
   if (requiredFields.some(field => !field.trim())) {
@@ -181,21 +181,20 @@ const AddUser = () => {
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
-        <div className="fixed inset-0 z-50 flex justify-center items-center bg-black bg-opacity-50">
-          <div className="backdrop-blur-sm absolute inset-0 bg-black bg-opacity-30" />
-          <div className="bg-white p-8 rounded-lg shadow-lg z-60 w-1/3">
-            <h2 className="text-xl font-bold mb-4">Confirm Deletion</h2>
-            <p>Are you sure you want to delete this user?</p>
-            <div className="flex justify-end space-x-4 mt-4">
+        <div className="fixed inset-0 z-50 flex justify-center items-center">
+          <div className="bg-[#EDEDED] text-[#5F6F65] p-8 rounded-xl border border-gray-300 shadow-[0_4px_12px_rgba(0,0,0,0.1)] z-50 w-1/3">
+            <h2 className="text-lg font-semibold mb-2 text-center">Are you sure?</h2>
+            <p>Do you really want to delete this user?</p>
+            <div className="flex justify-end space-x-3 mt-4">
               <button
                 onClick={() => setShowDeleteModal(false)}
-                className="bg-gray-500 text-white py-2 px-4 rounded"
+                className="px-4 py-2 rounded-[15px] border border-[#5F6F65] bg-[#E8EEE6] text-[#5F6F65] hover:bg-[#DDE5DC] cursor-pointer transition"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDelete}
-                className="bg-red-500 text-white py-2 px-4 rounded"
+                className="px-4 py-2 rounded-[15px] border border-[#B91C1C] bg-[#FEE2E2] text-[#B91C1C] hover:bg-[#FECACA] cursor-pointer transition"
               >
                 Delete
               </button>
@@ -203,6 +202,8 @@ const AddUser = () => {
           </div>
         </div>
       )}
+
+
     </div>
   );
 };
