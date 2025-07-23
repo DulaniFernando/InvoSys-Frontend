@@ -31,7 +31,13 @@ const AdminErrorDashboard = () => {
           { name: "Resolved Errors", value: data.error_counts.resolved },
           { name: "Unresolved Errors", value: data.error_counts.unresolved },
         ]);
-        const errorTypes = ["Validation Errors", "System Errors", "Timeout Errors"];
+
+        // ✅ CHANGE: Updated error type names
+        const errorTypes = [
+          "Validation Errors",
+          "System Errors",
+          "Integration Errors",
+        ];
         setErrorDataType(
           errorTypes.map((name, i) => ({
             name,

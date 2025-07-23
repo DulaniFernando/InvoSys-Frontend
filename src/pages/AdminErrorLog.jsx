@@ -7,7 +7,7 @@ import ErrorDetailModal from "../components/ErrorDetailModal";
 
 const AdminErrorLog = () => {
   const [errors, setErrors] = useState([]);
-  const [filter, setFilter] = useState("unresolved"); // default view
+  const [filter, setFilter] = useState("all"); // ✅ CHANGE: Default view is now 'all'
   const [showFilterOptions, setShowFilterOptions] = useState(false);
   const [selectedUser, setSelectedUser] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -21,6 +21,7 @@ const AdminErrorLog = () => {
     let url = "http://localhost:8000/errors/logs?";
     const params = new URLSearchParams();
 
+    // This logic correctly omits the status param when filter is 'all'
     if (filter !== "all") params.append("status", filter);
     if (selectedUser) params.append("user", selectedUser);
     if (startDate) params.append("start_date", startDate);
@@ -39,12 +40,15 @@ const AdminErrorLog = () => {
 
   useEffect(() => {
     fetchErrors();
-  }, [filter]);
+  }, [filter]); // ✅ FIX: This re-runs the fetch whenever the main filter buttons are clicked.
 
   const applyFilters = () => {
     fetchErrors();
     setShowFilterOptions(false);
   };
+
+  // This useEffect will now apply date/user filters when the apply button is clicked.
+  // We don't need a separate one. The button click handles it.
 
   const exportPDF = () => {
     let url = `http://localhost:8000/errors/export-pdf?`;
