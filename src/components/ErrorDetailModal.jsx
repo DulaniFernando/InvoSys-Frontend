@@ -1,17 +1,14 @@
-// frontend/src/components/ErrorDetailModal.jsx
-
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
-// The component now correctly handles all props for both user and admin views.
 const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
   const [editablePayload, setEditablePayload] = useState("");
-  // ✅ --- START: MODIFIED SECTION ---
-  // 1. Re-introduced the `isEditing` state.
-  // REASON: This was part of your original admin modal and is essential for toggling the payload editor and the admin action buttons.
   const [isEditing, setIsEditing] = useState(false);
-  // ✅ --- END: MODIFIED SECTION ---
   const navigate = useNavigate();
+
+  const [isNotifying, setIsNotifying] = useState(false);
+  const [notifyEmail, setNotifyEmail] = useState("");
 
   useEffect(() => {
     if (error && error.payload) {
@@ -19,15 +16,35 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
     } else {
       setEditablePayload("");
     }
-    // Always reset the editing state when a new error is selected.
     setIsEditing(false);
+    setIsNotifying(false);
+    setNotifyEmail("");
   }, [error]);
+
+  const handleNotifyAdmin = async () => {
+    if (!notifyEmail || !/^\S+@\S+\.\S+$/.test(notifyEmail)) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+    try {
+      await axios.post(
+        `http://localhost:8000/errors/notify-admin/${error.errorId}`,
+        { email: notifyEmail }
+      );
+      alert(`Notification sent successfully to ${notifyEmail}!`);
+      onClose();
+    } catch (err) {
+      console.error("Failed to send notification:", err);
+      const errorMessage =
+        err.response?.data?.detail || "An unexpected error occurred.";
+      alert(`Failed to send notification: ${errorMessage}`);
+    }
+  };
 
   if (!error) return null;
 
   const isDataError = error.category === "validation";
 
-  // --- ADMIN ACTION HANDLERS (Restored from your original code) ---
   const handleRetryWithPayload = () => {
     try {
       const parsedPayload = JSON.parse(editablePayload);
@@ -43,20 +60,14 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
     onRetry(error.errorId, null);
   };
 
-  // --- USER ACTION HANDLER (Unchanged) ---
   const handleReuploadRedirect = () => {
     navigate(`/upload?resolving_error=${error.errorId}`);
     onClose();
   };
 
-  // ✅ --- START: MODIFIED SECTION ---
-  // 2. Restored the original `renderAction` function for admins.
-  // REASON: Your original code had this logic to switch between "Retry Integration" and "Retry with Edited Payload".
-  // This function will only be called when `isAdmin` is true.
   const renderAdminAction = () => {
     const actionButtonBaseStyles =
       "px-5 py-2 rounded-lg font-semibold text-white transition-all duration-300 shadow-md hover:shadow-lg";
-
     if (isEditing) {
       return (
         <button
@@ -67,7 +78,6 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
         </button>
       );
     }
-
     return (
       <button
         onClick={handleSimpleRetry}
@@ -77,7 +87,6 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
       </button>
     );
   };
-  // ✅ --- END: MODIFIED SECTION ---
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
@@ -121,9 +130,6 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
           </p>
         </div>
 
-        {/* ✅ --- START: MODIFIED SECTION --- */}
-        {/* 3. Restored the conditional payload editor for admins. */}
-        {/* REASON: This was a key feature of your original admin modal. It is now correctly displayed only for admins and only for validation errors. */}
         {isAdmin && isDataError && (
           <div className="my-4">
             <button
@@ -141,22 +147,45 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
             )}
           </div>
         )}
-        {/* ✅ --- END: MODIFIED SECTION --- */}
 
         <div className="flex justify-end space-x-4 mt-4">
-          <button
-            onClick={onClose}
-            className="px-5 py-2 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-red-300 transition-colors"
-          >
-            Close
-          </button>
+          {/* ✅ START: MODIFIED SECTION */}
+          {/* This button will now only show when the notify form is NOT active */}
+          {!isNotifying && (
+            <button
+              onClick={onClose}
+              className="px-5 py-2 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-red-300 transition-colors"
+            >
+              Close
+            </button>
+          )}
+          {/* ✅ END: MODIFIED SECTION */}
 
-          {/* This logic now correctly switches between the two views. */}
           {isAdmin ? (
-            // If it's an admin, render the fully-featured admin action button.
             renderAdminAction()
+          ) : isNotifying ? (
+            <div className="flex items-center space-x-2">
+              <input
+                type="email"
+                placeholder="Enter admin's email"
+                value={notifyEmail}
+                onChange={(e) => setNotifyEmail(e.target.value)}
+                className="px-3 py-2 text-sm border border-gray-400 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none"
+              />
+              <button
+                onClick={() => setIsNotifying(false)}
+                className="px-4 py-2 text-sm font-semibold rounded-lg hover:bg-gray-300"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleNotifyAdmin}
+                className="px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-md transition-colors bg-orange-500 hover:bg-orange-600"
+              >
+                Send
+              </button>
+            </div>
           ) : (
-            // Otherwise, render the user-specific buttons, which remain unchanged.
             <>
               {error.category === "validation" && (
                 <button
@@ -167,7 +196,10 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
                 </button>
               )}
               {error.category === "system" && (
-                <button className="px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-md transition-colors bg-orange-500 hover:bg-orange-600 cursor-pointer">
+                <button
+                  onClick={() => setIsNotifying(true)}
+                  className="px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-md transition-colors bg-orange-500 hover:bg-orange-600 cursor-pointer"
+                >
                   Notify Admin
                 </button>
               )}
