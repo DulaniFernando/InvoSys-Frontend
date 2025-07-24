@@ -246,6 +246,7 @@ const AdminErrorLog = () => {
           error={selectedError}
           onClose={() => setIsModalOpen(false)}
           onRetry={handleRetry}
+          isAdmin={true} // ✅ ADD THIS LINE
         />
       )}
     </div>

@@ -3,9 +3,14 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
+// The component now correctly handles all props for both user and admin views.
 const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
   const [editablePayload, setEditablePayload] = useState("");
+  // ✅ --- START: MODIFIED SECTION ---
+  // 1. Re-introduced the `isEditing` state.
+  // REASON: This was part of your original admin modal and is essential for toggling the payload editor and the admin action buttons.
   const [isEditing, setIsEditing] = useState(false);
+  // ✅ --- END: MODIFIED SECTION ---
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -14,6 +19,7 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
     } else {
       setEditablePayload("");
     }
+    // Always reset the editing state when a new error is selected.
     setIsEditing(false);
   }, [error]);
 
@@ -21,6 +27,7 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
 
   const isDataError = error.category === "validation";
 
+  // --- ADMIN ACTION HANDLERS (Restored from your original code) ---
   const handleRetryWithPayload = () => {
     try {
       const parsedPayload = JSON.parse(editablePayload);
@@ -36,20 +43,19 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
     onRetry(error.errorId, null);
   };
 
-  // ✅ --- START: MODIFIED SECTION ---
-  // 1. Modified the re-upload handler.
-  // PURPOSE: To pass the ID of the error being resolved to the upload page.
-  // HOW: It now includes the error's ID as a URL query parameter (`?resolving_error=...`).
-  // This allows the upload page to know which error the new file is intended to fix.
+  // --- USER ACTION HANDLER (Unchanged) ---
   const handleReuploadRedirect = () => {
     navigate(`/upload?resolving_error=${error.errorId}`);
     onClose();
   };
-  // ✅ --- END: MODIFIED SECTION ---
 
+  // ✅ --- START: MODIFIED SECTION ---
+  // 2. Restored the original `renderAction` function for admins.
+  // REASON: Your original code had this logic to switch between "Retry Integration" and "Retry with Edited Payload".
+  // This function will only be called when `isAdmin` is true.
   const renderAdminAction = () => {
     const actionButtonBaseStyles =
-      "px-5 py-2 rounded-lg font-semibold text-gray-800 transition-all duration-300 shadow-md hover:shadow-lg bg-gray-200 hover:bg-green-300 transition-colors";
+      "px-5 py-2 rounded-lg font-semibold text-white transition-all duration-300 shadow-md hover:shadow-lg";
 
     if (isEditing) {
       return (
@@ -65,15 +71,13 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
     return (
       <button
         onClick={handleSimpleRetry}
-        className={`${actionButtonBaseStyles} bg-accent-darkest hover:bg-accent-dark`}
+        className={`${actionButtonBaseStyles} bg-blue-600 hover:bg-blue-700`}
       >
         Retry Integration
       </button>
     );
   };
-
-  const userActionButtonStyles =
-    "px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-md transition-colors";
+  // ✅ --- END: MODIFIED SECTION ---
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
@@ -117,6 +121,9 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
           </p>
         </div>
 
+        {/* ✅ --- START: MODIFIED SECTION --- */}
+        {/* 3. Restored the conditional payload editor for admins. */}
+        {/* REASON: This was a key feature of your original admin modal. It is now correctly displayed only for admins and only for validation errors. */}
         {isAdmin && isDataError && (
           <div className="my-4">
             <button
@@ -134,6 +141,7 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
             )}
           </div>
         )}
+        {/* ✅ --- END: MODIFIED SECTION --- */}
 
         <div className="flex justify-end space-x-4 mt-4">
           <button
@@ -143,22 +151,23 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
             Close
           </button>
 
+          {/* This logic now correctly switches between the two views. */}
           {isAdmin ? (
+            // If it's an admin, render the fully-featured admin action button.
             renderAdminAction()
           ) : (
+            // Otherwise, render the user-specific buttons, which remain unchanged.
             <>
               {error.category === "validation" && (
                 <button
                   onClick={handleReuploadRedirect}
-                  className={`${userActionButtonStyles} bg-green-500 hover:bg-green-600`}
+                  className="px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-md transition-colors bg-green-500 hover:bg-green-600"
                 >
                   Re-upload Photo
                 </button>
               )}
               {error.category === "system" && (
-                <button
-                  className={`${userActionButtonStyles} bg-orange-500 hover:bg-orange-600 cursor-pointer`}
-                >
+                <button className="px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-md transition-colors bg-orange-500 hover:bg-orange-600 cursor-pointer">
                   Notify Admin
                 </button>
               )}
