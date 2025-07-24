@@ -113,3 +113,4 @@ const ErrorChart = () => {
     </div>
   );
 };
+export default ErrorChart;
