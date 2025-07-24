@@ -31,7 +31,7 @@ const UserErrorLog = ({ userId }) => {
     // ✅ --- START: MODIFIED SECTION ---
     // 1. The main container is now a flex column to manage height properly.
     <div
-      className="bg-white p-4 rounded-lg shadow flex flex-col h-[600px]"
+      className="bg-white p-4 rounded-lg shadow flex flex-col h-[500px]"
       style={{
         border: "1px solid #D3D3D3", // Border around the component
         borderRadius: "0.75rem", // Slightly rounded corners

@@ -1,21 +1,36 @@
-// frontend/src/pages/ErrorDashboard.jsx
-
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import SideBar from "../components/SidebarUser";
 import ErrorSummary from "../components/ErrorSummary";
-import InvoiceLog from "../components/InvoiceLog"; // This component is now self-sufficient
+import InvoiceLog from "../components/InvoiceLog";
 import UserErrorLog from "../components/UserErrorLog";
 import ErrorCountPie from "../components/ErrorCountPie";
 import ErrorTypePie from "../components/ErrorTypePie";
+
+const boxShadowStyle = {
+  boxShadow: `0 2px 4px -1px #808D7C80, 0 1px 2px -2px #5F6F6580, 0 0 2px #9CA98680`,
+  transition: "all 0.3s ease-in-out",
+  backgroundColor: "#C9DABF",
+  borderRadius: "0.5rem",
+  padding: "1rem",
+};
+
+const hoverColor = "#9CA986";
+const hoverLightColor = "#B7C79B";
+
+const applyHover = (e, color = hoverColor) => {
+  e.currentTarget.style.backgroundColor = color;
+};
+
+const removeHover = (e) => {
+  e.currentTarget.style.backgroundColor = boxShadowStyle.backgroundColor;
+};
 
 const ErrorDashboard = () => {
   const [user, setUser] = useState(null);
   const [errorData, setErrorData] = useState([]);
   const [errorDataType, setErrorDataType] = useState([]);
   const [errorSummaryData, setErrorSummaryData] = useState(null);
-  // ✅ REMOVED: No longer need to manage invoice log data in the parent.
-  // const [invoiceLogData, setInvoiceLogData] = useState([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
@@ -55,7 +70,6 @@ const ErrorDashboard = () => {
           { name: "Resolved Errors", value: data.error_counts.resolved },
           { name: "Unresolved Errors", value: data.error_counts.unresolved },
         ]);
-        // ✅ FIX: Use the correct keys from your Python model ('validation', 'system', 'integration')
         setErrorDataType([
           { name: "Validation Errors", value: data.error_types.validation },
           { name: "System Errors", value: data.error_types.system },
@@ -66,9 +80,6 @@ const ErrorDashboard = () => {
           `http://localhost:8000/errors/error-summary/${userIdentifier}`
         );
         setErrorSummaryData(summaryResponse.data);
-
-        // ✅ REMOVED: The API call for invoice logs is no longer needed here.
-        // The InvoiceLog component will fetch its own data.
       } catch (err) {
         console.error("Error fetching dashboard data:", err);
       }
@@ -78,32 +89,69 @@ const ErrorDashboard = () => {
   }, [userIdentifier]);
 
   return (
-    <div className="flex bg-gray-50 min-h-screen">
+    <div className="flex flex-col md:flex-row min-h-screen">
       <SideBar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
+
       <div
-        className={`flex-1 p-4 sm:p-6 transition-all duration-300 ${
-          isSidebarOpen ? "lg:ml-[320px]" : "lg:ml-20"
+        className={`flex-1 p-4 md:p-6 transition-all duration-300 ${
+          isSidebarOpen ? "md:ml-[320px]" : "md:ml-20"
         }`}
       >
-        <h1 className="text-2xl font-bold text-gray-800">
-          Analytics & Error Dashboard
+        <h1 className="text-3xl font-bold mb-6">
+          Analytics and Error Dashboard
         </h1>
 
-        <div className="w-full mt-4">
+        {/* Error Summary */}
+        <div
+          style={boxShadowStyle}
+          onMouseEnter={applyHover}
+          onMouseLeave={removeHover}
+          className="mb-6"
+        >
           <ErrorSummary data={errorSummaryData} />
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-6 mt-6 w-full">
-          <div className="flex-1 flex flex-col gap-6">
-            {/* ✅ MODIFIED: Pass the userId instead of data. The component handles the rest. */}
-            {userIdentifier && <InvoiceLog userId={userIdentifier} />}
+        {/* Grid layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left side: invoice + user errors */}
+          <div className="lg:col-span-2 space-y-6">
+            {userIdentifier && (
+              <div
+                style={boxShadowStyle}
+                onMouseEnter={applyHover}
+                onMouseLeave={removeHover}
+              >
+                <InvoiceLog userId={userIdentifier} />
+              </div>
+            )}
 
-            {userIdentifier && <UserErrorLog userId={userIdentifier} />}
+            {userIdentifier && (
+              <div
+                style={boxShadowStyle}
+                onMouseEnter={(e) => applyHover(e, hoverLightColor)}
+                onMouseLeave={removeHover}
+              >
+                <UserErrorLog userId={userIdentifier} />
+              </div>
+            )}
           </div>
 
-          <div className="w-full lg:w-auto lg:max-w-[400px] flex flex-col gap-6">
-            <ErrorCountPie data={errorData} />
-            <ErrorTypePie data={errorDataType} />
+          {/* Right side: pies */}
+          <div className="space-y-6">
+            <div
+              style={boxShadowStyle}
+              onMouseEnter={applyHover}
+              onMouseLeave={removeHover}
+            >
+              <ErrorCountPie data={errorData} />
+            </div>
+            <div
+              style={boxShadowStyle}
+              onMouseEnter={applyHover}
+              onMouseLeave={removeHover}
+            >
+              <ErrorTypePie data={errorDataType} />
+            </div>
           </div>
         </div>
       </div>

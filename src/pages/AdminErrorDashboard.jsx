@@ -7,16 +7,23 @@ import Navbar from "../components/Navbar";
 import ErrorSummary from "../components/ErrorSummary";
 import InvoiceLog from "../components/InvoiceLog";
 import axios from "axios";
+import dashboard from "../assets/Dashboard.svg";
+
+const boxShadowStyle = {
+  boxShadow: `0 2px 4px -1px #808D7C80, 0 1px 2px -2px #5F6F6580, 0 0 2px #9CA98680`,
+  transition: "all 0.3s ease-in-out",
+};
+
+const hoverEffect = {
+  backgroundColor: "#9CA986",
+};
 
 const AdminErrorDashboard = () => {
   const [errorData, setErrorData] = useState([]);
   const [errorDataType, setErrorDataType] = useState([]);
   const [errorSummaryData, setErrorSummaryData] = useState(null);
-  const [invoiceLogData, setInvoiceLogData] = useState([]);
 
   const navigate = useNavigate();
-
-  // For admin, we force the identifier to "admin" so that all errors are returned.
   const userIdentifier = "admin";
 
   useEffect(() => {
@@ -30,7 +37,6 @@ const AdminErrorDashboard = () => {
           { name: "Unresolved Errors", value: data.error_counts.unresolved },
         ]);
 
-        // ✅ CHANGE: Updated error type names
         const errorTypes = [
           "Validation Errors",
           "System Errors",
@@ -47,18 +53,8 @@ const AdminErrorDashboard = () => {
           `http://localhost:8000/errors/error-summary/${userIdentifier}`
         );
         setErrorSummaryData(summaryResponse.data);
-
-        const invoiceResponse = await axios.get(
-          `http://localhost:8000/errors/invoice-log/${userIdentifier}`
-        );
-        if (invoiceResponse.data && Array.isArray(invoiceResponse.data.data)) {
-          setInvoiceLogData(invoiceResponse.data.data);
-        } else {
-          setInvoiceLogData([]);
-        }
       } catch (error) {
         console.error("Error fetching error data:", error);
-        setInvoiceLogData([]);
       }
     };
 
@@ -66,35 +62,105 @@ const AdminErrorDashboard = () => {
   }, [userIdentifier]);
 
   return (
-    <div className="flex">
+    <div className="flex flex-col md:flex-row min-h-screen">
       {/* Sidebar */}
       <Navbar />
 
       {/* Main Content */}
-      <div className="flex-1 p-6 ml-[320px]">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold">Error Dashboard</h1>
+      <div className="flex-1 p-4 md:p-6 md:ml-[320px]">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:justify-between items-start sm:items-center mb-6 gap-4">
+          <h1 className="text-3xl font-bold">Analytics and Error Dashboard</h1>
           <button
             onClick={() => navigate("/admin/error-dashboard/error-log")}
-            className="flex flex-col items-center justify-center w-14 h-14 bg-gray-100 rounded-lg shadow-md hover:bg-gray-200"
+            className="flex flex-col items-center justify-center w-14 h-14 rounded-lg"
+            style={{
+              backgroundColor: "#C9DABF",
+              ...boxShadowStyle,
+            }}
+            onMouseEnter={(e) =>
+              (e.currentTarget.style.backgroundColor = "#9CA986")
+            }
+            onMouseLeave={(e) =>
+              (e.currentTarget.style.backgroundColor = "#C9DABF")
+            }
           >
-            <img src="/path-to-icon.svg" alt="Error Log" className="w-6 h-6" />
+            <img src={dashboard} alt="Error Log" className="w-6 h-6" />
             <span className="text-xs font-medium">Error Log</span>
           </button>
         </div>
 
-        <div className="w-full">
+        {/* Summary Section */}
+        <div
+          className="w-full rounded-lg p-4 mb-6"
+          style={{ backgroundColor: "#C9DABF", ...boxShadowStyle }}
+          onMouseEnter={(e) =>
+            (e.currentTarget.style.backgroundColor = "#9CA986")
+          }
+          onMouseLeave={(e) =>
+            (e.currentTarget.style.backgroundColor = "#C9DABF")
+          }
+        >
           <ErrorSummary data={errorSummaryData} />
         </div>
 
-        <div className="flex justify-between mt-6 w-full">
-          <div className="flex-1 mr-6 space-y-6">
-            <InvoiceLog data={invoiceLogData} />
-            <UserErrors />
+        {/* Main Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left Column */}
+          <div className="lg:col-span-2 space-y-6">
+            <div
+              className="rounded-lg p-4"
+              style={{ backgroundColor: "#C9DABF", ...boxShadowStyle }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.backgroundColor = "#9CA986")
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.backgroundColor = "#C9DABF")
+              }
+            >
+              <InvoiceLog userId="admin" />
+            </div>
+
+            <div
+              className="rounded-lg p-4"
+              style={{ backgroundColor: "#C9DABF", ...boxShadowStyle }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.backgroundColor = "#B7C79B")
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.backgroundColor = "#C9DABF")
+              }
+            >
+              <UserErrors />
+            </div>
           </div>
-          <div className="flex flex-col space-y-6 max-w-[400px]">
-            <ErrorCountPie data={errorData} />
-            <ErrorTypePie data={errorDataType} />
+
+          {/* Right Column */}
+          <div className="space-y-6">
+            <div
+              className="rounded-lg p-4"
+              style={{ backgroundColor: "#C9DABF", ...boxShadowStyle }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.backgroundColor = "#9CA986")
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.backgroundColor = "#C9DABF")
+              }
+            >
+              <ErrorCountPie data={errorData} />
+            </div>
+            <div
+              className="rounded-lg p-4"
+              style={{ backgroundColor: "#C9DABF", ...boxShadowStyle }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.backgroundColor = "#9CA986")
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.backgroundColor = "#C9DABF")
+              }
+            >
+              <ErrorTypePie data={errorDataType} />
+            </div>
           </div>
         </div>
       </div>

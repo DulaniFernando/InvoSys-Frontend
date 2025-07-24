@@ -42,7 +42,7 @@ const ErrorCard = ({ title, value /*,trend*/ }) => {
       className="flex flex-col items-center p-4 w-1/4 rounded-lg shadow-md transition-transform transform hover:scale-105 gap-5"
       style={{
         backgroundColor: "white",
-        border: "1px solid #D3D3D3",
+        border: "1px solid #9CA986",
         borderRadius: "0.5rem",
         boxShadow: "0 0 5px rgba(0,0,0,0.3)",
       }}

@@ -72,7 +72,7 @@ const InvoiceLog = ({ userId }) => {
 
   return (
     <div
-      className="p-6 bg-white rounded-2xl shadow-lg w-full transition-transform duration-300 border hover:shadow-xl"
+      className="p-6 bg-white rounded-2xl shadow-lg w-full  transform transition-all duration-300 hover:scale-102 shadow-lg"
       style={{
         minHeight: "450px", // Use minHeight to allow content to expand if needed
         border: "1px solid #D3D3D3",
