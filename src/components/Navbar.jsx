@@ -144,25 +144,7 @@ const Navbar = () => {
               )}
             </NavLink>
           </li>
-          <li>
-            <NavLink
-              to="/ToApprove"
-              className={navLinkStyle}
-              onMouseEnter={() => setHovered("approve")}
-              onMouseLeave={() => setHovered(null)}
-            >
-              {({ isActive }) => (
-                <>
-                  <img
-                    src={upload}
-                    alt="To Approve"
-                    className="w-6 h-6 mr-3"
-                  />
-                  To Approve
-                </>
-              )}
-            </NavLink>
-          </li>
+          
         </ul>
 
         {/* Logout Button */}

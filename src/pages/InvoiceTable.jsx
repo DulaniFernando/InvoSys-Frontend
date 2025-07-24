@@ -15,10 +15,11 @@ const InvoiceTable = () => {
   const [favourites, setFavourites] = useState([]);
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortColumn, setSortColumn] = useState("DocDate");
+  const [sortColumn, setSortColumn] = useState("approved_at");
   const [sortOrder, setSortOrder] = useState("asc");
   const [activeTab, setActiveTab] = useState("all");
   const [darkMode, setDarkMode] = useState(false);
+
   useEffect(() => {
     setIsNavbarOpen(true);
   }, []);
@@ -28,25 +29,21 @@ const InvoiceTable = () => {
   useEffect(() => {
     fetchInvoices();
 
-    // Load favourites from localStorage
     const storedFavourites = localStorage.getItem("favouriteInvoices");
     if (storedFavourites) {
       setFavourites(JSON.parse(storedFavourites));
     }
 
-    // Load dark mode preference
     const storedDarkMode = localStorage.getItem("darkMode");
     if (storedDarkMode) {
       setDarkMode(JSON.parse(storedDarkMode));
     }
   }, []);
 
-  // Sync favourites to localStorage
   useEffect(() => {
     localStorage.setItem("favouriteInvoices", JSON.stringify(favourites));
   }, [favourites]);
 
-  // Sync dark mode to localStorage
   useEffect(() => {
     localStorage.setItem("darkMode", JSON.stringify(darkMode));
   }, [darkMode]);
@@ -70,7 +67,7 @@ const InvoiceTable = () => {
 
   const filteredInvoices = invoices.filter(
     (invoice) =>
-      invoice["DocDate"]
+      invoice["approved_at"]
         ?.toString()
         .toLowerCase()
         .includes(searchQuery.toLowerCase()) ||
@@ -100,8 +97,7 @@ const InvoiceTable = () => {
   };
 
   const deleteInvoice = (invoiceId) => {
-    if (!window.confirm("Are you sure you want to delete this invoice?"))
-      return;
+    if (!window.confirm("Are you sure you want to delete this invoice?")) return;
 
     axios
       .delete(`http://127.0.0.1:8000/approved/delete/${invoiceId}`)
@@ -187,7 +183,7 @@ const InvoiceTable = () => {
             onChange={(e) => setSortColumn(e.target.value)}
             className="px-4 py-2 rounded-lg bg-gray-200 text-gray-900"
           >
-            <option value="DocDate">Doc Date</option>
+            <option value="approved_at">approved date</option>
             <option value="CardCode">Card Code</option>
             <option value="DocDueDate">Due Date</option>
           </select>
@@ -201,7 +197,6 @@ const InvoiceTable = () => {
             <option value="desc">Descending</option>
           </select>
 
-          {/* Show Remove All in Favourites Tab */}
           {activeTab === "favourites" && favourites.length > 0 && (
             <button
               onClick={removeAllFavourites}
@@ -255,7 +250,7 @@ const InvoiceTable = () => {
           >
             <thead>
               <tr className="bg-[#5F6F65] text-white">
-                <th className="px-6 py-3 text-left rounded-tl-lg">Doc Date</th>
+                <th className="px-6 py-3 text-left rounded-tl-lg">Approved At</th>
                 <th className="px-6 py-3 text-left">Card Code</th>
                 <th className="px-6 py-3 text-left">Due Date</th>
                 <th className="px-6 py-3 text-left rounded-tr-lg">Actions</th>
@@ -275,13 +270,9 @@ const InvoiceTable = () => {
                     >
                       <div className="flex-1 grid grid-cols-4 gap-4 items-center">
                         <span className="font-medium text-[#5F6F65]">
-                          {`${invoice.DocDate.slice(
-                            0,
-                            2
-                          )}/${invoice.DocDate.slice(
-                            2,
-                            4
-                          )}/${invoice.DocDate.slice(4)}`}
+                          {invoice.approved_at
+                            ? new Date(invoice.approved_at).toLocaleString()
+                            : "Not Approved"}
                         </span>
 
                         <span>{invoice.CardCode}</span>
@@ -295,51 +286,51 @@ const InvoiceTable = () => {
                           )}/${invoice.DocDueDate.slice(4)}`}
                         </span>
 
-        <div className="flex gap-2 flex-wrap">
-          <Link
-            to={`/invoice/${invoice._id}`}
-            className="bg-[#E3F2FD] border border-[#2196F3] text-[#1565C0] px-3 py-1 rounded-xl text-sm font-medium hover:bg-[#BBDEFB] transition-colors duration-200 flex items-center justify-center"                      >
-            Open
-          </Link>
-          <button
-            onClick={() => handleFavourite(invoice._id)}
-            className={`p-2 rounded ${
-              isFavourite(invoice._id)
-                ? "bg-[#FFF8E1] border border-[#FBC02D] text-[#F9A825] hover:bg-[#FFECB3]"
-               : "bg-[#F5F5F5] border border-[#BDBDBD] text-[#9E9E9E] hover:bg-[#FFF9C4] hover:text-[#FBC02D]"
-            }`}
-            title={isFavourite(invoice._id) ? 'Unfavourite' : 'Favourite'}
-          >
-            {isFavourite(invoice._id) ? (
-              <StarSolid className="h-5 w-5" />
-            ) : (
-              <StarOutline className="h-5 w-5" />
-            )}
-          </button>
-          <button
-            onClick={() => deleteInvoice(invoice._id)}
-            className="bg-[#FDECEA] border border-[#F44336] text-[#C62828] p-2 rounded-xl text-sm font-medium hover:bg-[#FFCDD2] transition-colors duration-200"
-            title="Delete"
-          >
-            <TrashIcon className="h-5 w-5" />
-          </button>
-          <button
-            onClick={() => downloadFile(invoice.uploaded_image_id)}
-            className="bg-[#E6F4EA] border border-[#4CAF50] text-[#2E7D32] p-2 rounded-xl text-sm font-medium hover:bg-[#C8E6C9] transition-colors duration-200"
-            title="Download"
-          >
-            <ArrowDownTrayIcon className="h-5 w-5" />
-          </button>
-        </div>
-      </div>
-    </div>
-  </td>
-</tr>
-
-
-  ))}
-</tbody>
-
+                        <div className="flex gap-2 flex-wrap">
+                          <Link
+                            to={`/invoice/${invoice._id}`}
+                            className="bg-[#E3F2FD] border border-[#2196F3] text-[#1565C0] px-3 py-1 rounded-xl text-sm font-medium hover:bg-[#BBDEFB] transition-colors duration-200 flex items-center justify-center"
+                          >
+                            Open
+                          </Link>
+                          <button
+                            onClick={() => handleFavourite(invoice._id)}
+                            className={`p-2 rounded ${
+                              isFavourite(invoice._id)
+                                ? "bg-[#FFF8E1] border border-[#FBC02D] text-[#F9A825] hover:bg-[#FFECB3]"
+                                : "bg-[#F5F5F5] border border-[#BDBDBD] text-[#9E9E9E] hover:bg-[#FFF9C4] hover:text-[#FBC02D]"
+                            }`}
+                            title={
+                              isFavourite(invoice._id) ? "Unfavourite" : "Favourite"
+                            }
+                          >
+                            {isFavourite(invoice._id) ? (
+                              <StarSolid className="h-5 w-5" />
+                            ) : (
+                              <StarOutline className="h-5 w-5" />
+                            )}
+                          </button>
+                          <button
+                            onClick={() => deleteInvoice(invoice._id)}
+                            className="bg-[#FDECEA] border border-[#F44336] text-[#C62828] p-2 rounded-xl text-sm font-medium hover:bg-[#FFCDD2] transition-colors duration-200"
+                            title="Delete"
+                          >
+                            <TrashIcon className="h-5 w-5" />
+                          </button>
+                          <button
+                            onClick={() => downloadFile(invoice.uploaded_image_id)}
+                            className="bg-[#E6F4EA] border border-[#4CAF50] text-[#2E7D32] p-2 rounded-xl text-sm font-medium hover:bg-[#C8E6C9] transition-colors duration-200"
+                            title="Download"
+                          >
+                            <ArrowDownTrayIcon className="h-5 w-5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
           </table>
 
           {shownInvoices.length === 0 && (

@@ -66,19 +66,6 @@ function App() {
               <Route path="/forgot_password" element={<Forgot_password />} />
               <Route path="/addfile" element={<AddFile />} />
               <Route path="/admin/add-field" element={<AdminAddField />} />
-            {/* <Route path="/admin/add_user" element={
-              <PrivateRoute allowedRoles={['admin']} user={user} />
-            }>
-              <Route path="/admin/add_user" element={<Add_user />} />
-            </Route> */}
-            {/* <Route
-              path="/admin/add_user"
-              element={
-                <PrivateRoute allowedRoles={["Admin"]}>
-                  <AddUser />
-                </PrivateRoute>
-              }
-            /> */}
             <Route element={<PrivateRoute allowedRoles={['admin']} />}>
               <Route path="/admin/add_user" element={<AddUser />} />
             </Route>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar'; // Adjust the path if needed
+import SidebarToApprove from '../components/ApproverSideBar'; 
 
 const ApproveDetails = () => {
   const { invoiceID } = useParams();
@@ -54,7 +54,7 @@ const ApproveDetails = () => {
 
   return (
     <div className="flex min-h-screen bg-[#F1F5F7]">
-      <Navbar isOpen={isNavbarOpen} toggleNavbar={toggleNavbar} />
+      <SidebarToApprove isOpen={isNavbarOpen} toggleNavbar={toggleNavbar} />
 
       <div
         className={`flex-1 p-8 transition-all duration-300 ${

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import Navbar from '../components/Navbar';
+import SidebarToApprove from '../components/ApproverSideBar';
 
 const RejectTable = () => {
   const [invoices, setInvoices] = useState([]);
@@ -105,7 +105,7 @@ const RejectTable = () => {
 
   return (
     <div className="flex bg-[#F1F5F7] min-h-screen px-18 relative">
-      <Navbar isOpen={isNavbarOpen} toggleNavbar={toggleNavbar} />
+      <SidebarToApprove isOpen={isNavbarOpen} toggleNavbar={toggleNavbar} />
 
       <div
         className={`flex-1 p-8 transition-all duration-700 ease-out ${
