@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
-// ... other imports
+import backgroundSvg from "../assets/login_back.svg";
 
 const OTPVerification = () => {
   const [otp, setOTP] = useState("");
@@ -10,7 +10,7 @@ const OTPVerification = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const email = location.state?.email; // retrieve email passed from previous page
+  const email = location.state?.email;
 
   const validateForm = () => {
     if (!otp.trim()) {
@@ -32,7 +32,7 @@ const OTPVerification = () => {
 
     try {
       const response = await axios.post("http://localhost:8000/verify-otp", {
-        email, // include email here
+        email,
         otp,
       });
 
@@ -40,7 +40,6 @@ const OTPVerification = () => {
 
       if (response.status === 200) {
         navigate("/reset-password", { state: { email } });
-        // Redirect on successful OTP verification
       } else {
         setError("Invalid OTP. Please try again.");
       }
@@ -53,9 +52,17 @@ const OTPVerification = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="flex flex-col justify-center items-center w-[400px] h-[420px] border-3 border-[#D9E1E7] rounded-[15px] bg-[#F1F5F7] px-6 py-12 lg:px-8">
-        <h1 className="mt-10 text-center text-[32px] font-bold tracking-tight text-[#050505]">
+    <div className="relative flex min-h-screen items-center justify-center bg-[#F8FAFC] overflow-hidden">
+      {/* Background SVG */}
+      <img
+        src={backgroundSvg}
+        alt="Background Decoration"
+        className="absolute bottom-0 w-[1200px] opacity-70 left-0"
+      />
+
+      {/* OTP Card */}
+      <div className="relative z-10 flex flex-col justify-center items-center w-[400px] h-[420px] border-3 border-[#D9E1E7] rounded-[15px] bg-[#F1F5F7]/90 px-6 py-12 lg:px-8 shadow-md backdrop-blur-sm">
+        <h1 className="text-center text-[32px] font-bold tracking-tight text-[#050505]">
           Enter OTP
         </h1>
         <form onSubmit={handleSubmit} className="space-y-4 mt-6">
@@ -67,7 +74,7 @@ const OTPVerification = () => {
             required
             className="block w-[280px] h-[66px] rounded-[15px] bg-white px-3 py-1.5 text-[16px] text-[#809FB8] outline outline-2 outline-[#D9E1E7] placeholder:text-gray-400 focus:outline-2 focus:outline-[#217EFD]/[0.29]"
           />
-          {error && <p className="error">{error}</p>}
+          {error && <p className="text-red-500 text-sm">{error}</p>}
           <button
             type="submit"
             disabled={loading}

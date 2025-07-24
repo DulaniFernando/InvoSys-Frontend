@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
+import backgroundSvg from "../assets/login_back.svg";
 
 const ResetPassword = () => {
   const [newPassword, setNewPassword] = useState("");
@@ -39,17 +40,14 @@ const ResetPassword = () => {
 
     setLoading(true);
     try {
-      const response = await axios.post(
-        "http://localhost:8000/reset-password",
-        {
-          email,
-          new_password: newPassword,
-        }
-      );
+      const response = await axios.post("http://localhost:8000/reset-password", {
+        email,
+        new_password: newPassword,
+      });
 
       setLoading(false);
       if (response.status === 200) {
-        navigate("/"); // Redirect to login page
+        navigate("/"); // Redirect to login
       } else {
         setError("Failed to reset password. Try again.");
       }
@@ -60,9 +58,17 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="flex flex-col justify-center items-center w-[400px] h-auto border-3 border-[#D9E1E7] rounded-[15px] bg-[#F1F5F7] px-6 py-10">
-        <h1 className="text-[28px] font-bold text-[#050505] mb-6">
+    <div className="relative flex min-h-screen items-center justify-center bg-[#F8FAFC] overflow-hidden">
+      {/* Background SVG */}
+      <img
+        src={backgroundSvg}
+        alt="Background Decoration"
+        className="absolute bottom-0 w-[1200px] opacity-70 left-0"
+      />
+
+      {/* Reset Password Card */}
+      <div className="relative z-10 flex flex-col justify-center items-center w-[400px] h-auto border-3 border-[#D9E1E7] rounded-[15px] bg-[#F1F5F7]/90 px-6 py-10 shadow-md backdrop-blur-sm">
+        <h1 className="text-[28px] font-bold text-[#050505] mb-6 text-center">
           Reset Password
         </h1>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -86,7 +92,7 @@ const ResetPassword = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-[280px] h-[60px] rounded-[15px] bg-[#5F6F65] text-white font-bold text-[18px] hover:bg-[#99B2C6] focus:outline-none"
+            className="w-[280px] h-[60px] flex items-center justify-center rounded-[15px] bg-[#5F6F65] text-white font-bold text-[18px] hover:bg-[#99B2C6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5F6F65] cursor-pointer"
           >
             {loading ? "Resetting..." : "Reset Password"}
           </button>
