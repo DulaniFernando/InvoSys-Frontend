@@ -41,6 +41,28 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
     }
   };
 
+  // ✅ START: NEW FUNCTION FOR ADMINS TO NOTIFY USERS
+  const handleNotifyUser = async () => {
+    if (!notifyEmail || !/^\S+@\S+\.\S+$/.test(notifyEmail)) {
+      alert("Please enter a valid email address for the user.");
+      return;
+    }
+    try {
+      await axios.post(
+        `http://localhost:8000/errors/notify-user/${error.errorId}`,
+        { email: notifyEmail }
+      );
+      alert(`Notification sent successfully to user at ${notifyEmail}!`);
+      onClose(); // Close modal after sending
+    } catch (err) {
+      console.error("Failed to send user notification:", err);
+      const errorMessage =
+        err.response?.data?.detail || "An unexpected error occurred.";
+      alert(`Failed to send notification: ${errorMessage}`);
+    }
+  };
+  // ✅ END: NEW FUNCTION
+
   if (!error) return null;
 
   const isDataError = error.category === "validation";
@@ -78,6 +100,7 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
         </button>
       );
     }
+    // This button is for integration errors for the admin
     return (
       <button
         onClick={handleSimpleRetry}
@@ -148,22 +171,57 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
           </div>
         )}
 
-        <div className="flex justify-end space-x-4 mt-4">
-          {/* ✅ START: MODIFIED SECTION */}
-          {/* This button will now only show when the notify form is NOT active */}
-          {!isNotifying && (
-            <button
-              onClick={onClose}
-              className="px-5 py-2 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-red-300 transition-colors"
-            >
-              Close
-            </button>
-          )}
-          {/* ✅ END: MODIFIED SECTION */}
+        <div className="flex justify-end items-center space-x-4 mt-4">
+          <button
+            onClick={onClose}
+            className="px-5 py-2 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-red-300 transition-colors"
+          >
+            Close
+          </button>
 
+          {/* ✅ START: RESTRUCTURED LOGIC FOR ADMIN/USER ACTIONS */}
           {isAdmin ? (
-            renderAdminAction()
-          ) : isNotifying ? (
+            // ADMIN VIEW
+            isNotifying ? (
+              // ADMIN: Notify User Form
+              <div className="flex items-center space-x-2">
+                <input
+                  type="email"
+                  placeholder="Enter user's email"
+                  value={notifyEmail}
+                  onChange={(e) => setNotifyEmail(e.target.value)}
+                  className="px-3 py-2 text-sm border border-gray-400 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                />
+                <button
+                  onClick={() => setIsNotifying(false)}
+                  className="px-4 py-2 text-sm font-semibold rounded-lg hover:bg-gray-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleNotifyUser}
+                  className="px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-md transition-colors bg-teal-500 hover:bg-teal-600"
+                >
+                  Send to User
+                </button>
+              </div>
+            ) : (
+              // ADMIN: Standard Action Buttons
+              <>
+                {error.category === "validation" && (
+                  <button
+                    onClick={() => setIsNotifying(true)}
+                    className="px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-md transition-colors bg-teal-500 hover:bg-teal-600 cursor-pointer"
+                  >
+                    Notify User
+                  </button>
+                )}
+                {renderAdminAction()}
+              </>
+            )
+          ) : // USER VIEW (Unchanged)
+          isNotifying ? (
+            // USER: Notify Admin Form
             <div className="flex items-center space-x-2">
               <input
                 type="email"
@@ -186,6 +244,7 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
               </button>
             </div>
           ) : (
+            // USER: Standard Action Buttons
             <>
               {error.category === "validation" && (
                 <button
@@ -205,6 +264,7 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
               )}
             </>
           )}
+          {/* ✅ END: RESTRUCTURED LOGIC */}
         </div>
       </div>
     </div>
