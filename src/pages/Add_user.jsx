@@ -35,51 +35,54 @@ const AddUser = () => {
   };
 
   const validateForm = () => {
-  const nameRegex = /^[A-Za-z\s]+$/;
-  const mobileRegex = /^0\d{9}$/;
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const addressRegex = /^[A-Za-z0-9\s,.-]+$/;
-  const usernameRegex = /^[A-Za-z0-9 ]+$/;
-  const requiredFields = [formData.name, formData.mobileNumber, formData.role]; // Add all required fields here
+    const nameRegex = /^[A-Za-z\s]+$/;
+    const mobileRegex = /^0\d{9}$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const addressRegex = /^[A-Za-z0-9\s,.-]+$/;
+    const usernameRegex = /^[A-Za-z0-9 ]+$/;
+    const requiredFields = [
+      formData.name,
+      formData.mobileNumber,
+      formData.role,
+    ]; // Add all required fields here
 
-  if (requiredFields.some(field => !field.trim())) {
-    setError("All fields are required.");
-    return;
-  }
+    if (requiredFields.some((field) => !field.trim())) {
+      setError("All fields are required.");
+      return;
+    }
 
-  if (!nameRegex.test(formData.name)) {
-    setError("Invalid Name.");
-    return false;
-  }
+    if (!nameRegex.test(formData.name)) {
+      setError("Invalid Name.");
+      return false;
+    }
 
-  if (!mobileRegex.test(formData.mobileNumber)) {
-    setError("Invalid Mobile number.");
-    return false;
-  }
+    if (!mobileRegex.test(formData.mobileNumber)) {
+      setError("Invalid Mobile number.");
+      return false;
+    }
 
-  if (!emailRegex.test(formData.email)) {
-    setError("Invalid email address.");
-    return false;
-  }
+    if (!emailRegex.test(formData.email)) {
+      setError("Invalid email address.");
+      return false;
+    }
 
-  if (!addressRegex.test(formData.address)) {
-    setError("Invalid address format.");
-    return false;
-  }
+    if (!addressRegex.test(formData.address)) {
+      setError("Invalid address format.");
+      return false;
+    }
 
-  if (!usernameRegex.test(formData.username)) {
-    setError("Invalid username.");
-    return false;
-  }
+    if (!usernameRegex.test(formData.username)) {
+      setError("Invalid username.");
+      return false;
+    }
 
-  if (formData.hashed_password.length < 12) {
-    setError("Password must be at least 12 characters long.");
-    return false;
-  }
+    if (formData.hashed_password.length < 12) {
+      setError("Password must be at least 12 characters long.");
+      return false;
+    }
 
-  return true;
-};
-
+    return true;
+  };
 
   const handleSubmit = async (e) => {
     console.log("Form submitted");
@@ -122,7 +125,7 @@ const AddUser = () => {
       }
     } catch (error) {
       setLoading(false);
-      if (error.response && error.response.data && error.response.data.detail) {
+      if (error.response?.data?.detail) {
         setError(error.response.data.detail);
       } else {
         setError("An error occurred. Please try again.");
@@ -183,7 +186,9 @@ const AddUser = () => {
       {showDeleteModal && (
         <div className="fixed inset-0 z-50 flex justify-center items-center">
           <div className="bg-[#EDEDED] text-[#5F6F65] p-8 rounded-xl border border-gray-300 shadow-[0_4px_12px_rgba(0,0,0,0.1)] z-50 w-1/3">
-            <h2 className="text-lg font-semibold mb-2 text-center">Are you sure?</h2>
+            <h2 className="text-lg font-semibold mb-2 text-center">
+              Are you sure?
+            </h2>
             <p>Do you really want to delete this user?</p>
             <div className="flex justify-end space-x-3 mt-4">
               <button
@@ -202,8 +207,6 @@ const AddUser = () => {
           </div>
         </div>
       )}
-
-
     </div>
   );
 };
@@ -241,20 +244,18 @@ const HeaderWithForm = ({
           <h2 className="text-2xl font-bold text-center font-nunito mb-4">
             Add User
           </h2>
-          <form onSubmit={handleSubmit}>
-            
-              {error && (
-                <div
-                  className={`p-3 rounded-md text-center transition-all duration-300 ${
-                    error.toLowerCase().includes("success")
-                      ? "bg-[#1ad5981a] text-[#384455]"
-                      : "bg-[#ea3a3d1a] text-[#384455]"
-                  }`}
-                >
-                  {error}
-                </div>
-              )}
-
+          <form onSubmit={handleSubmit} autoComplete="off">
+            {error && (
+              <div
+                className={`p-3 rounded-md text-center transition-all duration-300 ${
+                  error.toLowerCase().includes("success")
+                    ? "bg-[#1ad5981a] text-[#384455]"
+                    : "bg-[#ea3a3d1a] text-[#384455]"
+                }`}
+              >
+                {error}
+              </div>
+            )}
 
             <label
               htmlFor="userID"
@@ -268,7 +269,6 @@ const HeaderWithForm = ({
               placeholder="User ID"
               value={formData.userID}
               onChange={handleChange}
-              required
               className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
             />
 
@@ -301,7 +301,6 @@ const HeaderWithForm = ({
                   placeholder="Mobile Number"
                   value={formData.mobileNumber}
                   onChange={handleChange}
-                  required
                   className="block w-full h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
                 />
               </div>
@@ -331,6 +330,12 @@ const HeaderWithForm = ({
                   >
                     User
                   </option>
+                  <option
+                    value="approver"
+                    className="text-[15px] text-[#050708] font-semibold"
+                  >
+                    Approver
+                  </option>
                 </select>
               </div>
             </div>
@@ -346,8 +351,7 @@ const HeaderWithForm = ({
               name="address"
               placeholder="Address"
               value={formData.address}
-              onChange={handleChange}
-              required
+              onChange={handleChange}              
               className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
             />
 
@@ -363,7 +367,6 @@ const HeaderWithForm = ({
               placeholder="Email"
               value={formData.email}
               onChange={handleChange}
-              required
               className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
             />
 
@@ -379,7 +382,7 @@ const HeaderWithForm = ({
               placeholder="Username"
               value={formData.username}
               onChange={handleChange}
-              required
+              autoComplete="new-username"
               className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
             />
 
@@ -395,7 +398,7 @@ const HeaderWithForm = ({
               placeholder="Password"
               value={formData.hashed_password}
               onChange={handleChange}
-              required
+              autoComplete="new-password"
               className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
             />
 
@@ -406,7 +409,6 @@ const HeaderWithForm = ({
             >
               {loading ? "Registering..." : "Register"}
             </button>
-            
           </form>
         </div>
       </div>
@@ -442,7 +444,7 @@ const HeaderWithForm = ({
           className="flex items-center justify-center bg-[#5f6f65] text-white p-3 rounded-lg w-[143px] h-12 font-nunito transition-all duration-200 hover:opacity-80"
         >
           <img src={add} alt="Add Icon" className="w-4 h-4 mr-2" />
-          Add User
+          <span>Add User</span>
         </button>
       </div>
 

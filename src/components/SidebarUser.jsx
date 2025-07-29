@@ -3,22 +3,25 @@ import { NavLink, useNavigate } from "react-router-dom";
 import "../pages/css/Login.css";
 import { FiMenu, FiX } from "react-icons/fi"; // For menu toggle
 import dashboard from "../assets/Dashboard.svg";
+import dashboardW from "../assets/Dashboard-White.svg";
 import history from "../assets/History_Icon.svg";
+import historyW from "../assets/history-White.svg";
 import analytics from "../assets/Analytics_Icon.svg";
+import analyticsW from "../assets/Analytics-White.svg";
 import upload from "../assets/Upload_Icon.svg";
+import uploadW from "../assets/upload-White.svg";
 import approvals from "../assets/Approvals_Icon.svg";
+import approvalsW from "../assets/approvals-White.svg";
 
 const Sidebar = ({ isOpen, toggleSidebar }) => {
   const navigate = useNavigate();
+  const [hovered, setHovered] = useState(null); // For hover tracking
 
   const handleLogout = () => {
-    // Clear tokens or any other user data from localStorage/sessionStorage
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
     localStorage.removeItem("role");
     localStorage.removeItem("token_type");
-
-    // Redirect user to login page
     navigate("/");
   };
 
@@ -43,6 +46,8 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
           <li>
             <NavLink
               to="/home"
+              onMouseEnter={() => setHovered("dashboard")}
+              onMouseLeave={() => setHovered(null)}
               className={({ isActive }) =>
                 `block text-[18px] font-bold transition flex items-center rounded-[15px] p-3
                 ${
@@ -52,14 +57,24 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 }`
               }
             >
-              <img src={dashboard} alt="Dashboard" className="w-6 h-6 mr-3" />
-              Dashboard
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={isActive || hovered === "dashboard" ? dashboardW : dashboard}
+                    alt="Dashboard"
+                    className="w-6 h-6 mr-3"
+                  />
+                  Dashboard
+                </>
+              )}
             </NavLink>
           </li>
 
           <li>
             <NavLink
               to="/upload"
+              onMouseEnter={() => setHovered("upload")}
+              onMouseLeave={() => setHovered(null)}
               className={({ isActive }) =>
                 `block text-[18px] font-bold transition flex items-center rounded-[15px] p-3
                 ${
@@ -69,14 +84,24 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 }`
               }
             >
-              <img src={upload} alt="Upload" className="w-6 h-6 mr-3" />
-              Upload
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={isActive || hovered === "upload" ? uploadW : upload}
+                    alt="Upload"
+                    className="w-6 h-6 mr-3"
+                  />
+                  Upload
+                </>
+              )}
             </NavLink>
           </li>
 
           <li>
             <NavLink
               to="/approvals"
+              onMouseEnter={() => setHovered("approvals")}
+              onMouseLeave={() => setHovered(null)}
               className={({ isActive }) =>
                 `block text-[18px] font-bold transition flex items-center rounded-[15px] p-3
                 ${
@@ -86,14 +111,24 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 }`
               }
             >
-              <img src={approvals} alt="Approvals" className="w-6 h-6 mr-3" />
-              Approvals
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={isActive || hovered === "approvals" ? approvalsW : approvals}
+                    alt="Approvals"
+                    className="w-6 h-6 mr-3"
+                  />
+                  Approvals
+                </>
+              )}
             </NavLink>
           </li>
 
           <li>
             <NavLink
               to="/analytics"
+              onMouseEnter={() => setHovered("analytics")}
+              onMouseLeave={() => setHovered(null)}
               className={({ isActive }) =>
                 `block text-[18px] font-bold transition flex items-center rounded-[15px] p-3
                 ${
@@ -103,14 +138,24 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 }`
               }
             >
-              <img src={analytics} alt="Analytics" className="w-6 h-6 mr-3" />
-              Analytics
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={isActive || hovered === "analytics" ? analyticsW : analytics}
+                    alt="Analytics"
+                    className="w-6 h-6 mr-3"
+                  />
+                  Analytics
+                </>
+              )}
             </NavLink>
           </li>
 
           <li>
             <NavLink
               to="/upload-history"
+              onMouseEnter={() => setHovered("history")}
+              onMouseLeave={() => setHovered(null)}
               className={({ isActive }) =>
                 `block text-[18px] font-bold transition flex items-center rounded-[15px] p-3
                 ${
@@ -120,8 +165,16 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 }`
               }
             >
-              <img src={history} alt="History" className="w-6 h-6 mr-3" />
-              History
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={isActive || hovered === "history" ? historyW : history}
+                    alt="History"
+                    className="w-6 h-6 mr-3"
+                  />
+                  History
+                </>
+              )}
             </NavLink>
           </li>
 
@@ -129,6 +182,8 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
           <li>
             <NavLink
               to="/field-mapping"
+              onMouseEnter={() => setHovered("field")}
+              onMouseLeave={() => setHovered(null)}
               className={({ isActive }) =>
                 `block text-[18px] font-bold transition flex items-center rounded-[15px] p-3
                 ${
@@ -138,22 +193,27 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 }`
               }
             >
-              {/* Simple SVG icon for field mapping */}
-              <svg
-                className="w-6 h-6 mr-3 text-[#384455]"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M3 7h18M3 12h18M3 17h18"
-                ></path>
-              </svg>
-              Field Mapping
+              {({ isActive }) => (
+                <>
+                  <svg
+                    className={`w-6 h-6 mr-3 ${
+                      isActive || hovered === "field" ? "text-white" : "text-[#384455]"
+                    }`}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M3 7h18M3 12h18M3 17h18"
+                    ></path>
+                  </svg>
+                  Field Mapping
+                </>
+              )}
             </NavLink>
           </li>
         </ul>

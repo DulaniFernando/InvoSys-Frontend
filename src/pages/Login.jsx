@@ -39,7 +39,13 @@ const Login = () => {
       localStorage.setItem("token_type", token_type);
       localStorage.setItem("role", role);
 
-      navigate(role === "admin" ? "/admin/dashboard" : "/home");
+      navigate(
+        role === "admin"
+          ? "/admin/dashboard"
+          : role === "approver"
+          ? "/ToApprove"
+          : "/home"
+      );
     } catch (error) {
       setError(error.response?.data?.detail || "Authentication failed!");
     } finally {

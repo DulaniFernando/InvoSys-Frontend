@@ -12,7 +12,6 @@ import document from "../assets/Document.svg";
 import documentW from "../assets/Document-White.svg";
 import userManager from "../assets/User.svg";
 import userW from "../assets/User-White.svg";
-import upload from "../assets/Upload_Icon.svg";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(true);
@@ -140,25 +139,6 @@ const Navbar = () => {
                     className="w-6 h-6 mr-3"
                   />
                   Documents
-                </>
-              )}
-            </NavLink>
-          </li>
-          <li>
-            <NavLink
-              to="/ToApprove"
-              className={navLinkStyle}
-              onMouseEnter={() => setHovered("approve")}
-              onMouseLeave={() => setHovered(null)}
-            >
-              {({ isActive }) => (
-                <>
-                  <img
-                    src={upload}
-                    alt="To Approve"
-                    className="w-6 h-6 mr-3"
-                  />
-                  To Approve
                 </>
               )}
             </NavLink>
