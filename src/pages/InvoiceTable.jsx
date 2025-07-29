@@ -66,17 +66,14 @@ const InvoiceTable = () => {
   };
 
   const filteredInvoices = invoices.filter(
-    (invoice) =>
-      invoice["approved_at"]
-        ?.toString()
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase()) ||
-      invoice["CardCode"]?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      invoice["DocDueDate"]
-        ?.toString()
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase())
-  );
+  (invoice) =>
+    invoice["CardCode"]?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    invoice["DocDueDate"]
+      ?.toString()
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase())
+);
+
 
   const isFavourite = (id) => favourites.includes(id);
 
@@ -176,7 +173,7 @@ const InvoiceTable = () => {
           </button>
         </div>
 
-        {/* Controls */}
+        {/* Controls sort and search and fav */}
         <div className="flex items-center mb-6 gap-4">
           <select
             value={sortColumn}

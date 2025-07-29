@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar'; // Adjust if needed
+import Navbar from '../components/Navbar'; 
 
 const InvoiceDetails = () => {
   const { invoiceID } = useParams();
@@ -12,14 +12,12 @@ const InvoiceDetails = () => {
   const [error, setError] = useState(null);
   const [isNavbarOpen, setIsNavbarOpen] = useState(true);
 
-  // Force navbar to closed when component mounts
   useEffect(() => {
     setIsNavbarOpen(true);
   }, []);
 
   const toggleNavbar = () => setIsNavbarOpen(!isNavbarOpen);
 
-  // ... rest of your existing code
 
   useEffect(() => {
     const fetchInvoice = async () => {
@@ -69,7 +67,7 @@ const InvoiceDetails = () => {
           isNavbarOpen ? 'ml-[320px]' : 'ml-[50px]'
         }`}
       >
-        {/* Back Button */}
+       
         <div className="w-full flex justify-end mb-4">
           <button
             onClick={() => navigate(-1)}
@@ -79,7 +77,7 @@ const InvoiceDetails = () => {
           </button>
         </div>
 
-        {/* Content Area */}
+       
         <div className="flex flex-col md:flex-row bg-gray-100 min-h-[600px] p-6 gap-6">
           {/* Left: Document Preview */}
           <div className="flex-[3] bg-[#C9DAC0] rounded-lg shadow-lg p-4 min-h-[500px] max-h-[700px] overflow-auto flex justify-center items-center">
@@ -106,7 +104,7 @@ const InvoiceDetails = () => {
 
           {/* Right: Invoice Details */}
           <div className="flex-[2] flex flex-col gap-6">
-            {/* Invoice Info */}
+            
           <div style={{ backgroundColor: '#C9DAC0' }} className="p-6 rounded-lg shadow-lg">
   <h2 className="text-2xl font-bold mb-4 text-gray-800">Extracted Invoice Details</h2>
 

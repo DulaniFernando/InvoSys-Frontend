@@ -1,10 +1,14 @@
-import React from "react";
+import React, { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { FiMenu, FiX } from "react-icons/fi";
 import approvals from "../assets/Approvals_Icon.svg";
+import approvalsW from "../assets/approvals-White.svg";
+import reject from "../assets/Field.svg";
+import rejectW from "../assets/Field-White.svg";
 
 const SidebarToApprove = ({ isOpen, toggleSidebar }) => {
   const navigate = useNavigate();
+  const [hovered, setHovered] = useState(null); 
 
   const handleLogout = () => {
     localStorage.removeItem("access_token");
@@ -35,6 +39,8 @@ const SidebarToApprove = ({ isOpen, toggleSidebar }) => {
           <li>
             <NavLink
               to="/ToApprove"
+              onMouseEnter={() => setHovered("approve")}
+              onMouseLeave={() => setHovered(null)}
               className={({ isActive }) =>
                 `block text-[18px] font-bold transition flex items-center rounded-[15px] p-3
                 ${
@@ -44,13 +50,23 @@ const SidebarToApprove = ({ isOpen, toggleSidebar }) => {
                 }`
               }
             >
-              <img src={approvals} alt="To Approve" className="w-6 h-6 mr-3" />
-              To Approve
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={isActive || hovered === "approve" ? approvalsW : approvals}
+                    alt="To Approve"
+                    className="w-6 h-6 mr-3"
+                  />
+                  <span>To Approve</span>
+                </>
+              )}
             </NavLink>
           </li>
           <li>
             <NavLink
               to="/rejected"
+              onMouseEnter={() => setHovered("rejected")}
+              onMouseLeave={() => setHovered(null)}
               className={({ isActive }) =>
                 `block text-[18px] font-bold transition flex items-center rounded-[15px] p-3
                 ${
@@ -60,8 +76,16 @@ const SidebarToApprove = ({ isOpen, toggleSidebar }) => {
                 }`
               }
             >
-              <img src={approvals} alt="To Approve" className="w-6 h-6 mr-3" />
-              Rejected
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={isActive || hovered === "rejected" ? rejectW : reject}
+                    alt="Rejected"
+                    className="w-6 h-6 mr-3"
+                  />
+                  <span>Rejected</span>
+                </>
+              )}
             </NavLink>
           </li>
         </ul>
