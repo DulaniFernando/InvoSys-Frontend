@@ -2,17 +2,16 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import ApproveSideBar from "../components/ApproverSideBar";
 import { Link } from "react-router-dom";
-import { FaSun, FaMoon } from "react-icons/fa";
 
 const ApproveTable = () => {
   const [invoices, setInvoices] = useState([]);
   const [mobileInvoices, setMobileInvoices] = useState([]);
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [currentRejectId, setCurrentRejectId] = useState(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const [isMobileReject, setIsMobileReject] = useState(false);
+  const [activeTab, setActiveTab] = useState("web");
 
   useEffect(() => {
     setIsNavbarOpen(true);
@@ -117,172 +116,164 @@ const ApproveTable = () => {
   };
 
   return (
-    <div
-      className={`flex min-h-screen transition-colors duration-300 ${
-        darkMode ? "bg-gray-900 text-white" : "bg-[#F1F5F7] text-black"
-      }`}
-    >
+    <div className="flex min-h-screen text-black">
       <ApproveSideBar isOpen={isNavbarOpen} toggleSidebar={toggleNavbar} />
 
       <div
-        className={`flex-1 p-8 pt-36 transition-all duration-300 ${
+        className={`flex-1 p-8  transition-all duration-300 ${
           isNavbarOpen ? "ml-[320px]" : "ml-[50px]"
         }`}
       >
-        <button
-          onClick={() => setDarkMode((prev) => !prev)}
-          className="fixed top-4 right-4 z-50 text-2xl p-2 rounded-full shadow-md bg-gray-200 dark:bg-gray-700 text-yellow-500 dark:text-white hover:scale-110 transition-transform"
-          title="Toggle Dark Mode"
-        >
-          {darkMode ? <FaSun /> : <FaMoon />}
-        </button>
+        {/* Tabs */}
+        <div className="mb-6 flex gap-4">
+          <button
+            onClick={() => setActiveTab("web")}
+            className={`px-4 py-2 rounded-t-lg font-semibold transition-colors duration-200 ${
+              activeTab === "web"
+                ? "bg-[#5F6F65] text-white"
+                : "bg-gray-300 text-gray-700 hover:bg-gray-400"
+            }`}
+          >
+            Web Uploaded Invoices
+          </button>
+          <button
+            onClick={() => setActiveTab("mobile")}
+            className={`px-4 py-2 rounded-t-lg font-semibold transition-colors duration-200 ${
+              activeTab === "mobile"
+                ? "bg-[#5F6F65] text-white"
+                : "bg-gray-300 text-gray-700 hover:bg-gray-400"
+            }`}
+          >
+            Mobile Uploaded Invoices
+          </button>
+        </div>
 
-        <h2 className="text-2xl font-semibold mb-4">Web Extracted Invoices</h2>
-        <table
-          className={`w-full border-collapse shadow-sm mb-10 ${
-            darkMode
-              ? "bg-gray-800 text-gray-100"
-              : "bg-[#C9DABF] text-gray-900"
-          }`}
-        >
-          <thead>
-            <tr
-              className={`${
-                darkMode ? "bg-gray-700 text-white" : "bg-[#5F6F65] text-white"
-              }`}
-            >
-              <th className="px-6 py-3 text-left">Extracted date</th>
-              <th className="px-6 py-3 text-left">Card code</th>
-              <th className="px-6 py-3 text-left">Document due date</th>
-              <th className="px-6 py-3 text-left rounded-tr-lg">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {invoices.length > 0 ? (
-              invoices.map((invoice) => {
-                const id = invoice._id?.$oid || invoice._id;
-                return (
-                  <tr
-                    key={id}
-                    className={`${
-                      darkMode ? "bg-gray-700" : "bg-[#C9DABF]"
-                    } hover:shadow-lg`}
-                  >
-                    <td className="px-6 py-4 border-b">{formatDate(invoice.created_at)}</td>
-                    <td className="px-6 py-4 border-b">{invoice.CardCode}</td>
-                    <td className="px-6 py-4 border-b">{formatDate(invoice.DocDueDate)}</td>
-                    <td className="px-6 py-4 border-b">
-                      <div className="flex space-x-2">
-                        <Link
-                          to={`/approval/${id}`}
-                          className="bg-[#E3F2FD] border border-[#2196F3] text-[#1565C0] px-3 py-1 rounded-xl text-sm font-medium hover:bg-[#BBDEFB] transition-colors duration-200 flex items-center justify-center"
-                        >
-                          Open
-                        </Link>
-                        <button
-                          onClick={() => handleApprove(id)}
-                          className="bg-[#E6F4EA] border border-[#4CAF50] text-[#2E7D32] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#C8E6C9] transition-colors duration-200"
-                        >
-                          Approve
-                        </button>
-                        <button
-                          onClick={() => openRejectModal(id, false)}
-                          className="bg-[#f4e6e6] border border-[#F44336] text-[#C62828] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#FFCDD2] transition-colors duration-200"
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    </td>
+        {/* Web Invoices Table */}
+        {activeTab === "web" && (
+          <div className="overflow-hidden border border-gray-300 rounded-md">
+            <div className="overflow-y-auto max-h-[500px]">
+              <table className="w-full table-auto text-sm">
+                <thead className="bg-gray-100 sticky top-0 shadow-md">
+                  <tr>
+                    <th className="px-4 py-2 uppercase">Extracted Date</th>
+                    <th className="px-4 py-2 uppercase">Card Code</th>
+                    <th className="px-4 py-2 uppercase">Doc Due Date</th>
+                    <th className="px-4 py-2 uppercase">Actions</th>
                   </tr>
-                );
-              })
-            ) : (
-              <tr>
-                <td colSpan={4} className="text-center py-6 text-gray-600">
-                  No invoices found.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                </thead>
+                <tbody className="bg-white">
+                  {invoices.length > 0 ? (
+                    invoices.map((invoice) => {
+                      const id = invoice._id?.$oid || invoice._id;
+                      return (
+                        <tr key={id} className="border-b">
+                          <td className="px-4 py-2">{formatDate(invoice.created_at)}</td>
+                          <td className="px-4 py-2">{invoice.CardCode}</td>
+                          <td className="px-4 py-2">{formatDate(invoice.DocDueDate)}</td>
+                          <td className="px-4 py-2 flex justify-center gap-2">
+                            <Link
+                              to={`/approval/${id}`}
+                              className="bg-[#E3F2FD] border border-[#2196F3] text-[#1565C0] px-3 py-1 rounded-xl text-sm font-medium hover:bg-[#BBDEFB] transition-colors duration-200"
+                            >
+                              Open
+                            </Link>
+                            <button
+                              onClick={() => handleApprove(id)}
+                              className="bg-[#E6F4EA] border border-[#4CAF50] text-[#2E7D32] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#C8E6C9] transition-colors duration-200"
+                            >
+                              Approve
+                            </button>
+                            <button
+                              onClick={() => openRejectModal(id, false)}
+                              className="bg-[#f4e6e6] border border-[#F44336] text-[#C62828] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#FFCDD2] transition-colors duration-200"
+                            >
+                              Reject
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  ) : (
+                    <tr>
+                      <td colSpan={4} className="text-center py-6 text-gray-600">
+                        No invoices found.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
-        <h2 className="text-2xl font-semibold mb-4">Mobile Extracted Invoices</h2>
-        <table
-          className={`w-full border-collapse shadow-sm ${
-            darkMode ? "bg-gray-800 text-gray-100" : "bg-white text-gray-900"
-          }`}
-        >
-          <thead>
-            <tr
-              className={`${
-                darkMode ? "bg-gray-700 text-white" : "bg-gray-300 text-black"
-              }`}
-            >
-              <th className="px-6 py-3 text-left">Extracted date</th>
-              <th className="px-6 py-3 text-left">Card code</th>
-              <th className="px-6 py-3 text-left">Doc due date</th>
-              <th className="px-6 py-3 text-left rounded-tr-lg">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {mobileInvoices.length > 0 ? (
-              mobileInvoices.map((invoice) => {
-                const id = invoice._id?.$oid || invoice._id;
-                return (
-                  <tr
-                    key={id}
-                    className={`${
-                      darkMode ? "bg-gray-700" : "bg-gray-100"
-                    } hover:shadow-lg`}
-                  >
-                    <td className="px-6 py-4 border-b">{formatDate(invoice.created_at)}</td>
-                    <td className="px-6 py-4 border-b">{invoice.CardCode}</td>
-                    <td className="px-6 py-4 border-b">{formatDate(invoice.DocDueDate)}</td>
-                    <td className="px-6 py-4 border-b">
-                      <div className="flex space-x-2">
-                        <Link
-                          to={`/MobApproved/${id}`}
-                          className="bg-[#E3F2FD] border border-[#2196F3] text-[#1565C0] px-3 py-1 rounded-xl text-sm font-medium hover:bg-[#BBDEFB] transition-colors duration-200 flex items-center justify-center"
-                        >
-                          Open
-                        </Link>
-                        <button
-                          onClick={() => handleMobApprove(id)}
-                          className="bg-[#E6F4EA] border border-[#4CAF50] text-[#2E7D32] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#C8E6C9] transition-colors duration-200"
-                        >
-                          Approve
-                        </button>
-                        <button
-                          onClick={() => openRejectModal(id, true)}
-                          className="bg-[#f4e6e6] border border-[#F44336] text-[#C62828] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#FFCDD2] transition-colors duration-200"
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    </td>
+        {/* Mobile Invoices Table */}
+        {activeTab === "mobile" && (
+          <div className="overflow-hidden border border-gray-300 rounded-md">
+            <div className="overflow-y-auto max-h-[500px]">
+              <table className="w-full table-auto text-sm">
+                <thead className="bg-gray-100 sticky top-0 shadow-md">
+                  <tr>
+                    <th className="px-4 py-2 uppercase">Extracted Date</th>
+                    <th className="px-4 py-2 uppercase">Card Code</th>
+                    <th className="px-4 py-2 uppercase">Doc Due Date</th>
+                    <th className="px-4 py-2 uppercase">Actions</th>
                   </tr>
-                );
-              })
-            ) : (
-              <tr>
-                <td colSpan={4} className="text-center py-6 text-gray-600">
-                  No mobile invoices found.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                </thead>
+                <tbody className="bg-white">
+                  {mobileInvoices.length > 0 ? (
+                    mobileInvoices.map((invoice) => {
+                      const id = invoice._id?.$oid || invoice._id;
+                      return (
+                        <tr key={id} className="border-b">
+                          <td className="px-4 py-2">{formatDate(invoice.created_at)}</td>
+                          <td className="px-4 py-2">{invoice.CardCode}</td>
+                          <td className="px-4 py-2">{formatDate(invoice.DocDueDate)}</td>
+                          <td className="px-4 py-2 flex justify-center gap-2">
+                            <Link
+                              to={`/MobApproved/${id}`}
+                              className="bg-[#E3F2FD] border border-[#2196F3] text-[#1565C0] px-3 py-1 rounded-xl text-sm font-medium hover:bg-[#BBDEFB] transition-colors duration-200"
+                            >
+                              Open
+                            </Link>
+                            <button
+                              onClick={() => handleMobApprove(id)}
+                              className="bg-[#E6F4EA] border border-[#4CAF50] text-[#2E7D32] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#C8E6C9] transition-colors duration-200"
+                            >
+                              Approve
+                            </button>
+                            <button
+                              onClick={() => openRejectModal(id, true)}
+                              className="bg-[#f4e6e6] border border-[#F44336] text-[#C62828] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#FFCDD2] transition-colors duration-200"
+                            >
+                              Reject
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  ) : (
+                    <tr>
+                      <td colSpan={4} className="text-center py-6 text-gray-600">
+                        No mobile invoices found.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
-        {/* Rejection Reason Modal */}
+        {/* Rejection Modal */}
         {showRejectModal && (
           <div className="fixed inset-0 flex items-center justify-center bg-black/60 z-50">
-            <div className="bg-white dark:bg-[#C9DABF] p-6 rounded shadow-lg w-96">
-              <h3 className="text-lg font-semibold mb-4 text-gray-800 dark:text-black">
+            <div className="bg-white p-6 rounded shadow-lg w-96">
+              <h3 className="text-lg font-semibold mb-4 text-gray-800">
                 Reject Invoice
               </h3>
               <textarea
                 rows="4"
-                className="w-full p-2 border dark:bg-white dark:text-black"
+                className="w-full p-2 border"
                 placeholder="Enter rejection reason..."
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
