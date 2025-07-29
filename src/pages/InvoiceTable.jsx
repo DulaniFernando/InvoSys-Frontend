@@ -76,7 +76,8 @@ const InvoiceTable = () => {
   };
 
   const deleteInvoice = (invoiceId) => {
-    if (!window.confirm("Are you sure you want to delete this invoice?")) return;
+    if (!window.confirm("Are you sure you want to delete this invoice?"))
+      return;
 
     axios
       .delete(`http://127.0.0.1:8000/approved/delete/${invoiceId}`)

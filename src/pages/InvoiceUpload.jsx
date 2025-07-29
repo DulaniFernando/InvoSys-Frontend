@@ -8,10 +8,7 @@ function InvoiceUpload() {
 
   const leftOffset = isSidebarOpen ? "ml-[680px]" : "ml-16";
 
-  const leftOffset = isSidebarOpen ? "ml-[680px]" : "ml-16";
-
   return (
-    <div className="relative min-h-screen">
     <div className="relative min-h-screen">
       <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
 

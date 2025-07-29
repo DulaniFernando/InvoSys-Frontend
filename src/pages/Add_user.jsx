@@ -45,16 +45,6 @@ const AddUser = () => {
       formData.mobileNumber,
       formData.role,
     ]; // Add all required fields here
-    const nameRegex = /^[A-Za-z\s]+$/;
-    const mobileRegex = /^0\d{9}$/;
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const addressRegex = /^[A-Za-z0-9\s,.-]+$/;
-    const usernameRegex = /^[A-Za-z0-9 ]+$/;
-    const requiredFields = [
-      formData.name,
-      formData.mobileNumber,
-      formData.role,
-    ]; // Add all required fields here
 
     if (requiredFields.some((field) => !field.trim())) {
       setError("All fields are required.");
@@ -361,7 +351,7 @@ const HeaderWithForm = ({
               name="address"
               placeholder="Address"
               value={formData.address}
-              onChange={handleChange}              
+              onChange={handleChange}
               className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
             />
 
