@@ -120,7 +120,7 @@ const ApproveTable = () => {
       <ApproveSideBar isOpen={isNavbarOpen} toggleSidebar={toggleNavbar} />
 
       <div
-        className={`flex-1 p-8  transition-all duration-300 ${
+        className={`flex-1 p-8 transition-all duration-300 ${
           isNavbarOpen ? "ml-[320px]" : "ml-[50px]"
         }`}
       >
@@ -155,10 +155,16 @@ const ApproveTable = () => {
               <table className="w-full table-auto text-sm">
                 <thead className="bg-gray-100 sticky top-0 shadow-md">
                   <tr>
-                    <th className="px-4 py-2 uppercase">Extracted Date</th>
-                    <th className="px-4 py-2 uppercase">Card Code</th>
-                    <th className="px-4 py-2 uppercase">Doc Due Date</th>
-                    <th className="px-4 py-2 uppercase">Actions</th>
+                    <th className="px-4 py-2 uppercase text-center">
+                      Extracted Date
+                    </th>
+                    <th className="px-4 py-2 uppercase text-center">
+                      Card Code
+                    </th>
+                    <th className="px-4 py-2 uppercase text-center">
+                      Doc Due Date
+                    </th>
+                    <th className="px-4 py-2 uppercase text-center">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="bg-white">
@@ -167,9 +173,15 @@ const ApproveTable = () => {
                       const id = invoice._id?.$oid || invoice._id;
                       return (
                         <tr key={id} className="border-b">
-                          <td className="px-4 py-2">{formatDate(invoice.created_at)}</td>
-                          <td className="px-4 py-2">{invoice.CardCode}</td>
-                          <td className="px-4 py-2">{formatDate(invoice.DocDueDate)}</td>
+                          <td className="px-4 py-2 text-center">
+                            {formatDate(invoice.created_at)}
+                          </td>
+                          <td className="px-4 py-2 text-center">
+                            {invoice.CardCode}
+                          </td>
+                          <td className="px-4 py-2 text-center">
+                            {formatDate(invoice.DocDueDate)}
+                          </td>
                           <td className="px-4 py-2 flex justify-center gap-2">
                             <Link
                               to={`/approval/${id}`}
@@ -195,7 +207,10 @@ const ApproveTable = () => {
                     })
                   ) : (
                     <tr>
-                      <td colSpan={4} className="text-center py-6 text-gray-600">
+                      <td
+                        colSpan={4}
+                        className="text-center py-6 text-gray-600"
+                      >
                         No invoices found.
                       </td>
                     </tr>
@@ -213,10 +228,16 @@ const ApproveTable = () => {
               <table className="w-full table-auto text-sm">
                 <thead className="bg-gray-100 sticky top-0 shadow-md">
                   <tr>
-                    <th className="px-4 py-2 uppercase">Extracted Date</th>
-                    <th className="px-4 py-2 uppercase">Card Code</th>
-                    <th className="px-4 py-2 uppercase">Doc Due Date</th>
-                    <th className="px-4 py-2 uppercase">Actions</th>
+                    <th className="px-4 py-2 uppercase text-center">
+                      Extracted Date
+                    </th>
+                    <th className="px-4 py-2 uppercase text-center">
+                      Card Code
+                    </th>
+                    <th className="px-4 py-2 uppercase text-center">
+                      Doc Due Date
+                    </th>
+                    <th className="px-4 py-2 uppercase text-center">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="bg-white">
@@ -225,9 +246,15 @@ const ApproveTable = () => {
                       const id = invoice._id?.$oid || invoice._id;
                       return (
                         <tr key={id} className="border-b">
-                          <td className="px-4 py-2">{formatDate(invoice.created_at)}</td>
-                          <td className="px-4 py-2">{invoice.CardCode}</td>
-                          <td className="px-4 py-2">{formatDate(invoice.DocDueDate)}</td>
+                          <td className="px-4 py-2 text-center">
+                            {formatDate(invoice.created_at)}
+                          </td>
+                          <td className="px-4 py-2 text-center">
+                            {invoice.CardCode}
+                          </td>
+                          <td className="px-4 py-2 text-center">
+                            {formatDate(invoice.DocDueDate)}
+                          </td>
                           <td className="px-4 py-2 flex justify-center gap-2">
                             <Link
                               to={`/MobApproved/${id}`}
@@ -253,7 +280,10 @@ const ApproveTable = () => {
                     })
                   ) : (
                     <tr>
-                      <td colSpan={4} className="text-center py-6 text-gray-600">
+                      <td
+                        colSpan={4}
+                        className="text-center py-6 text-gray-600"
+                      >
                         No mobile invoices found.
                       </td>
                     </tr>

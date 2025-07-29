@@ -52,7 +52,9 @@ const InvoiceTable = () => {
 
   const filteredInvoices = invoices.filter(
     (invoice) =>
-      invoice["DocDate"]?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      invoice["created_at"]
+        ?.toLowerCase()
+        .includes(searchQuery.toLowerCase()) ||
       invoice["CardCode"]?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       invoice["DocDueDate"]?.toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -229,7 +231,7 @@ const InvoiceTable = () => {
                 <thead>
                   <tr className="bg-[#eef4e9] font-semibold text-gray-600 sticky top-0 z-10 border-b border-gray-300">
                     <th className="px-6 py-3 text-center rounded-tl-lg">
-                      Doc Date
+                      Uploaded Date
                     </th>
                     <th className="px-6 py-3 text-center">Card Code</th>
                     <th className="px-6 py-3 text-center">Due Date</th>
@@ -246,14 +248,28 @@ const InvoiceTable = () => {
                         key={invoice._id}
                         className="border-t border-gray-300 hover:bg-gray-50 transition text-center"
                       >
-                        <td className="px-6 py-4 font-medium">
-                          {`${invoice.DocDate.slice(
-                            0,
-                            2
-                          )}/${invoice.DocDate.slice(
-                            2,
-                            4
-                          )}/${invoice.DocDate.slice(4)}`}
+                        <td className="px-6 py-4 text-center font-medium">
+                          {(() => {
+                            const dateStr = invoice.created_at;
+                            if (!dateStr) return "-";
+
+                            // Format for 'DDMMYYYY' (e.g., '24072025')
+                            if (/^\d{8}$/.test(dateStr)) {
+                              return `${dateStr.slice(0, 2)}/${dateStr.slice(
+                                2,
+                                4
+                              )}/${dateStr.slice(4, 8)}`;
+                            }
+
+                            // Format for ISO string (e.g., '2025-07-24T10:22:13Z')
+                            const parsedDate = new Date(dateStr);
+                            if (!isNaN(parsedDate.getTime())) {
+                              return parsedDate.toLocaleDateString("en-GB"); // DD/MM/YYYY
+                            }
+
+                            // Fallback for unknown formats
+                            return dateStr;
+                          })()}
                         </td>
                         <td className="px-6 py-4">{invoice.CardCode}</td>
                         <td className="px-6 py-4">

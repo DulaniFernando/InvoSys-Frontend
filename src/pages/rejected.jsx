@@ -104,7 +104,7 @@ const RejectTable = () => {
   };
 
   return (
-    <div className="flex  min-h-screen px-18 relative">
+    <div className="flex min-h-screen px-18 relative">
       <SidebarToApprove isOpen={isNavbarOpen} toggleNavbar={toggleNavbar} />
 
       <div
@@ -112,18 +112,18 @@ const RejectTable = () => {
           isNavbarOpen ? 'ml-[250px]' : 'ml-[64px]'
         } ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
       >
-        <h2 className="text-2xl font-semibold mb-6 ">Rejected Invoices</h2>
+        <h2 className="text-2xl font-semibold mb-6">Rejected Invoices</h2>
 
         <div className="overflow-hidden border border-gray-300 rounded-md bg-white shadow-md">
           <div className="overflow-y-auto max-h-[500px]">
             <table className="w-full table-auto text-sm">
               <thead className="bg-gray-100 sticky top-0 shadow-md">
-                <tr>
-                  <th className="px-6 py-3 text-left uppercase">Rejection Reason</th>
-                  <th className="px-6 py-3 text-left uppercase">Doc Date</th>
-                  <th className="px-6 py-3 text-left uppercase">Card Code</th>
-                  <th className="px-6 py-3 text-left uppercase">Doc Due Date</th>
-                  <th className="px-6 py-3 text-left uppercase">Actions</th>
+                <tr className="text-center">
+                  <th className="px-6 py-3 uppercase">Rejection Reason</th>
+                  <th className="px-6 py-3 uppercase">Doc Date</th>
+                  <th className="px-6 py-3 uppercase">Card Code</th>
+                  <th className="px-6 py-3 uppercase">Doc Due Date</th>
+                  <th className="px-6 py-3 uppercase">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -133,7 +133,7 @@ const RejectTable = () => {
                     const reason = invoice.rejection_reason || "No reason provided";
 
                     return (
-                      <tr key={id} className="border-b hover:bg-gray-100">
+                      <tr key={id} className="border-b hover:bg-gray-100 text-center">
                         <td className="px-6 py-4 text-[#5F6F65] font-medium">{reason}</td>
                         <td className="px-6 py-4">{formatDateFromDDMMYYYY(invoice.DocDate)}</td>
                         <td className="px-6 py-4">{invoice.CardCode}</td>
@@ -174,6 +174,7 @@ const RejectTable = () => {
         </div>
       </div>
 
+      {/* Side panel */}
       {selectedInvoice && (
         <div className="fixed top-0 right-0 w-full h-full bg-white shadow-xl border-l border-gray-200 z-50 overflow-y-auto transition-transform duration-300 transform">
           <div className="flex justify-between items-center p-4 border-b">
@@ -224,7 +225,7 @@ const RejectTable = () => {
               <div className="border-t pt-4 mt-4 flex-grow overflow-auto">
                 <h4 className="font-bold text-black mb-2">Items:</h4>
                 <div style={{ backgroundColor: '#C9DAC0' }} className="p-6 rounded-lg shadow-lg">
-                  <table className="w-full text-left text-sm border border-gray-300 rounded-md">
+                  <table className="w-full text-center text-sm border border-gray-300 rounded-md">
                     <thead className="bg-gray-100">
                       <tr>
                         <th className="p-2 border border-gray-300">Item Code</th>
