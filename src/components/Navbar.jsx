@@ -12,7 +12,6 @@ import document from "../assets/Document.svg";
 import documentW from "../assets/Document-White.svg";
 import userManager from "../assets/User.svg";
 import userW from "../assets/User-White.svg";
-import upload from "../assets/Upload_Icon.svg";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(true);

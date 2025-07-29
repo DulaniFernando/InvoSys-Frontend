@@ -125,7 +125,7 @@ const AddUser = () => {
       }
     } catch (error) {
       setLoading(false);
-      if (error.response && error.response.data && error.response.data.detail) {
+      if (error.response?.data?.detail) {
         setError(error.response.data.detail);
       } else {
         setError("An error occurred. Please try again.");
@@ -244,7 +244,7 @@ const HeaderWithForm = ({
           <h2 className="text-2xl font-bold text-center font-nunito mb-4">
             Add User
           </h2>
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} autoComplete="off">
             {error && (
               <div
                 className={`p-3 rounded-md text-center transition-all duration-300 ${
@@ -269,7 +269,6 @@ const HeaderWithForm = ({
               placeholder="User ID"
               value={formData.userID}
               onChange={handleChange}
-              required
               className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
             />
 
@@ -302,7 +301,6 @@ const HeaderWithForm = ({
                   placeholder="Mobile Number"
                   value={formData.mobileNumber}
                   onChange={handleChange}
-                  required
                   className="block w-full h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
                 />
               </div>
@@ -353,8 +351,7 @@ const HeaderWithForm = ({
               name="address"
               placeholder="Address"
               value={formData.address}
-              onChange={handleChange}
-              required
+              onChange={handleChange}              
               className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
             />
 
@@ -370,7 +367,6 @@ const HeaderWithForm = ({
               placeholder="Email"
               value={formData.email}
               onChange={handleChange}
-              required
               className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
             />
 
@@ -386,7 +382,7 @@ const HeaderWithForm = ({
               placeholder="Username"
               value={formData.username}
               onChange={handleChange}
-              required
+              autoComplete="new-username"
               className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
             />
 
@@ -402,7 +398,7 @@ const HeaderWithForm = ({
               placeholder="Password"
               value={formData.hashed_password}
               onChange={handleChange}
-              required
+              autoComplete="new-password"
               className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
             />
 
@@ -448,7 +444,7 @@ const HeaderWithForm = ({
           className="flex items-center justify-center bg-[#5f6f65] text-white p-3 rounded-lg w-[143px] h-12 font-nunito transition-all duration-200 hover:opacity-80"
         >
           <img src={add} alt="Add Icon" className="w-4 h-4 mr-2" />
-          Add User
+          <span>Add User</span>
         </button>
       </div>
 

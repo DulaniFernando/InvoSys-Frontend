@@ -8,7 +8,7 @@ import rejectW from "../assets/Field-White.svg";
 
 const SidebarToApprove = ({ isOpen, toggleSidebar }) => {
   const navigate = useNavigate();
-  const [hovered, setHovered] = useState(null); 
+  const [hovered, setHovered] = useState(null); // Track hovered link
 
   const handleLogout = () => {
     localStorage.removeItem("access_token");
@@ -78,6 +78,8 @@ const SidebarToApprove = ({ isOpen, toggleSidebar }) => {
             >
               {({ isActive }) => (
                 <>
+
+                
                   <img
                     src={isActive || hovered === "rejected" ? rejectW : reject}
                     alt="Rejected"
