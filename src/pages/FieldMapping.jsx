@@ -23,12 +23,15 @@ export default function ERPMappingWithSidebar() {
         const header = res.data.erp_fields.header_fields || [];
         const DocumentLines = res.data.erp_fields.line_fields || [];
 
+        // ✅ Add custom field "Invoice ID" manually to header
+        const extendedHeader = [...header, "Invoice ID"];
+
         const initialMapping = {};
-        [...header, ...DocumentLines].forEach((field) => {
+        [...extendedHeader, ...DocumentLines].forEach((field) => {
           initialMapping[field] = "";
         });
 
-        setErpFields({ header, DocumentLines });
+        setErpFields({ header: extendedHeader, DocumentLines });
         setMapping(initialMapping);
       })
       .catch((err) => {

@@ -2,28 +2,23 @@ import { Link } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
 import axios from "axios";
-import { FaSun, FaMoon } from "react-icons/fa";
-import {
-  ArrowDownTrayIcon,
-  TrashIcon,
-  StarIcon as StarSolid,
-} from "@heroicons/react/24/solid";
-import { StarIcon as StarOutline } from "@heroicons/react/24/outline";
 
 const InvoiceTable = () => {
   const [invoices, setInvoices] = useState([]);
   const [favourites, setFavourites] = useState([]);
-  const [isNavbarOpen, setIsNavbarOpen] = useState(false);
+  const [isNavbarOpen, setIsNavbarOpen] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortColumn, setSortColumn] = useState("DocDate");
   const [sortOrder, setSortOrder] = useState("asc");
   const [activeTab, setActiveTab] = useState("all");
-  const [darkMode, setDarkMode] = useState(false);
-  useEffect(() => {
-    setIsNavbarOpen(true);
-  }, []);
 
-  const toggleNavbar = () => setIsNavbarOpen(!isNavbarOpen);
+  // Disable page scroll on mount, restore on unmount
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, []);
 
   useEffect(() => {
     fetchInvoices();
@@ -33,23 +28,12 @@ const InvoiceTable = () => {
     if (storedFavourites) {
       setFavourites(JSON.parse(storedFavourites));
     }
-
-    // Load dark mode preference
-    const storedDarkMode = localStorage.getItem("darkMode");
-    if (storedDarkMode) {
-      setDarkMode(JSON.parse(storedDarkMode));
-    }
   }, []);
 
   // Sync favourites to localStorage
   useEffect(() => {
     localStorage.setItem("favouriteInvoices", JSON.stringify(favourites));
   }, [favourites]);
-
-  // Sync dark mode to localStorage
-  useEffect(() => {
-    localStorage.setItem("darkMode", JSON.stringify(darkMode));
-  }, [darkMode]);
 
   const fetchInvoices = () => {
     axios
@@ -70,15 +54,9 @@ const InvoiceTable = () => {
 
   const filteredInvoices = invoices.filter(
     (invoice) =>
-      invoice["DocDate"]
-        ?.toString()
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase()) ||
+      invoice["DocDate"]?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       invoice["CardCode"]?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      invoice["DocDueDate"]
-        ?.toString()
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase())
+      invoice["DocDueDate"]?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const isFavourite = (id) => favourites.includes(id);
@@ -150,131 +128,127 @@ const InvoiceTable = () => {
   };
 
   return (
-    <div
-      className={`flex min-h-screen ${
-        darkMode ? "bg-gray-900 text-gray-100" : "bg-white text-gray-900"
-      }`}
-    >
-      <Navbar
-        isOpen={isNavbarOpen}
-        toggleNavbar={() => setIsNavbarOpen(!isNavbarOpen)}
-      />
-
+    <div className="flex min-h-screen bg-gray-50 relative">
+      {/* Navbar Sidebar */}
       <div
-        className={`flex-1 p-8 transition-all duration-300 ${
-          isNavbarOpen ? "ml-[320px]" : "ml-[80px]"
-        }`}
+        className={`fixed md:relative z-50 w-80 bg-white border-r border-gray-200 transition-transform duration-300 ease-in-out
+          ${
+            isNavbarOpen ? "translate-x-0" : "-translate-x-full"
+          } md:translate-x-0`}
       >
-        {/* Dark Mode Toggle */}
-        <div className="mb-4 flex justify-end">
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className={`p-2 rounded-full focus:outline-none transition-colors duration-300 ${
-              darkMode
-                ? "bg-yellow-400 text-gray-900 hover:bg-yellow-500"
-                : "bg-gray-800 text-white hover:bg-gray-700"
-            }`}
-            aria-label="Toggle Dark Mode"
-          >
-            {darkMode ? <FaSun size={20} /> : <FaMoon size={20} />}
-          </button>
-        </div>
+        <Navbar
+          isOpen={isNavbarOpen}
+          toggleNavbar={() => setIsNavbarOpen(!isNavbarOpen)}
+        />
+      </div>
 
+      {/* Overlay on mobile when navbar open */}
+      {isNavbarOpen && (
+        <div
+          className="fixed inset-0 bg-black opacity-40 z-40 md:hidden"
+          onClick={() => setIsNavbarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Main content */}
+      <main
+        className={`flex-1 p-6 md:p-8 transition-all duration-300 ${
+          isNavbarOpen ? "md:ml-80" : "md:ml-0"
+        } flex flex-col`}
+      >
         {/* Controls */}
-        <div className="flex items-center mb-6 gap-4">
-          <select
-            value={sortColumn}
-            onChange={(e) => setSortColumn(e.target.value)}
-            className="px-4 py-2 rounded-lg bg-gray-200 text-gray-900"
-          >
-            <option value="DocDate">Doc Date</option>
-            <option value="CardCode">Card Code</option>
-            <option value="DocDueDate">Due Date</option>
-          </select>
-
-          <select
-            value={sortOrder}
-            onChange={(e) => setSortOrder(e.target.value)}
-            className="px-4 py-2 rounded-lg bg-gray-200 text-gray-900"
-          >
-            <option value="asc">Ascending</option>
-            <option value="desc">Descending</option>
-          </select>
-
-          {/* Show Remove All in Favourites Tab */}
-          {activeTab === "favourites" && favourites.length > 0 && (
-            <button
-              onClick={removeAllFavourites}
-              className="bg-[#f4e6e6] border border-[#F44336] text-[#C62828] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#FFCDD2] transition duration-200"
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-3">
+          <div className="flex items-center gap-3">
+            <select
+              value={sortColumn}
+              onChange={(e) => setSortColumn(e.target.value)}
+              className="px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500"
             >
-              Remove All Favourites
-            </button>
-          )}
+              <option value="DocDate">Doc Date</option>
+              <option value="CardCode">Card Code</option>
+              <option value="DocDueDate">Due Date</option>
+            </select>
+
+            <select
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value)}
+              className="px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+            >
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+
+            {activeTab === "favourites" && favourites.length > 0 && (
+              <button
+                onClick={removeAllFavourites}
+                className="bg-red-50 border border-red-400 text-red-700 py-1 px-3 rounded-xl text-sm font-medium hover:bg-red-100 transition duration-200"
+              >
+                Remove All Favourites
+              </button>
+            )}
+          </div>
+
+          <input
+            type="text"
+            placeholder="Search invoices..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full sm:w-64 px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+          />
         </div>
 
-        <div className="flex gap-4 mb-6">
+        {/* Tabs */}
+        <div className="flex gap-4 mb-3">
           <button
             onClick={() => setActiveTab("all")}
-            className={`px-4 py-2 rounded-lg font-semibold ${
+            className={`flex w-[100px] h-[50px] items-center justify-center rounded-[15px] px-4 py-1.5 text-sm font-bold shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 cursor-pointer ${
               activeTab === "all"
-                ? "bg-[#5F6F65] text-white"
-                : "bg-gray-200 text-gray-700"
+                ? "bg-[#5F6F65] text-white focus-visible:outline-[#5F6F65]"
+                : "bg-gray-200 text-gray-700 hover:bg-green-100 focus-visible:outline-green-700"
             }`}
           >
             All
           </button>
+
           <button
             onClick={() => setActiveTab("favourites")}
-            className={`px-4 py-2 rounded-lg font-semibold ${
+            className={`flex w-[100px] h-[50px] items-center justify-center rounded-[15px] px-4 py-1.5 text-sm font-bold shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 cursor-pointer ${
               activeTab === "favourites"
-                ? "bg-[#5F6F65] text-white"
-                : "bg-gray-200 text-gray-700"
+                ? "bg-[#5F6F65] text-white focus-visible:outline-[#5F6F65]"
+                : "bg-gray-200 text-gray-700 hover:bg-green-100 focus-visible:outline-green-700"
             }`}
           >
             Favourites
           </button>
-          <input
-            type="text"
-            placeholder="Search..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className={`ml-auto w-2xl px-4 py-2 rounded-lg border ${
-              darkMode ? "bg-gray-800 text-gray-100" : "bg-white text-gray-900"
-            } border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#5F6F65]`}
-          />
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto">
-          <table
-            className={`w-full border-collapse shadow-sm overflow-hidden ${
-              darkMode
-                ? "bg-gray-800 text-gray-100 rounded-lg"
-                : "bg-[#C9DABF] text-gray-900 rounded-lg"
-            }`}
-          >
-            <thead>
-              <tr className="bg-[#5F6F65] text-white">
-                <th className="px-6 py-3 text-left rounded-tl-lg">Doc Date</th>
-                <th className="px-6 py-3 text-left">Card Code</th>
-                <th className="px-6 py-3 text-left">Due Date</th>
-                <th className="px-6 py-3 text-left rounded-tr-lg">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {shownInvoices.map((invoice) => (
-                <tr key={invoice._id}>
-                  <td colSpan={4} className="px-3 py-3 border-b border-black">
-                    <div
-                      className={`rounded-md shadow-sm p-4 flex items-center justify-between w-full ${
-                        darkMode
-                          ? "bg-gray-700 text-gray-100"
-                          : "bg-white text-gray-900"
-                      }`}
-                      style={{ minHeight: "75%", height: "calc(100% - 4px)" }}
-                    >
-                      <div className="flex-1 grid grid-cols-4 gap-4 items-center">
-                        <span className="font-medium text-[#5F6F65]">
+        <div className="rounded-xl shadow bg-white overflow-hidden">
+          <div className="min-w-[1100px]">
+            <div className="overflow-x-auto max-h-[calc(100vh-150px)] overflow-y-auto border border-gray-300 rounded-lg">
+              <table className="w-full text-left text-gray-800 text-sm">
+                <thead>
+                  <tr className="bg-[#eef4e9] font-semibold text-gray-600 sticky top-0 z-10 border-b border-gray-300">
+                    <th className="px-6 py-3 text-center rounded-tl-lg">
+                      Doc Date
+                    </th>
+                    <th className="px-6 py-3 text-center">Card Code</th>
+                    <th className="px-6 py-3 text-center">Due Date</th>
+                    <th className="px-6 py-3 text-center rounded-tr-lg">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {shownInvoices.length > 0 ? (
+                    shownInvoices.map((invoice) => (
+                      <tr
+                        key={invoice._id}
+                        className="border-t border-gray-300 hover:bg-gray-50 transition text-center"
+                      >
+                        <td className="px-6 py-4 font-medium">
                           {`${invoice.DocDate.slice(
                             0,
                             2
@@ -282,10 +256,9 @@ const InvoiceTable = () => {
                             2,
                             4
                           )}/${invoice.DocDate.slice(4)}`}
-                        </span>
-
-                        <span>{invoice.CardCode}</span>
-                        <span>
+                        </td>
+                        <td className="px-6 py-4">{invoice.CardCode}</td>
+                        <td className="px-6 py-4">
                           {`${invoice.DocDueDate.slice(
                             0,
                             2
@@ -293,62 +266,67 @@ const InvoiceTable = () => {
                             2,
                             4
                           )}/${invoice.DocDueDate.slice(4)}`}
-                        </span>
+                        </td>
+                        <td className="px-6 py-4 flex justify-center gap-2">
+                          <Link
+                            to={`/invoice/${invoice._id}`}
+                            className="bg-[#E3F2FD] border border-[#2196F3] text-[#1565C0] px-3 py-1 rounded-xl text-sm font-medium hover:bg-[#BBDEFB] transition flex items-center justify-center"
+                          >
+                            Open
+                          </Link>
 
-        <div className="flex gap-2 flex-wrap">
-          <Link
-            to={`/invoice/${invoice._id}`}
-            className="bg-[#E3F2FD] border border-[#2196F3] text-[#1565C0] px-3 py-1 rounded-xl text-sm font-medium hover:bg-[#BBDEFB] transition-colors duration-200 flex items-center justify-center"                      >
-            Open
-          </Link>
-          <button
-            onClick={() => handleFavourite(invoice._id)}
-            className={`p-2 rounded ${
-              isFavourite(invoice._id)
-                ? "bg-[#FFF8E1] border border-[#FBC02D] text-[#F9A825] hover:bg-[#FFECB3]"
-               : "bg-[#F5F5F5] border border-[#BDBDBD] text-[#9E9E9E] hover:bg-[#FFF9C4] hover:text-[#FBC02D]"
-            }`}
-            title={isFavourite(invoice._id) ? 'Unfavourite' : 'Favourite'}
-          >
-            {isFavourite(invoice._id) ? (
-              <StarSolid className="h-5 w-5" />
-            ) : (
-              <StarOutline className="h-5 w-5" />
-            )}
-          </button>
-          <button
-            onClick={() => deleteInvoice(invoice._id)}
-            className="bg-[#FDECEA] border border-[#F44336] text-[#C62828] p-2 rounded-xl text-sm font-medium hover:bg-[#FFCDD2] transition-colors duration-200"
-            title="Delete"
-          >
-            <TrashIcon className="h-5 w-5" />
-          </button>
-          <button
-            onClick={() => downloadFile(invoice.uploaded_image_id)}
-            className="bg-[#E6F4EA] border border-[#4CAF50] text-[#2E7D32] p-2 rounded-xl text-sm font-medium hover:bg-[#C8E6C9] transition-colors duration-200"
-            title="Download"
-          >
-            <ArrowDownTrayIcon className="h-5 w-5" />
-          </button>
-        </div>
-      </div>
-    </div>
-  </td>
-</tr>
+                          <button
+                            onClick={() => handleFavourite(invoice._id)}
+                            className={`px-3 py-1 rounded-xl text-sm font-medium transition-colors duration-200 ${
+                              isFavourite(invoice._id)
+                                ? "bg-yellow-50 border border-yellow-400 text-yellow-700 hover:bg-yellow-100"
+                                : "bg-gray-100 border border-gray-300 text-gray-600 hover:bg-yellow-50 hover:text-yellow-600"
+                            }`}
+                            title={
+                              isFavourite(invoice._id)
+                                ? "Unfavourite"
+                                : "Favourite"
+                            }
+                          >
+                            {isFavourite(invoice._id) ? "★" : "☆"}
+                          </button>
 
+                          <button
+                            onClick={() => deleteInvoice(invoice._id)}
+                            className="bg-[#FDECEA] border border-[#F44336] text-[#C62828] px-3 py-1 rounded-xl text-sm font-medium hover:bg-[#FFCDD2] transition"
+                            title="Delete"
+                          >
+                            Delete
+                          </button>
 
-  ))}
-</tbody>
-
-          </table>
-
-          {shownInvoices.length === 0 && (
-            <div className="text-gray-600 text-center mt-6">
-              No invoices found.
+                          <button
+                            onClick={() =>
+                              downloadFile(invoice.uploaded_image_id)
+                            }
+                            className="bg-[#E6F4EA] border border-[#4CAF50] text-[#2E7D32] px-3 py-1 rounded-xl text-sm font-medium hover:bg-[#C8E6C9] transition"
+                            title="Download"
+                          >
+                            Download
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td
+                        colSpan={4}
+                        className="text-center py-6 text-gray-500"
+                      >
+                        No invoices found.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
-          )}
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 };
