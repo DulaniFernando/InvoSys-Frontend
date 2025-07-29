@@ -58,7 +58,11 @@ const Navbar = () => {
               {({ isActive }) => (
                 <>
                   <img
-                    src={isActive || hovered === "dashboard" ? dashboardW : dashboard}
+                    src={
+                      isActive || hovered === "dashboard"
+                        ? dashboardW
+                        : dashboard
+                    }
                     alt="Dashboard"
                     className="w-6 h-6 mr-3"
                   />
@@ -77,7 +81,9 @@ const Navbar = () => {
               {({ isActive }) => (
                 <>
                   <img
-                    src={isActive || hovered === "field" ? fieldW : fieldManager}
+                    src={
+                      isActive || hovered === "field" ? fieldW : fieldManager
+                    }
                     alt="Field"
                     className="w-6 h-6 mr-3"
                   />
@@ -115,7 +121,11 @@ const Navbar = () => {
               {({ isActive }) => (
                 <>
                   <img
-                    src={isActive || hovered === "analytics" ? analyticsW : analytics}
+                    src={
+                      isActive || hovered === "analytics"
+                        ? analyticsW
+                        : analytics
+                    }
                     alt="Analytics"
                     className="w-6 h-6 mr-3"
                   />
@@ -134,7 +144,9 @@ const Navbar = () => {
               {({ isActive }) => (
                 <>
                   <img
-                    src={isActive || hovered === "documents" ? documentW : document}
+                    src={
+                      isActive || hovered === "documents" ? documentW : document
+                    }
                     alt="Documents"
                     className="w-6 h-6 mr-3"
                   />
@@ -168,6 +180,3 @@ const navLinkStyle = ({ isActive }) =>
   }`;
 
 export default Navbar;
-
-
-

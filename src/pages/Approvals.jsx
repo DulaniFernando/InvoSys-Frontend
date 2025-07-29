@@ -6,6 +6,7 @@ import UploadedImage from "../components/DisplayImage";
 const Approvals = () => {
   const [formData, setFormData] = useState({});
   const [tableData, setTableData] = useState([]);
+  const [invoiceNumber, setInvoiceNumber] = useState("");
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [message, setMessage] = useState("");
@@ -14,29 +15,31 @@ const Approvals = () => {
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
-  // Fetch uploaded file data
+  // Fetch uploaded file data + invoice number
   useEffect(() => {
     const fetchData = async () => {
       try {
         const response = await api.get("/upload");
+
         let extracted = response.data.extracted_text;
 
-        // If the extracted text is a string and contains markdown code blocks, clean it
+        // If extracted_text is a string with markdown/code block, clean it and parse JSON
         if (typeof extracted === "string") {
-          // Remove any markdown code block markers (` ```json ` and ` ``` `)
           extracted = extracted.replace(/^```json\s*|\s*```$/g, "").trim();
-
-          // Now try to parse the cleaned string into JSON
           try {
             extracted = JSON.parse(extracted);
           } catch (err) {
             console.warn("Failed to parse extracted_text:", err);
-            extracted = {}; // fallback to empty object if JSON parsing fails
+            extracted = {};
           }
         }
 
         setFormData(extracted || {});
         setTableData(response.data.table_data || []);
+
+        if (response.data.invoice_number) {
+          setInvoiceNumber(response.data.invoice_number);
+        }
       } catch (error) {
         console.error("Error fetching data:", error);
         setMessage("Failed to load data.");
@@ -48,6 +51,7 @@ const Approvals = () => {
     fetchData();
   }, []);
 
+  // Handle input change for extracted text fields
   const handleChange = (e, key) => {
     const sanitizedValue = e.target.value.replace(/["',]/g, "");
     setFormData({
@@ -56,12 +60,14 @@ const Approvals = () => {
     });
   };
 
-  const handleTableChange = (e, rowIndex, colIndex) => {
+  // Handle change in table data cells
+  const handleTableChange = (e, rowIndex, colKey) => {
     const updatedTable = [...tableData];
-    updatedTable[rowIndex][colIndex] = e.target.value;
+    updatedTable[rowIndex][colKey] = e.target.value;
     setTableData(updatedTable);
   };
 
+  // Validate required fields (non-empty)
   const validateForm = () => {
     const errors = {};
     for (const key in formData) {
@@ -80,6 +86,7 @@ const Approvals = () => {
     return Object.keys(errors).length === 0;
   };
 
+  // Submit form & table data + invoice number + file
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validateForm()) {
@@ -90,19 +97,21 @@ const Approvals = () => {
     try {
       setUpdating(true);
 
+      // Prepare payload to send
       const payload = {
         ...formData,
         DocDate: formData.DocDate?.replace(/-/g, ""),
         DocDueDate: formData.DocDueDate?.replace(/-/g, ""),
         TaxDate: formData.TaxDate?.replace(/-/g, ""),
-        DocumentLines: tableData.map((row) => ({
-          ...row,
-        })),
+        DocumentLines: tableData.map((row) => ({ ...row })),
+        invoice_number: invoiceNumber, // Include the extracted invoice number here
       };
+      console.log("Payload to send:", payload);
 
       const formDataToSend = new FormData();
       formDataToSend.append("data", JSON.stringify(payload));
 
+      // Fetch the uploaded file blob from backend endpoint
       const fileResponse = await api.get("/upload/file", {
         responseType: "blob",
       });
@@ -131,32 +140,32 @@ const Approvals = () => {
 
   return (
     <div className="flex h-screen bg-gray-100 overflow-hidden">
-      {" "}
-      {/* Fixed height */}
+      {/* Sidebar */}
       <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
+
+      {/* Main content */}
       <div
         className={`flex flex-col w-full p-8 transition-all duration-300 ${
           isSidebarOpen ? "md:ml-[320px]" : "ml-[25px]"
         }`}
       >
-        {/* Main Grid: Fixed height minus header */}
         <div
           className={`grid gap-4 transition-all duration-300 ${
             isSidebarOpen ? "grid-cols-1" : "md:grid-cols-2"
-          } flex-1 h-[calc(100vh-6rem)]`} // adjust for padding/header
+          } flex-1 h-[calc(100vh-6rem)]`}
         >
-          {/* Left Panel (Image) */}
+          {/* Left panel: Uploaded image preview */}
           <div className="bg-white rounded-lg shadow overflow-hidden">
             <UploadedImage />
           </div>
 
-          {/* Right Panel (Form) */}
+          {/* Right panel: Form */}
           <div className="bg-white rounded-lg shadow overflow-y-auto p-4">
             {loading ? (
               <p className="text-gray-600">Loading data...</p>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6 min-w-[300px]">
-                {/* Form Inputs */}
+                {/* Extracted text fields */}
                 <div className="space-y-4">
                   {Object.keys(formData).map((key) => {
                     const sanitizedLabel = key.replace(/["',]/g, "");
@@ -185,7 +194,7 @@ const Approvals = () => {
                   })}
                 </div>
 
-                {/* Table */}
+                {/* Table data */}
                 <h2 className="text-xl md:text-2xl font-bold text-gray-800 mt-6">
                   Table Data
                 </h2>
@@ -231,7 +240,7 @@ const Approvals = () => {
                   <p className="text-gray-600">No table data available.</p>
                 )}
 
-                {/* Floating Submit Button */}
+                {/* Submit button */}
                 <div className="sticky bottom-0 bg-white p-4 mt-6 rounded-b-lg shadow-inner">
                   <button
                     type="submit"
@@ -246,6 +255,7 @@ const Approvals = () => {
           </div>
         </div>
 
+        {/* Status message */}
         {message && (
           <p className="mt-4 text-lg font-semibold text-green-600">{message}</p>
         )}

@@ -58,22 +58,35 @@ function App() {
     <>
       <NotificationProvider>
         <Router>
-        <AuthProvider>
+          <AuthProvider>
             <NotificationContainer />
-          <Routes>
+            <Routes>
               <Route path="/" element={<Login />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/forgot_password" element={<Forgot_password />} />
               <Route path="/addfile" element={<AddFile />} />
               <Route path="/admin/add-field" element={<AdminAddField />} />
-            <Route element={<PrivateRoute allowedRoles={['admin']} />}>
-              <Route path="/admin/add_user" element={<AddUser />} />
-            </Route>
+              {/* <Route path="/admin/add_user" element={
+              <PrivateRoute allowedRoles={['admin']} user={user} />
+            }>
+              <Route path="/admin/add_user" element={<Add_user />} />
+            </Route> */}
+              {/* <Route
+              path="/admin/add_user"
+              element={
+                <PrivateRoute allowedRoles={["Admin"]}>
+                  <AddUser />
+                </PrivateRoute>
+              }
+            /> */}
+              <Route element={<PrivateRoute allowedRoles={["admin"]} />}>
+                <Route path="/admin/add_user" element={<AddUser />} />
+              </Route>
 
               <Route path="/home" element={<Dashboard />} />
               <Route path="/otp" element={<Otp />} />
               <Route path="/admin/add_user" element={<AddUser />} />
-              <Route path="/reset_password" element={<ResetPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/analytics" element={<ErrorDashboard />} />
               <Route path="/upload" element={<InvoiceUpload />} />
               <Route path="/upload-history" element={<UploadHistory />} />
@@ -96,14 +109,13 @@ function App() {
               <Route path="/approver" element={<ApproverInterface />} />
               <Route path="/rejected" element={<RejectTable />} />
               <Route
-              path="/MobApproved/:invoiceID"
-              element={<MobileApproveDetails />}
-            />
+                path="/MobApproved/:invoiceID"
+                element={<MobileApproveDetails />}
+              />
               <Route path="/field-mapping" element={<FieldMappingForm />} />
-            <Route path="/unauthorized" element={<Unauthorized />} />
-
+              <Route path="/unauthorized" element={<Unauthorized />} />
             </Routes>
-        </AuthProvider>
+          </AuthProvider>
         </Router>
       </NotificationProvider>
     </>

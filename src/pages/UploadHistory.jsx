@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../api";
 import Sidebar from "../components/SidebarUser";
-import ImageDisplay from "../components/HistoryImageDisplay"; // Import the new ImageDisplay component
-// import { Search, Filter } from "lucide-react";
+import ImageDisplay from "../components/HistoryImageDisplay";
 
 const UploadHistory = () => {
   const [approvals, setApprovals] = useState([]);
@@ -13,6 +12,14 @@ const UploadHistory = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
+
+  // Disable page scroll while component is mounted
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, []);
 
   useEffect(() => {
     const fetchApprovals = async () => {
@@ -61,6 +68,10 @@ const UploadHistory = () => {
     ).includes(search.toLowerCase())
   );
 
+  const columnHeaders = [
+    ...new Set(tableData.flatMap((row) => Object.keys(row || {}))),
+  ];
+
   return (
     <div className="flex bg-[#f8f9fa] min-h-screen relative">
       <div
@@ -75,7 +86,7 @@ const UploadHistory = () => {
         <div
           className="fixed inset-0 bg-black opacity-40 z-40 md:hidden"
           onClick={toggleSidebar}
-        ></div>
+        />
       )}
 
       <div
@@ -100,7 +111,6 @@ const UploadHistory = () => {
               </div>
 
               <div className="flex items-center gap-3 bg-white px-3 py-1.5 rounded-lg shadow-sm border w-full sm:w-auto">
-                {/* <Search size={18} className="text-gray-400" /> */}
                 <input
                   type="text"
                   placeholder="search..."
@@ -108,14 +118,13 @@ const UploadHistory = () => {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
-                {/* <Filter size={18} className="text-gray-400 cursor-pointer" /> */}
               </div>
             </div>
 
             {/* Table */}
             <div className="rounded-xl shadow bg-white overflow-hidden">
               <div className="min-w-[600px]">
-                <div className="grid grid-cols-4 bg-[#eef4e9] text-sm font-semibold text-gray-600 px-6 py-3">
+                <div className="grid grid-cols-4 bg-[#eef4e9] text-sm font-semibold text-gray-600 px-6 py-3 text-center items-center justify-items-center">
                   <div>Invoice</div>
                   <div>Date</div>
                   <div>Status</div>
@@ -126,12 +135,12 @@ const UploadHistory = () => {
                   {filteredApprovals.map((item, index) => (
                     <div
                       key={index}
-                      className="grid grid-cols-4 items-center border-t px-6 py-4 hover:bg-gray-50 transition"
+                      className="grid grid-cols-4 items-center border-t px-6 py-4 hover:bg-gray-50 transition text-center justify-items-center"
                     >
                       <div className="text-sm font-medium">
                         {item.invoice_number || "Invoice #" + (index + 1)}
                       </div>
-                      <div className="text-sm text-blue-500">
+                      <div className="text-sm text-500">
                         {new Date(
                           item.date || item.created_at || Date.now()
                         ).toLocaleDateString("en-US", {
@@ -144,10 +153,10 @@ const UploadHistory = () => {
                         <span
                           className={`text-xs px-3 py-1 rounded-full font-semibold ${
                             item.status === "SUCCESS"
-                              ? "bg-green-100 text-green-600"
+                              ? " text-green-600"
                               : item.status === "ERROR"
-                              ? "bg-red-100 text-red-600"
-                              : "bg-gray-100 text-gray-600"
+                              ? "text-red-600"
+                              : " text-gray-600"
                           }`}
                         >
                           {item.status || "PENDING"}
@@ -156,7 +165,7 @@ const UploadHistory = () => {
                       <div>
                         <button
                           onClick={() => handleOpen(item)}
-                          className="text-sm text-white bg-blue-600 px-3 py-1 rounded hover:bg-blue-700 transition"
+                          className="bg-[#E3F2FD] border border-[#2196F3] text-[#1565C0] px-3 py-1 rounded-xl text-sm font-medium hover:bg-[#BBDEFB] transition-colors duration-200 flex items-center justify-center"
                         >
                           Open
                         </button>
@@ -206,11 +215,7 @@ const UploadHistory = () => {
                   <table className="w-full border mt-2 text-sm">
                     <thead>
                       <tr className="bg-gray-100">
-                        {[
-                          ...new Set(
-                            tableData.flatMap((row) => Object.keys(row || {}))
-                          ),
-                        ].map((key) => (
+                        {columnHeaders.map((key) => (
                           <th
                             key={key}
                             className="border px-2 py-1 font-medium text-left"
@@ -223,11 +228,7 @@ const UploadHistory = () => {
                     <tbody>
                       {tableData.map((row, rowIndex) => (
                         <tr key={rowIndex}>
-                          {[
-                            ...new Set(
-                              tableData.flatMap((row) => Object.keys(row || {}))
-                            ),
-                          ].map((key) => (
+                          {columnHeaders.map((key) => (
                             <td
                               key={key}
                               className="border px-2 py-1 h-10 align-middle"

@@ -45,6 +45,16 @@ const AddUser = () => {
       formData.mobileNumber,
       formData.role,
     ]; // Add all required fields here
+    const nameRegex = /^[A-Za-z\s]+$/;
+    const mobileRegex = /^0\d{9}$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const addressRegex = /^[A-Za-z0-9\s,.-]+$/;
+    const usernameRegex = /^[A-Za-z0-9 ]+$/;
+    const requiredFields = [
+      formData.name,
+      formData.mobileNumber,
+      formData.role,
+    ]; // Add all required fields here
 
     if (requiredFields.some((field) => !field.trim())) {
       setError("All fields are required.");
