@@ -1,5 +1,3 @@
-// frontend/pages/AdminErrorDashboard.jsx
-
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ErrorTypePie from "../components/ErrorTypePie";
@@ -8,7 +6,7 @@ import UserErrors from "../components/UserErros";
 import Navbar from "../components/Navbar";
 import ErrorSummary from "../components/ErrorSummary";
 import InvoiceLog from "../components/InvoiceLog";
-import axios from "axios";
+import api from "../api"; // <- use api instance here
 
 const AdminErrorDashboard = () => {
   const [errorData, setErrorData] = useState([]);
@@ -24,15 +22,13 @@ const AdminErrorDashboard = () => {
   useEffect(() => {
     const fetchErrorData = async () => {
       try {
-        const { data } = await axios.get(
-          `http://localhost:8000/errors/errors-pie/${userIdentifier}`
-        );
+        const { data } = await api.get(`/errors/errors-pie/${userIdentifier}`);
+
         setErrorData([
           { name: "Resolved Errors", value: data.error_counts.resolved },
           { name: "Unresolved Errors", value: data.error_counts.unresolved },
         ]);
 
-        // ✅ CHANGE: Updated error type names
         const errorTypes = [
           "Validation Errors",
           "System Errors",
@@ -45,13 +41,13 @@ const AdminErrorDashboard = () => {
           }))
         );
 
-        const summaryResponse = await axios.get(
-          `http://localhost:8000/errors/error-summary/${userIdentifier}`
+        const summaryResponse = await api.get(
+          `/errors/error-summary/${userIdentifier}`
         );
         setErrorSummaryData(summaryResponse.data);
 
-        const invoiceResponse = await axios.get(
-          `http://localhost:8000/errors/invoice-log/${userIdentifier}`
+        const invoiceResponse = await api.get(
+          `/errors/invoice-log/${userIdentifier}`
         );
         if (invoiceResponse.data && Array.isArray(invoiceResponse.data.data)) {
           setInvoiceLogData(invoiceResponse.data.data);

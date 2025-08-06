@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../api"; // use centralized axios instance
 import AddNewField from "./AddField";
 import DeleteConfirmationModal from "./DeleteConfirmation";
 
@@ -20,7 +20,7 @@ const DisplayFields = () => {
     if (!fieldToDelete) return;
 
     try {
-      await axios.delete(`http://127.0.0.1:8000/data/fields/${fieldToDelete}`);
+      await api.delete(`/data/fields/${fieldToDelete}`);
       setFields(fields.filter((field) => field._id !== fieldToDelete));
     } catch (error) {
       setError("Failed to delete field. Please try again.");
@@ -33,7 +33,7 @@ const DisplayFields = () => {
 
   const fetchFields = async () => {
     try {
-      const response = await axios.get("http://127.0.0.1:8000/data/fields");
+      const response = await api.get("/data/fields");
       setFields(response.data);
       setError("");
     } catch (err) {
@@ -57,7 +57,9 @@ const DisplayFields = () => {
     <div className="w-full max-w-screen-xl mx-auto my-5 text-center flex gap-5">
       {/* Field List Table */}
       <div className="flex-1 min-w-[600px] overflow-hidden">
-        <h2 className="text-2xl font-bold mb-4 text-center font-nunito">Field List</h2>
+        <h2 className="text-2xl font-bold mb-4 text-center font-nunito">
+          Field List
+        </h2>
         {loading ? (
           <p>Loading fields...</p>
         ) : error ? (

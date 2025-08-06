@@ -13,18 +13,10 @@ const UploadHistory = () => {
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
-  // Disable page scroll while component is mounted
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "auto";
-    };
-  }, []);
-
   useEffect(() => {
     const fetchApprovals = async () => {
       try {
-        const res = await api.get("http://localhost:8000/approve");
+        const res = await api.get("/approve");
         setApprovals(res.data);
       } catch (err) {
         console.error("Failed to load:", err);
@@ -36,8 +28,7 @@ const UploadHistory = () => {
   const handleOpen = async (item) => {
     setSelectedApproval(item);
     try {
-      console.log("Selected item ID: ", item.id);
-      const res = await api.get(`http://localhost:8000/approve/${item.id}`);
+      const res = await api.get(`/approve/${item.id}`);
 
       const extracted = res.data.extracted_text || {};
       const table = res.data.table_data || [];
@@ -62,15 +53,10 @@ const UploadHistory = () => {
   };
 
   const filteredApprovals = approvals.filter((item) =>
-    (item.invoice_number
-      ? item.invoice_number.toString().toLowerCase()
-      : ""
-    ).includes(search.toLowerCase())
+    (item.invoice_number ? item.invoice_number.toString().toLowerCase() : "").includes(search.toLowerCase())
   );
 
-  const columnHeaders = [
-    ...new Set(tableData.flatMap((row) => Object.keys(row || {}))),
-  ];
+  const columnHeaders = [...new Set(tableData.flatMap((row) => Object.keys(row || {})))];
 
   return (
     <div className="flex bg-[#f8f9fa] min-h-screen relative">
@@ -141,9 +127,7 @@ const UploadHistory = () => {
                         {item.invoice_number || "Invoice #" + (index + 1)}
                       </div>
                       <div className="text-sm text-500">
-                        {new Date(
-                          item.date || item.created_at || Date.now()
-                        ).toLocaleDateString("en-US", {
+                        {new Date(item.date || item.created_at || Date.now()).toLocaleDateString("en-US", {
                           year: "numeric",
                           month: "short",
                           day: "numeric",

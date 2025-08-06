@@ -1,6 +1,5 @@
-// frontend/src/components/UserErros.jsx
-
 import React, { useEffect, useState } from "react";
+import { fetchErrorsByUser } from "../api"; // adjust path if needed
 import {
   BarChart,
   Bar,
@@ -17,12 +16,10 @@ const ErrorChart = () => {
   useEffect(() => {
     const fetchErrorData = async () => {
       try {
-        const response = await fetch(
-          "http://localhost:8000/errors/errors-by-user"
-        );
-        let data = await response.json();
+        const response = await fetchErrorsByUser();
+        let data = response.data;
 
-        // Sorting user IDs numerically
+        // Sort user IDs numerically
         data.sort((a, b) => {
           const numA = parseInt(a.userId.replace("UID", ""), 10);
           const numB = parseInt(b.userId.replace("UID", ""), 10);
@@ -76,14 +73,14 @@ const ErrorChart = () => {
                 border: "1px solid #D3D3D3",
                 boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
               }}
-            />{" "}
+            />
             <Legend
               wrapperStyle={{
                 fontSize: "14px",
                 paddingBottom: "20px",
                 paddingTop: "20px",
               }}
-            />{" "}
+            />
             <Bar
               dataKey="validation"
               stackId="a"
@@ -100,7 +97,6 @@ const ErrorChart = () => {
               barSize={30}
               radius={[2, 2, 2, 2]}
             />
-            {/* ✅ CHANGE: Updated Bar component for 'integration' errors */}
             <Bar
               dataKey="integration"
               stackId="a"

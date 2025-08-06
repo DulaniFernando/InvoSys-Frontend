@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import axios from "axios";
+import api from "../api";  // Use shared api instance
 import backgroundSvg from "../assets/login_back.svg";
 
 const OTPVerification = () => {
@@ -31,7 +31,8 @@ const OTPVerification = () => {
     setLoading(true);
 
     try {
-      const response = await axios.post("http://localhost:8000/verify-otp", {
+      // Use shared api instance and relative URL
+      const response = await api.post("/verify-otp", {
         email,
         otp,
       });
@@ -72,7 +73,7 @@ const OTPVerification = () => {
             value={otp}
             onChange={(e) => setOTP(e.target.value)}
             required
-            className="block w-[280px] h-[66px] rounded-[15px] bg-white px-3 py-1.5 text-[16px] text-[#809FB8] outline outline-2 outline-[#D9E1E7] placeholder:text-gray-400 focus:outline-2 focus:outline-[#217EFD]/[0.29]"
+            className="block w-[280px] h-[66px] rounded-[15px] bg-white px-3 py-1.5 text-[16px] text-[#809FB8]  outline-2 outline-[#D9E1E7] placeholder:text-gray-400 focus:outline-2 focus:outline-[#217EFD]/[0.29]"
           />
           {error && <p className="text-red-500 text-sm">{error}</p>}
           <button

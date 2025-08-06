@@ -26,38 +26,46 @@ function UploadPhoto() {
       await axios.post("http://localhost:8000/upload", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      setStatus("Upload successful!");
+      setStatus("✅ Upload successful!");
+      setFile(null); // reset file input after success
     } catch (err) {
       console.error(err);
-      setStatus("Upload failed.");
+      setStatus("❌ Upload failed.");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div>
-      <h2>Upload Invoice</h2>
+    <div className="max-w-md mx-auto p-4">
+      <h2 className="text-xl font-bold mb-4">Upload Invoice</h2>
       <input
         type="file"
         accept="image/*"
         capture="environment"
         onChange={handleFileChange}
+        disabled={isLoading}
+        className="mb-4"
       />
 
-      <button onClick={handleUpload} disabled={isLoading}>
-        {isLoading ? <span className="spinner"></span> : "Upload"}
+      <button
+        onClick={handleUpload}
+        disabled={isLoading}
+        className="w-full bg-blue-600 text-white py-2 rounded disabled:opacity-50 flex justify-center items-center gap-2"
+      >
+        {isLoading && <span className="spinner" />}
+        {isLoading ? "Uploading..." : "Upload"}
       </button>
 
-      <p>{status}</p>
+      {status && <p className="mt-3 text-center">{status}</p>}
 
       <style>{`
         .spinner {
           display: inline-block;
-          width: 16px;
-          height: 16px;
-          border: 2px solid rgba(0, 0, 0, 0.2);
-          border-top: 2px solid #000;
+          width: 18px;
+          height: 18px;
+          border: 3px solid rgba(255, 255, 255, 0.3);
+          border-top: 3px solid white;
           border-radius: 50%;
           animation: spin 0.6s linear infinite;
         }
