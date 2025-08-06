@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { fetchUserErrors } from "../api"; // adjust path accordingly
+import React, { useEffect, useState } from "react";
+import api from "../api"; // your axios instance
 import ErrorDetailModal from "./ErrorDetailModal";
 
 const UserErrorLog = ({ userId }) => {
@@ -14,9 +14,14 @@ const UserErrorLog = ({ userId }) => {
     setLoading(true);
     setErrorMsg("");
     try {
-      const res = await fetchUserErrors(userId, filter);
+      // Compose query params
+      let url = `/errors/logs?user=${userId}`;
+      if (filter !== "all") url += `&status=${filter}`;
+
+      const res = await api.get(url);
       setErrors(Array.isArray(res.data) ? res.data : []);
-    } catch {
+    } catch (err) {
+      console.error(err);
       setErrors([]);
       setErrorMsg("Failed to load error logs.");
     } finally {
@@ -60,7 +65,6 @@ const UserErrorLog = ({ userId }) => {
 
       {loading && <p>Loading...</p>}
       {errorMsg && <p className="text-red-500">{errorMsg}</p>}
-
       {!loading && errors.length === 0 && (
         <p className="text-gray-500">No error logs found.</p>
       )}

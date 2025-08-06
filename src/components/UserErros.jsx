@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { fetchErrorsByUser } from "../api"; // adjust path if needed
+import api from "../api"; // Your axios instance
 import {
   BarChart,
   Bar,
@@ -16,8 +16,8 @@ const ErrorChart = () => {
   useEffect(() => {
     const fetchErrorData = async () => {
       try {
-        const response = await fetchErrorsByUser();
-        let data = response.data;
+        const response = await api.get("/errors/errors-by-user");
+        const data = response.data;
 
         // Sort user IDs numerically
         data.sort((a, b) => {
