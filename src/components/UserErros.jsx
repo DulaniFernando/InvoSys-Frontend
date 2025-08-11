@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   BarChart,
   Bar,
@@ -7,105 +7,75 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
+  CartesianGrid,
 } from "recharts";
+
+const mockErrorData = [
+  { userId: "UID001", validation: 4, system: 2, integration: 3 },
+  { userId: "UID002", validation: 1, system: 0, integration: 5 },
+  { userId: "UID003", validation: 3, system: 4, integration: 1 },
+  { userId: "UID004", validation: 2, system: 3, integration: 2 },
+  { userId: "UID005", validation: 0, system: 1, integration: 4 },
+];
 
 const ErrorChart = () => {
   const [errorData, setErrorData] = useState([]);
 
   useEffect(() => {
-    const fetchErrorData = async () => {
-      try {
-        const response = await fetch(
-          "http://localhost:8000/errors/errors-by-user"
-        );
-        let data = await response.json();
-
-        // Sorting user IDs numerically
-        data.sort((a, b) => {
-          const numA = parseInt(a.userId.replace("UID", ""), 10);
-          const numB = parseInt(b.userId.replace("UID", ""), 10);
-          return numA - numB;
-        });
-
-        setErrorData(data);
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      }
-    };
-
-    fetchErrorData();
+    // Simulate fetch with mock data
+    setTimeout(() => {
+      setErrorData(mockErrorData);
+    }, 500);
   }, []);
 
   return (
-    <div
-      className="p-6 bg-white shadow-lg rounded-2xl transition-all hover:shadow-2xl hover:scale-102 overflow-x-auto"
-      style={{
-        height: "450px",
-        minHeight: "350px",
-        border: "1px solid #D3D3D3",
-        borderRadius: "0.75rem",
-        boxSizing: "border-box",
-        boxShadow: "0 0 10px rgba(0,0,0,0.5)",
-      }}
-    >
-      <h2 className="text-xl font-bold mb-4 text-center text-gray-800">
-        User Error Breakdown
+    <div className="p-6 bg-white rounded-2xl border border-gray-300 shadow-md hover:shadow-lg transition-all w-full">
+      <h2 className="text-2xl font-semibold text-center text-gray-800 mb-6">
+        📊 User Error Breakdown
       </h2>
+
       <div className="bg-gray-50 p-4 rounded-xl shadow-inner">
-        <ResponsiveContainer width="100%" height={300}>
+        <ResponsiveContainer width="100%" height={350}>
           <BarChart
             data={errorData}
-            margin={{ top: 20, right: 30, left: 20, bottom: 50 }}
-            barGap={20}
-            barCategoryGap={50}
+            margin={{ top: 20, right: 30, left: 10, bottom: 60 }}
+            barCategoryGap={30}
           >
+            <CartesianGrid strokeDasharray="3 3" />
             <XAxis
               dataKey="userId"
               angle={-20}
               textAnchor="end"
               interval={0}
-              tick={{ fontSize: 12, fill: "#4A4A4A" }}
+              tick={{ fontSize: 12, fill: "#374151" }}
             />
             <YAxis />
             <Tooltip
               contentStyle={{
-                backgroundColor: "rgba(255, 255, 255, 0.85)",
+                backgroundColor: "#f9fafb",
                 borderRadius: "8px",
-                border: "1px solid #D3D3D3",
-                boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+                border: "1px solid #d1d5db",
+                fontSize: "14px",
               }}
-            />{" "}
+            />
             <Legend
               wrapperStyle={{
                 fontSize: "14px",
-                paddingBottom: "20px",
-                paddingTop: "20px",
+                marginTop: "10px",
               }}
-            />{" "}
+            />
             <Bar
               dataKey="validation"
               stackId="a"
-              fill="#5A4FCF"
+              fill="#6366F1"
               name="Validation"
-              barSize={30}
-              radius={[2, 2, 2, 2]}
             />
-            <Bar
-              dataKey="system"
-              stackId="a"
-              fill="#A3A3C2"
-              name="System"
-              barSize={30}
-              radius={[2, 2, 2, 2]}
-            />
-            {/* ✅ CHANGE: Updated Bar component for 'integration' errors */}
+            <Bar dataKey="system" stackId="a" fill="#60A5FA" name="System" />
             <Bar
               dataKey="integration"
               stackId="a"
-              fill="#3D82EB"
+              fill="#38BDF8"
               name="Integration"
-              barSize={30}
-              radius={[2, 2, 2, 2]}
             />
           </BarChart>
         </ResponsiveContainer>
@@ -113,4 +83,5 @@ const ErrorChart = () => {
     </div>
   );
 };
+
 export default ErrorChart;

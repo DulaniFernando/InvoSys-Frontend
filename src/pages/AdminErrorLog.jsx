@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import ErrorDetailModal from "../components/ErrorDetailModal";
-import Navbar from "../components/Navbar"; // ✅ Add Navbar import
+import Navbar from "../components/Navbar"; 
 
 const AdminErrorLog = () => {
   const [errors, setErrors] = useState([]);
@@ -121,8 +121,8 @@ const AdminErrorLog = () => {
           </div>
         </div>
 
-        {/* ✅ Filter Panel Overlay */}
-        {/* ✅ Filter Panel Overlay */}
+        {/* Filter Panel Overlay */}
+       
         {showFilterOptions && (
           <>
             <div

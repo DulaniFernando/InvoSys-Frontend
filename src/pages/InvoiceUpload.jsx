@@ -16,8 +16,9 @@ function InvoiceUpload() {
     <div className="flex">
       <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
 
+      {/* This is the main content container */}
       <div
-        className={`transition-all duration-500 ease-in-out w-full min-h-screen ${
+        className={`flex items-center justify-center transition-all duration-500 ease-in-out w-full min-h-screen ${
           isSidebarOpen ? "ml-[320px] px-6" : "ml-16 px-12"
         }`}
       >
