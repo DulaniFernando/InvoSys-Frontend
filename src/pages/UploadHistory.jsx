@@ -136,14 +136,14 @@ const UploadHistory = () => {
                       <div>
                         <span
                           className={`text-xs px-3 py-1 rounded-full font-semibold ${
-                            item.status === "SUCCESS"
+                            item.Status === "SUCCESS"
                               ? " text-green-600"
-                              : item.status === "ERROR"
+                              : item.Status === "ERROR"
                               ? "text-red-600"
                               : " text-gray-600"
                           }`}
                         >
-                          {item.status || "PENDING"}
+                          {item.Status || "PENDING"}
                         </span>
                       </div>
                       <div>

@@ -11,7 +11,6 @@ const Approvals = () => {
   const [updating, setUpdating] = useState(false);
   const [message, setMessage] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [formErrors, setFormErrors] = useState({});
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
@@ -67,45 +66,48 @@ const Approvals = () => {
     setTableData(updatedTable);
   };
 
-  // Validate required fields (non-empty)
-  const validateForm = () => {
-    const errors = {};
-    for (const key in formData) {
-      const value = formData[key];
-      if (
-        value === undefined ||
-        value === null ||
-        (typeof value === "string" && value.trim() === "") ||
-        (typeof value !== "string" && value === "")
-      ) {
-        errors[key] = "This field is required";
-      }
-    }
-
-    setFormErrors(errors);
-    return Object.keys(errors).length === 0;
-  };
-
   // Submit form & table data + invoice number + file
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validateForm()) {
-      setMessage("Please correct the errors before submitting.");
-      return;
-    }
 
     try {
       setUpdating(true);
 
+      // Convert empty strings/undefined to null
+      const cleanedFormData = {};
+      for (const key in formData) {
+        const value = formData[key];
+        cleanedFormData[key] =
+          value === undefined ||
+          value === null ||
+          (typeof value === "string" && value.trim() === "")
+            ? null
+            : value;
+      }
+
+      const cleanedTableData = tableData.map((row) => {
+        const cleanedRow = {};
+        for (const colKey in row) {
+          cleanedRow[colKey] =
+            row[colKey] === undefined ||
+            row[colKey] === null ||
+            (typeof row[colKey] === "string" && row[colKey].trim() === "")
+              ? null
+              : row[colKey];
+        }
+        return cleanedRow;
+      });
+
       // Prepare payload to send
       const payload = {
-        ...formData,
-        DocDate: formData.DocDate?.replace(/-/g, ""),
-        DocDueDate: formData.DocDueDate?.replace(/-/g, ""),
-        TaxDate: formData.TaxDate?.replace(/-/g, ""),
-        DocumentLines: tableData.map((row) => ({ ...row })),
-        invoice_number: invoiceNumber, // Include the extracted invoice number here
+        ...cleanedFormData,
+        DocDate: cleanedFormData.DocDate?.replace(/-/g, ""),
+        DocDueDate: cleanedFormData.DocDueDate?.replace(/-/g, ""),
+        TaxDate: cleanedFormData.TaxDate?.replace(/-/g, ""),
+        DocumentLines: cleanedTableData,
+        invoice_number: invoiceNumber,
       };
+
       console.log("Payload to send:", payload);
 
       const formDataToSend = new FormData();
@@ -176,19 +178,11 @@ const Approvals = () => {
                         </label>
                         <input
                           type="text"
-                          value={formData[key]}
+                          value={formData[key] ?? ""}
                           onChange={(e) => handleChange(e, key)}
-                          className={`border p-2 rounded-md focus:outline-none focus:ring-2 ${
-                            formErrors[key]
-                              ? "border-red-500 focus:ring-red-500"
-                              : "border-gray-300 focus:ring-blue-500"
-                          }`}
+                          placeholder="Optional"
+                          className="border p-2 rounded-md focus:outline-none focus:ring-2 border-gray-300 focus:ring-blue-500"
                         />
-                        {formErrors[key] && (
-                          <span className="text-red-600 text-sm">
-                            {formErrors[key]}
-                          </span>
-                        )}
                       </div>
                     );
                   })}
@@ -223,10 +217,11 @@ const Approvals = () => {
                               >
                                 <input
                                   type="text"
-                                  value={row[colKey]}
+                                  value={row[colKey] ?? ""}
                                   onChange={(e) =>
                                     handleTableChange(e, rowIndex, colKey)
                                   }
+                                  placeholder="Optional"
                                   className="w-full border border-gray-300 p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 />
                               </td>

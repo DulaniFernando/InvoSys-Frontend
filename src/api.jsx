@@ -1,6 +1,6 @@
 import axios from "axios";
 
-export const baseURL = "http://44.201.110.154:8000";
+export const baseURL = "http://localhost:8000";
 
 const refreshToken = async () => {
   try {
