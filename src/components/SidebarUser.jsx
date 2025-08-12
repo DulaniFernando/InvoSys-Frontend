@@ -60,7 +60,11 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
               {({ isActive }) => (
                 <>
                   <img
-                    src={isActive || hovered === "dashboard" ? dashboardW : dashboard}
+                    src={
+                      isActive || hovered === "dashboard"
+                        ? dashboardW
+                        : dashboard
+                    }
                     alt="Dashboard"
                     className="w-6 h-6 mr-3"
                   />
@@ -94,16 +98,6 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                   Upload
                 </>
               )}
-              {({ isActive }) => (
-                <>
-                  <img
-                    src={isActive || hovered === "upload" ? uploadW : upload}
-                    alt="Upload"
-                    className="w-6 h-6 mr-3"
-                  />
-                  Upload
-                </>
-              )}
             </NavLink>
           </li>
 
@@ -124,7 +118,11 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
               {({ isActive }) => (
                 <>
                   <img
-                    src={isActive || hovered === "approvals" ? approvalsW : approvals}
+                    src={
+                      isActive || hovered === "approvals"
+                        ? approvalsW
+                        : approvals
+                    }
                     alt="Approvals"
                     className="w-6 h-6 mr-3"
                   />
@@ -151,7 +149,11 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
               {({ isActive }) => (
                 <>
                   <img
-                    src={isActive || hovered === "analytics" ? analyticsW : analytics}
+                    src={
+                      isActive || hovered === "analytics"
+                        ? analyticsW
+                        : analytics
+                    }
                     alt="Analytics"
                     className="w-6 h-6 mr-3"
                   />
@@ -185,16 +187,6 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                   History
                 </>
               )}
-              {({ isActive }) => (
-                <>
-                  <img
-                    src={isActive || hovered === "history" ? historyW : history}
-                    alt="History"
-                    className="w-6 h-6 mr-3"
-                  />
-                  History
-                </>
-              )}
             </NavLink>
           </li>
 
@@ -217,7 +209,9 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 <>
                   <svg
                     className={`w-6 h-6 mr-3 ${
-                      isActive || hovered === "field" ? "text-white" : "text-[#384455]"
+                      isActive || hovered === "field"
+                        ? "text-white"
+                        : "text-[#384455]"
                     }`}
                     fill="none"
                     stroke="currentColor"
