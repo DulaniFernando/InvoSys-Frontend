@@ -1,59 +1,68 @@
 import React, { useState, useEffect } from "react";
-import ErrorTypePie from "../components/ErrorTypePie";
-import ErrorCountPie from "../components/ErrorCountPie";
+import axios from "axios";
 import SideBar from "../components/SidebarUser";
 import ErrorSummary from "../components/ErrorSummary";
 import InvoiceLog from "../components/InvoiceLog";
 import UserErrorLog from "../components/UserErrorLog";
-import axios from "axios";
+import ErrorCountPie from "../components/ErrorCountPie";
+import ErrorTypePie from "../components/ErrorTypePie";
+
+const boxShadowStyle = {
+  boxShadow: `0 2px 4px -1px #808D7C80, 0 1px 2px -2px #5F6F6580, 0 0 2px #9CA98680`,
+  transition: "all 0.3s ease-in-out",
+  backgroundColor: "#C9DABF",
+  borderRadius: "0.5rem",
+  padding: "1rem",
+};
+
+const hoverColor = "#9CA986";
+const hoverLightColor = "#B7C79B";
+
+const applyHover = (e, color = hoverColor) => {
+  e.currentTarget.style.backgroundColor = color;
+};
+
+const removeHover = (e) => {
+  e.currentTarget.style.backgroundColor = boxShadowStyle.backgroundColor;
+};
 
 const ErrorDashboard = () => {
-  // ✅ --- START: MODIFIED SECTION ---
-  const [user, setUser] = useState(null); // State to hold the logged-in user's data
+  const [user, setUser] = useState(null);
   const [errorData, setErrorData] = useState([]);
   const [errorDataType, setErrorDataType] = useState([]);
   const [errorSummaryData, setErrorSummaryData] = useState(null);
-  const [invoiceLogData, setInvoiceLogData] = useState([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
-  // 1. Fetch the current user's data when the component loads
   useEffect(() => {
     const fetchCurrentUser = async () => {
       const token = localStorage.getItem("access_token");
       if (token) {
         try {
-          // Use the /users/me endpoint to get the authenticated user's details
           const { data } = await axios.get("http://localhost:8000/errors/me", {
             headers: { Authorization: `Bearer ${token}` },
           });
-          setUser(data); // Store the full user object in state
+          setUser(data);
         } catch (error) {
           console.error("Failed to fetch user details:", error);
-          // Handle error, maybe redirect to login
         }
       }
     };
-
     fetchCurrentUser();
-  }, []); // The empty array ensures this runs only once on mount
+  }, []);
 
-  // 2. Derive the identifier from the 'user' state object
   const userIdentifier = user
     ? user.role === "admin"
       ? "admin"
       : user.id
     : null;
 
-  // 3. This effect now depends on 'userIdentifier' and will run after user data is fetched
   useEffect(() => {
-    // Only fetch data if we have a valid identifier
     if (!userIdentifier) return;
 
-    const fetchErrorData = async () => {
+    const fetchDashboardData = async () => {
       try {
-        // pie data
         const { data } = await axios.get(
           `http://localhost:8000/errors/errors-pie/${userIdentifier}`
         );
@@ -61,60 +70,88 @@ const ErrorDashboard = () => {
           { name: "Resolved Errors", value: data.error_counts.resolved },
           { name: "Unresolved Errors", value: data.error_counts.unresolved },
         ]);
-        const types = ["Validation Errors", "System Errors", "Timeout Errors"];
-        setErrorDataType(
-          types.map((n, i) => ({
-            name: n,
-            value: Object.values(data.error_types)[i],
-          }))
-        );
+        setErrorDataType([
+          { name: "Validation Errors", value: data.error_types.validation },
+          { name: "System Errors", value: data.error_types.system },
+          { name: "Integration Errors", value: data.error_types.integration },
+        ]);
 
-        // summary
         const summaryResponse = await axios.get(
           `http://localhost:8000/errors/error-summary/${userIdentifier}`
         );
         setErrorSummaryData(summaryResponse.data);
-
-        // invoice log
-        const invoiceResponse = await axios.get(
-          `http://localhost:8000/errors/invoice-log/${userIdentifier}`
-        );
-        setInvoiceLogData(
-          Array.isArray(invoiceResponse.data.data)
-            ? invoiceResponse.data.data
-            : []
-        );
       } catch (err) {
         console.error("Error fetching dashboard data:", err);
       }
     };
 
-    fetchErrorData();
-  }, [userIdentifier]); // This dependency is key
-
-  // --- END: MODIFIED SECTION ---
+    fetchDashboardData();
+  }, [userIdentifier]);
 
   return (
-    <div className="flex">
+    <div className="flex flex-col md:flex-row min-h-screen">
       <SideBar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
 
-      <div className="flex-1 p-6 ml-[320px]">
-        <h1 className="text-2xl font-bold">Analytics & Error Dashboard</h1>
+      <div
+        className={`flex-1 p-4 md:p-6 transition-all duration-300 ${
+          isSidebarOpen ? "md:ml-[320px]" : "md:ml-20"
+        }`}
+      >
+        <h1 className="text-3xl font-bold mb-6">
+          Analytics and Error Dashboard
+        </h1>
 
-        <div className="w-full mt-4">
+        {/* Error Summary */}
+        <div
+          style={boxShadowStyle}
+          onMouseEnter={applyHover}
+          onMouseLeave={removeHover}
+          className="mb-6"
+        >
           <ErrorSummary data={errorSummaryData} />
         </div>
 
-        <div className="flex justify-between mt-6 w-full">
-          <div className="flex-1 mr-6 space-y-6">
-            <InvoiceLog data={invoiceLogData} />
-            {/* Pass the identifier only when it's ready */}
-            {userIdentifier && <UserErrorLog userId={userIdentifier} />}
+        {/* Grid layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left side: invoice + user errors */}
+          <div className="lg:col-span-2 space-y-6">
+            {userIdentifier && (
+              <div
+                style={boxShadowStyle}
+                onMouseEnter={applyHover}
+                onMouseLeave={removeHover}
+              >
+                <InvoiceLog userId={userIdentifier} />
+              </div>
+            )}
+
+            {userIdentifier && (
+              <div
+                style={boxShadowStyle}
+                onMouseEnter={(e) => applyHover(e, hoverLightColor)}
+                onMouseLeave={removeHover}
+              >
+                <UserErrorLog userId={userIdentifier} />
+              </div>
+            )}
           </div>
 
-          <div className="flex flex-col space-y-6 max-w-[400px]">
-            <ErrorCountPie data={errorData} />
-            <ErrorTypePie data={errorDataType} />
+          {/* Right side: pies */}
+          <div className="space-y-6">
+            <div
+              style={boxShadowStyle}
+              onMouseEnter={applyHover}
+              onMouseLeave={removeHover}
+            >
+              <ErrorCountPie data={errorData} />
+            </div>
+            <div
+              style={boxShadowStyle}
+              onMouseEnter={applyHover}
+              onMouseLeave={removeHover}
+            >
+              <ErrorTypePie data={errorDataType} />
+            </div>
           </div>
         </div>
       </div>

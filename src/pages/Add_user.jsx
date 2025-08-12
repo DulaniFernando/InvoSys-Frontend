@@ -45,7 +45,21 @@ const AddUser = () => {
       formData.mobileNumber,
       formData.role,
     ]; // Add all required fields here
+    const nameRegex = /^[A-Za-z\s]+$/;
+    const mobileRegex = /^0\d{9}$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const addressRegex = /^[A-Za-z0-9\s,.-]+$/;
+    const usernameRegex = /^[A-Za-z0-9 ]+$/;
+    const requiredFields = [
+      formData.name,
+      formData.mobileNumber,
+      formData.role,
+    ]; // Add all required fields here
 
+    if (requiredFields.some((field) => !field.trim())) {
+      setError("All fields are required.");
+      return;
+    }
     if (requiredFields.some((field) => !field.trim())) {
       setError("All fields are required.");
       return;
@@ -55,7 +69,15 @@ const AddUser = () => {
       setError("Invalid Name.");
       return false;
     }
+    if (!nameRegex.test(formData.name)) {
+      setError("Invalid Name.");
+      return false;
+    }
 
+    if (!mobileRegex.test(formData.mobileNumber)) {
+      setError("Invalid Mobile number.");
+      return false;
+    }
     if (!mobileRegex.test(formData.mobileNumber)) {
       setError("Invalid Mobile number.");
       return false;
@@ -65,7 +87,15 @@ const AddUser = () => {
       setError("Invalid email address.");
       return false;
     }
+    if (!emailRegex.test(formData.email)) {
+      setError("Invalid email address.");
+      return false;
+    }
 
+    if (!addressRegex.test(formData.address)) {
+      setError("Invalid address format.");
+      return false;
+    }
     if (!addressRegex.test(formData.address)) {
       setError("Invalid address format.");
       return false;
@@ -75,12 +105,22 @@ const AddUser = () => {
       setError("Invalid username.");
       return false;
     }
+    if (!usernameRegex.test(formData.username)) {
+      setError("Invalid username.");
+      return false;
+    }
 
     if (formData.hashed_password.length < 12) {
       setError("Password must be at least 12 characters long.");
       return false;
     }
+    if (formData.hashed_password.length < 12) {
+      setError("Password must be at least 12 characters long.");
+      return false;
+    }
 
+    return true;
+  };
     return true;
   };
 
@@ -186,6 +226,9 @@ const AddUser = () => {
       {showDeleteModal && (
         <div className="fixed inset-0 z-50 flex justify-center items-center">
           <div className="bg-[#EDEDED] text-[#5F6F65] p-8 rounded-xl border border-gray-300 shadow-[0_4px_12px_rgba(0,0,0,0.1)] z-50 w-1/3">
+            <h2 className="text-lg font-semibold mb-2 text-center">
+              Are you sure?
+            </h2>
             <h2 className="text-lg font-semibold mb-2 text-center">
               Are you sure?
             </h2>
@@ -329,6 +372,12 @@ const HeaderWithForm = ({
                     className="text-[15px] text-[#050708] font-semibold"
                   >
                     User
+                  </option>
+                  <option
+                    value="approver"
+                    className="text-[15px] text-[#050708] font-semibold"
+                  >
+                    Approver
                   </option>
                   <option
                     value="approver"

@@ -63,6 +63,11 @@ const Navbar = () => {
                         ? dashboardW
                         : dashboard
                     }
+                    src={
+                      isActive || hovered === "dashboard"
+                        ? dashboardW
+                        : dashboard
+                    }
                     alt="Dashboard"
                     className="w-6 h-6 mr-3"
                   />
@@ -81,6 +86,9 @@ const Navbar = () => {
               {({ isActive }) => (
                 <>
                   <img
+                    src={
+                      isActive || hovered === "field" ? fieldW : fieldManager
+                    }
                     src={
                       isActive || hovered === "field" ? fieldW : fieldManager
                     }
@@ -126,6 +134,11 @@ const Navbar = () => {
                         ? analyticsW
                         : analytics
                     }
+                    src={
+                      isActive || hovered === "analytics"
+                        ? analyticsW
+                        : analytics
+                    }
                     alt="Analytics"
                     className="w-6 h-6 mr-3"
                   />
@@ -144,6 +157,9 @@ const Navbar = () => {
               {({ isActive }) => (
                 <>
                   <img
+                    src={
+                      isActive || hovered === "documents" ? documentW : document
+                    }
                     src={
                       isActive || hovered === "documents" ? documentW : document
                     }

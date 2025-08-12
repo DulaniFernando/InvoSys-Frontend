@@ -1,4 +1,7 @@
+// frontend/src/pages/Approvals.jsx
+
 import { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import api from "../api";
 import Sidebar from "../components/SidebarUser";
 import UploadedImage from "../components/DisplayImage";
@@ -13,10 +16,20 @@ const Approvals = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [formErrors, setFormErrors] = useState({});
 
+  const [resolvingErrorId, setResolvingErrorId] = useState(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
-  // Fetch uploaded file data + invoice number
   useEffect(() => {
+    // Check for the resolvingErrorId in the navigation state when the component loads.
+    const errorId = location.state?.resolvingErrorId;
+    if (errorId) {
+      setResolvingErrorId(errorId);
+      console.log(`Approval page loaded to resolve error: ${errorId}`);
+    }
+
     const fetchData = async () => {
       try {
         const response = await api.get("/upload");
@@ -33,7 +46,6 @@ const Approvals = () => {
             extracted = {};
           }
         }
-
         setFormData(extracted || {});
         setTableData(response.data.table_data || []);
 
@@ -49,7 +61,7 @@ const Approvals = () => {
     };
 
     fetchData();
-  }, []);
+  }, [location.state]);
 
   // Handle input change for extracted text fields
   const handleChange = (e, key) => {
@@ -81,7 +93,6 @@ const Approvals = () => {
         errors[key] = "This field is required";
       }
     }
-
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -96,6 +107,7 @@ const Approvals = () => {
 
     try {
       setUpdating(true);
+      setMessage(""); // Clear previous messages
 
       // Prepare payload to send
       const payload = {
@@ -106,7 +118,16 @@ const Approvals = () => {
         DocumentLines: tableData.map((row) => ({ ...row })),
         invoice_number: invoiceNumber, // Include the extracted invoice number here
       };
-      console.log("Payload to send:", payload);
+
+      // ✅ --- START: MODIFIED SECTION ---
+      // 1. Added detailed logging.
+      // REASON: To help debug backend issues by showing the exact data structure being sent.
+      // This allows you to compare the frontend payload with the backend Pydantic model.
+      console.log("Submitting payload to /approve:", payload);
+      if (resolvingErrorId) {
+        console.log("This submission is resolving errorId:", resolvingErrorId);
+      }
+      // ✅ --- END: MODIFIED SECTION ---
 
       const formDataToSend = new FormData();
       formDataToSend.append("data", JSON.stringify(payload));
@@ -115,12 +136,15 @@ const Approvals = () => {
       const fileResponse = await api.get("/upload/file", {
         responseType: "blob",
       });
-
       const file = new File([fileResponse.data], "uploaded_image.jpg", {
         type: fileResponse.data.type,
       });
-
       formDataToSend.append("file", file);
+
+      // If we are resolving an error, append the ID to the form data.
+      if (resolvingErrorId) {
+        formDataToSend.append("resolving_error_id", resolvingErrorId);
+      }
 
       const response = await api.post("/approve", formDataToSend, {
         headers: {
@@ -128,11 +152,21 @@ const Approvals = () => {
         },
       });
 
-      console.log("Response:", response.data);
-      setMessage("Approval updated successfully!");
+      console.log("Response from /approve:", response.data);
+
+      // Set the success message based on the context.
+      if (resolvingErrorId) {
+        setMessage(
+          "Approval submitted successfully! The error is now resolved."
+        );
+      } else {
+        setMessage("Approval updated successfully!");
+      }
     } catch (error) {
       console.error("Error updating approval:", error);
-      setMessage("Update failed. Please try again.");
+      const errorMessage =
+        error.response?.data?.detail || "Update failed. Please try again.";
+      setMessage(errorMessage);
     } finally {
       setUpdating(false);
     }
@@ -176,7 +210,7 @@ const Approvals = () => {
                         </label>
                         <input
                           type="text"
-                          value={formData[key]}
+                          value={formData[key] || ""} // Ensures the input is always controlled
                           onChange={(e) => handleChange(e, key)}
                           className={`border p-2 rounded-md focus:outline-none focus:ring-2 ${
                             formErrors[key]

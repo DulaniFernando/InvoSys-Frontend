@@ -27,6 +27,7 @@ import RejectTable from "./pages/rejected";
 import MobileApproveDetails from "./pages/MobileAprroved";
 import FieldMappingForm from "./pages/FieldMapping";
 import Unauthorized from "./pages/Unauthorized";
+import ResolveErrorPage from "./pages/ResolveErrorPage";
 import { AuthProvider } from "./components/AuthContext";
 
 import { useContext } from "react";
@@ -113,6 +114,10 @@ function App() {
                 element={<MobileApproveDetails />}
               />
               <Route path="/field-mapping" element={<FieldMappingForm />} />
+              <Route
+                path="/resolve-error/:errorId"
+                element={<ResolveErrorPage />}
+              />
               <Route path="/unauthorized" element={<Unauthorized />} />
             </Routes>
           </AuthProvider>

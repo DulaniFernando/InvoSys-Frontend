@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import ErrorDetailModal from "./ErrorDetailModal";
+import { useNavigate } from "react-router-dom";
 
 const UserErrorLog = ({ userId }) => {
   const [errors, setErrors] = useState([]);
@@ -26,21 +27,28 @@ const UserErrorLog = ({ userId }) => {
     setIsModalOpen(true);
   };
 
-  const closeModal = () => {
-    setIsModalOpen(false);
-    setSelectedError(null);
-  };
-
   return (
-    <div className="bg-white p-4 rounded-lg shadow overflow-x-auto">
-      <h2 className="text-xl font-semibold mb-4">Your Error Log</h2>
+    // ✅ --- START: MODIFIED SECTION ---
+    // 1. The main container is now a flex column to manage height properly.
+    <div
+      className="bg-white p-4 rounded-lg shadow flex flex-col h-[500px]"
+      style={{
+        border: "1px solid #D3D3D3", // Border around the component
+        borderRadius: "0.75rem", // Slightly rounded corners
+        boxSizing: "border-box", // Prevents border from increasing component size
+        boxShadow: "0 0 10px rgba(0,0,0,0.5)", // Adds shadow to the component
+      }}
+    >
+      <h2 className="text-xl font-semibold mb-4 flex-shrink-0">
+        Your Error Log
+      </h2>
 
-      <div className="flex space-x-2 mb-4">
+      <div className="flex space-x-2 mb-4 flex-shrink-0">
         {["all", "resolved", "unresolved"].map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`px-3 py-1 rounded text-sm font-medium ${
+            className={`px-3 py-1 rounded text-sm ${
               filter === f
                 ? "bg-black text-white"
                 : "bg-gray-200 hover:bg-gray-300"
@@ -51,74 +59,65 @@ const UserErrorLog = ({ userId }) => {
         ))}
       </div>
 
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr className="border-b">
-            <th className="p-2 text-left font-semibold text-gray-600">
-              Error ID
-            </th>
-            <th className="p-2 text-left font-semibold text-gray-600">
-              Status
-            </th>
-            <th className="p-2 text-left font-semibold text-gray-600">
-              Invoice ID
-            </th>
-            <th className="p-2 text-left font-semibold text-gray-600">
-              Description
-            </th>
-            <th className="p-2 text-left font-semibold text-gray-600">
-              Timestamp
-            </th>
-            <th className="p-2 text-left font-semibold text-gray-600">
-              Action
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {errors.map((err) => (
-            <tr key={err.errorId} className="border-b hover:bg-gray-50">
-              <td className="p-2 font-mono text-xs">{err.errorId}</td>
-              <td className="p-2">
-                <span
-                  className={`px-2 py-1 text-xs font-semibold rounded-full capitalize ${
-                    err.status === "resolved"
-                      ? "bg-green-100 text-green-800"
-                      : err.status === "unresolved"
-                      ? "bg-red-100 text-red-800"
-                      : "bg-yellow-100 text-yellow-800"
-                  }`}
-                >
-                  {err.status}
-                </span>
-              </td>
-              <td className="p-2">{err.relatedInvoiceId || "—"}</td>
-              <td className="p-2 truncate max-w-xs" title={err.description}>
-                {err.description}
-              </td>
-              <td className="p-2">
-                {new Date(err.timestamp).toLocaleString()}
-              </td>
-              <td className="p-2">
-                {err.status !== "resolved" && (
-                  <button
-                    onClick={() => openModal(err)}
-                    className="px-2 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 text-xs font-semibold"
-                  >
-                    {/* ✅ CHANGE: The button is now always named "Resolve". */}
-                    Resolve
-                  </button>
-                )}
-              </td>
+      {/* 2. Added a wrapper for the table to enable scrolling. */}
+      <div className="overflow-y-auto flex-grow">
+        <table className="w-full border-collapse text-sm">
+          {/* 3. The table header is now sticky to stay visible during scroll. */}
+          <thead className="sticky top-0 bg-gray-100 z-10">
+            <tr className="border-b">
+              <th className="p-2 text-left">Error ID</th>
+              <th className="p-2 text-left">Status</th>
+              <th className="p-2 text-left">Invoice ID</th>
+              <th className="p-2 text-left">Description</th>
+              <th className="p-2 text-left">Timestamp</th>
+              <th className="p-2 text-left">Action</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {errors.map((err) => (
+              <tr key={err._id} className="border-b hover:bg-gray-50">
+                <td className="p-2 font-mono text-xs">{err.errorId}</td>
+                <td className="p-2">
+                  <span
+                    className={`px-2 py-1 text-xs rounded-full ${
+                      err.status === "resolved"
+                        ? "bg-green-100 text-green-800"
+                        : err.status === "unresolved"
+                        ? "bg-red-100 text-red-800"
+                        : "bg-yellow-100 text-yellow-800"
+                    }`}
+                  >
+                    {err.status}
+                  </span>
+                </td>
+                <td className="p-2">{err.relatedInvoiceId || "—"}</td>
+                <td className="p-2 truncate max-w-xs" title={err.description}>
+                  {err.description}
+                </td>
+                <td className="p-2">
+                  {new Date(err.timestamp).toLocaleString()}
+                </td>
+                <td className="p-2">
+                  {err.status !== "resolved" && (
+                    <button
+                      onClick={() => openModal(err)}
+                      className="px-2 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 text-xs"
+                    >
+                      Resolve
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {/* ✅ --- END: MODIFIED SECTION --- */}
 
       {isModalOpen && (
         <ErrorDetailModal
           error={selectedError}
-          onClose={closeModal}
-          // ✅ CHANGE: We explicitly pass `isAdmin={false}` so the modal knows to show user-specific buttons.
+          onClose={() => setIsModalOpen(false)}
           isAdmin={false}
         />
       )}

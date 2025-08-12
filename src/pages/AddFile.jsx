@@ -1,10 +1,12 @@
+// frontend/src/pages/AddFile.jsx
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../api"; // Import the secured axios instance
+import api from "../api";
 import "../styles/AddFile.css";
 import uploadIcon from "../assets/btn-33.svg";
 
-function AddFile() {
+function AddFile({ resolvingErrorId }) {
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
@@ -27,6 +29,9 @@ function AddFile() {
     const formData = new FormData();
     formData.append("file", file);
 
+    // This part is no longer needed, as the error ID is passed via props and handled on the Approvals page.
+    // The backend /upload endpoint no longer accepts this parameter.
+
     try {
       setUploading(true);
       setMessage("");
@@ -37,11 +42,19 @@ function AddFile() {
         },
       });
 
-      setMessage("File uploaded successfully!");
+      // ✅ --- START: MODIFIED SECTION ---
+      // 1. Unified the navigation logic.
+      // REASON: Whether it's a new upload or a re-upload for an error, the next step is always the Approvals page.
+      // The success message will now be handled there.
+      // 2. Pass the `resolvingErrorId` in the navigation state.
+      // HOW: The `state` object in `navigate` carries data to the next route. The Approvals page will read this state.
       navigate("/approvals", {
-        state: { extractedData: response.data.extracted_text },
+        state: {
+          extractedData: response.data.extracted_text,
+          resolvingErrorId: resolvingErrorId, // Pass the ID to the next page
+        },
       });
-      setStatus("success");
+      // ✅ --- END: MODIFIED SECTION ---
     } catch (error) {
       console.error("Upload failed:", error);
       setMessage("Upload failed. Please try again.");
@@ -53,7 +66,9 @@ function AddFile() {
 
   return (
     <div className="bg-[#C9DAC0] w-[420px] h-[600px] rounded-[15px] p-4 shadow-lg justify-center items-center">
-      <h2>Upload Invoice</h2>
+      <h2>
+        {resolvingErrorId ? "Re-upload to Resolve Error" : "Upload Invoice"}
+      </h2>
       <div className="relative inline-block border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer w-[320px] h-[250px] bg-white mt-30 ml-9">
         <input
           type="file"

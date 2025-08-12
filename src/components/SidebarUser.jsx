@@ -94,6 +94,16 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                   Upload
                 </>
               )}
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={isActive || hovered === "upload" ? uploadW : upload}
+                    alt="Upload"
+                    className="w-6 h-6 mr-3"
+                  />
+                  Upload
+                </>
+              )}
             </NavLink>
           </li>
 
@@ -165,6 +175,16 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 }`
               }
             >
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={isActive || hovered === "history" ? historyW : history}
+                    alt="History"
+                    className="w-6 h-6 mr-3"
+                  />
+                  History
+                </>
+              )}
               {({ isActive }) => (
                 <>
                   <img
