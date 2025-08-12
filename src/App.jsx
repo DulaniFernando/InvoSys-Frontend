@@ -27,6 +27,7 @@ import RejectTable from "./pages/rejected";
 import MobileApproveDetails from "./pages/MobileAprroved";
 import FieldMappingForm from "./pages/FieldMapping";
 import Unauthorized from "./pages/Unauthorized";
+import ResolveErrorPage from "./pages/ResolveErrorPage";
 import { AuthProvider } from "./components/AuthContext";
 
 import { useContext } from "react";
@@ -58,20 +59,20 @@ function App() {
     <>
       <NotificationProvider>
         <Router>
-        <AuthProvider>
+          <AuthProvider>
             <NotificationContainer />
-          <Routes>
+            <Routes>
               <Route path="/" element={<Login />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/forgot_password" element={<Forgot_password />} />
               <Route path="/addfile" element={<AddFile />} />
               <Route path="/admin/add-field" element={<AdminAddField />} />
-            {/* <Route path="/admin/add_user" element={
+              {/* <Route path="/admin/add_user" element={
               <PrivateRoute allowedRoles={['admin']} user={user} />
             }>
               <Route path="/admin/add_user" element={<Add_user />} />
             </Route> */}
-            {/* <Route
+              {/* <Route
               path="/admin/add_user"
               element={
                 <PrivateRoute allowedRoles={["Admin"]}>
@@ -79,9 +80,9 @@ function App() {
                 </PrivateRoute>
               }
             /> */}
-            <Route element={<PrivateRoute allowedRoles={['admin']} />}>
-              <Route path="/admin/add_user" element={<AddUser />} />
-            </Route>
+              <Route element={<PrivateRoute allowedRoles={["admin"]} />}>
+                <Route path="/admin/add_user" element={<AddUser />} />
+              </Route>
 
               <Route path="/home" element={<Dashboard />} />
               <Route path="/otp" element={<Otp />} />
@@ -109,14 +110,17 @@ function App() {
               <Route path="/approver" element={<ApproverInterface />} />
               <Route path="/rejected" element={<RejectTable />} />
               <Route
-              path="/MobApproved/:invoiceID"
-              element={<MobileApproveDetails />}
-            />
+                path="/MobApproved/:invoiceID"
+                element={<MobileApproveDetails />}
+              />
               <Route path="/field-mapping" element={<FieldMappingForm />} />
-            <Route path="/unauthorized" element={<Unauthorized />} />
-
+              <Route
+                path="/resolve-error/:errorId"
+                element={<ResolveErrorPage />}
+              />
+              <Route path="/unauthorized" element={<Unauthorized />} />
             </Routes>
-        </AuthProvider>
+          </AuthProvider>
         </Router>
       </NotificationProvider>
     </>

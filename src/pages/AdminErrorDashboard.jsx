@@ -40,7 +40,6 @@ const AdminErrorDashboard = () => {
         const errorTypes = [
           "Validation Errors",
           "System Errors",
-          "Integration Errors",
         ];
         setErrorDataType(
           errorTypes.map((name, i) => ({
