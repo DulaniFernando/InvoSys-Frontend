@@ -1,42 +1,40 @@
 import React, { useState, useEffect } from "react";
 import api from "../api";
 import { useNavigate } from "react-router-dom";
-import Sidebar from "../components/SidebarUser"; // import the Sidebar
+import Sidebar from "../components/SidebarUser";
 
 export default function ERPMappingWithSidebar() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
 
-  const [erpFields, setErpFields] = useState({ header: [], DocumentLines: [] });
+  const [erpFields, setErpFields] = useState({ header: [], documentLines: [] });
   const [mapping, setMapping] = useState({});
   const [message, setMessage] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
     api
-      .get("http://localhost:8000/field-mapping/erp-fields", {
-        withCredentials: true,
-      })
+      .get("/field-mapping/erp-fields")
       .then((res) => {
         console.log("ERP fields response:", res.data.erp_fields);
 
         const header = res.data.erp_fields.header_fields || [];
-        const DocumentLines = res.data.erp_fields.line_fields || [];
+        const documentLines = res.data.erp_fields.line_fields || [];
 
-        // ✅ Add custom field "Invoice ID" manually to header
+        // Add custom field "Invoice ID" manually to header
         const extendedHeader = [...header, "Invoice ID"];
 
         const initialMapping = {};
-        [...extendedHeader, ...DocumentLines].forEach((field) => {
+        [...extendedHeader, ...documentLines].forEach((field) => {
           initialMapping[field] = "";
         });
 
-        setErpFields({ header: extendedHeader, DocumentLines });
+        setErpFields({ header: extendedHeader, documentLines });
         setMapping(initialMapping);
       })
       .catch((err) => {
         console.error("Failed to load ERP fields:", err);
-        setErpFields({ header: [], DocumentLines: [] });
+        setErpFields({ header: [], documentLines: [] });
       });
   }, []);
 
@@ -62,7 +60,7 @@ export default function ERPMappingWithSidebar() {
       reversedHeaderMapping[userValue] = erpField;
     });
 
-    erpFields.DocumentLines.forEach((erpField) => {
+    erpFields.documentLines.forEach((erpField) => {
       const userValue = mapping[erpField].trim();
       reversedLineMapping[userValue] = erpField;
     });
@@ -72,15 +70,11 @@ export default function ERPMappingWithSidebar() {
         ...reversedHeaderMapping,
         DocumentLines: reversedLineMapping,
       },
-      vendor_id: null, // add vendor selection if needed
+      vendor_id: null, // Add vendor selection input later if needed
     };
 
     try {
-      await api.post(
-        "http://localhost:8000/field-mapping/erp-fields_mapping",
-        finalMapping,
-        { withCredentials: true }
-      );
+      await api.post("/field-mapping/erp-fields_mapping", finalMapping);
       setMessage("✅ Mapping saved successfully!");
     } catch (err) {
       console.error(err);
@@ -101,8 +95,7 @@ export default function ERPMappingWithSidebar() {
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            {erpFields.header.length === 0 &&
-            erpFields.DocumentLines.length === 0 ? (
+            {erpFields.header.length === 0 && erpFields.documentLines.length === 0 ? (
               <p className="text-gray-500">Loading ERP fields...</p>
             ) : (
               <>
@@ -136,7 +129,7 @@ export default function ERPMappingWithSidebar() {
                     Document Line Fields
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {erpFields.DocumentLines.map((field) => (
+                    {erpFields.documentLines.map((field) => (
                       <div key={field}>
                         <label
                           htmlFor={field}
@@ -162,10 +155,7 @@ export default function ERPMappingWithSidebar() {
 
             <button
               type="submit"
-              disabled={
-                erpFields.header.length === 0 &&
-                erpFields.DocumentLines.length === 0
-              }
+              disabled={erpFields.header.length === 0 && erpFields.documentLines.length === 0}
               className="w-full h-[50px] bg-[#5F6F65] rounded-[15px] text-white text-[15px] font-semibold hover:bg-[#99B2C6] transition duration-300 disabled:opacity-50"
             >
               Save Mapping

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import api, { baseURL } from '../api';
 import SidebarToApprove from '../components/ApproverSideBar';
 
 const RejectTable = () => {
@@ -16,10 +16,10 @@ const RejectTable = () => {
   }, []);
 
   const fetchInvoices = () => {
-    axios
-      .get(`http://127.0.0.1:8000/approved/rejects`)
+    api
+      .get('/approved/rejects')
       .then((response) => setInvoices(response.data))
-      .catch((error) => console.error("Error fetching invoices:", error));
+      .catch((error) => console.error('Error fetching invoices:', error));
   };
 
   const toggleNavbar = () => {
@@ -28,41 +28,41 @@ const RejectTable = () => {
 
   const deleteFile = async (fileId) => {
     try {
-      await axios.post(`http://127.0.0.1:8000/approved/todelete/${fileId}`);
+      await api.post(`/approved/todelete/${fileId}`);
       setInvoices((prev) =>
         prev.filter((inv) => {
           const id = typeof inv._id === 'object' ? inv._id.$oid : inv._id;
           return id !== fileId;
         })
       );
-      alert("File deleted!");
+      alert('File deleted!');
       if (selectedInvoice && selectedInvoice._id === fileId) {
         setSelectedInvoice(null);
         setSelectedInvoiceImageUrl(null);
       }
     } catch (error) {
-      console.error("Error deleting file:", error);
-      alert("Failed to delete file");
+      console.error('Error deleting file:', error);
+      alert('Failed to delete file');
     }
   };
 
   const recoverInvoice = async (fileId) => {
     try {
-      await axios.post(`http://127.0.0.1:8000/approved/recover/${fileId}`);
+      await api.post(`/approved/recover/${fileId}`);
       setInvoices((prev) =>
         prev.filter((inv) => {
           const id = typeof inv._id === 'object' ? inv._id.$oid : inv._id;
           return id !== fileId;
         })
       );
-      alert("Invoice recovered!");
+      alert('Invoice recovered!');
       if (selectedInvoice && selectedInvoice._id === fileId) {
         setSelectedInvoice(null);
         setSelectedInvoiceImageUrl(null);
       }
     } catch (error) {
-      console.error("Error recovering invoice:", error);
-      alert("Failed to recover invoice");
+      console.error('Error recovering invoice:', error);
+      alert('Failed to recover invoice');
     }
   };
 
@@ -75,14 +75,12 @@ const RejectTable = () => {
     if (!imageId) return;
 
     try {
-      const headRes = await fetch(`http://127.0.0.1:8000/approved/files/${imageId}`, {
-        method: 'GET',
-      });
+      const headRes = await fetch(`${baseURL}/approved/files/${imageId}`);
       if (!headRes.ok) throw new Error('Failed to fetch file metadata');
       const type = headRes.headers.get('content-type');
       setIsPdf(type?.includes('pdf'));
 
-      setSelectedInvoiceImageUrl(`http://127.0.0.1:8000/approved/files/${imageId}?t=${Date.now()}`);
+      setSelectedInvoiceImageUrl(`${baseURL}/approved/files/${imageId}?t=${Date.now()}`);
     } catch (error) {
       console.error('Error fetching invoice image:', error);
       setSelectedInvoiceImageUrl(null);
@@ -130,7 +128,7 @@ const RejectTable = () => {
                 {invoices.length > 0 ? (
                   invoices.map((invoice) => {
                     const id = invoice._id?.$oid || invoice._id;
-                    const reason = invoice.rejection_reason || "No reason provided";
+                    const reason = invoice.rejection_reason || 'No reason provided';
 
                     return (
                       <tr key={id} className="border-b hover:bg-gray-100 text-center">
@@ -141,19 +139,19 @@ const RejectTable = () => {
                         <td className="px-6 py-4 space-x-2">
                           <button
                             onClick={() => openInvoice(invoice)}
-                            className="bg-[#E3F2FD] border border-[#2196F3] text-[#0D47A1] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#BBDEFB] transition-colors duration-200"
+                            className="bg-[#E3F2FD] border border-[#2196F3] text-[#0D47A1] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#BBDEFB]"
                           >
                             Open
                           </button>
                           <button
                             onClick={() => deleteFile(id)}
-                            className="bg-[#f4e6e6] border border-[#F44336] text-[#C62828] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#FFCDD2] transition-colors duration-200"
+                            className="bg-[#f4e6e6] border border-[#F44336] text-[#C62828] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#FFCDD2]"
                           >
                             Delete
                           </button>
                           <button
                             onClick={() => recoverInvoice(id)}
-                            className="bg-[#e8f5e9] border border-[#4CAF50] text-[#2E7D32] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#C8E6C9] transition-colors duration-200"
+                            className="bg-[#e8f5e9] border border-[#4CAF50] text-[#2E7D32] py-1 px-3 rounded-xl text-sm font-medium hover:bg-[#C8E6C9]"
                           >
                             Recover
                           </button>
@@ -174,7 +172,6 @@ const RejectTable = () => {
         </div>
       </div>
 
-      {/* Side panel */}
       {selectedInvoice && (
         <div className="fixed top-0 right-0 w-full h-full bg-white shadow-xl border-l border-gray-200 z-50 overflow-y-auto transition-transform duration-300 transform">
           <div className="flex justify-between items-center p-4 border-b">

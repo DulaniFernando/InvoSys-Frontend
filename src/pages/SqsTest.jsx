@@ -1,4 +1,5 @@
 import { useState } from "react";
+import api from "../api"; // adjust path if needed
 
 export default function SqsTest() {
   const [email, setEmail] = useState("");
@@ -9,15 +10,11 @@ export default function SqsTest() {
     e.preventDefault();
     setStatus("Sending...");
     try {
-      const response = await fetch("http://localhost:8000/errors/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, message }),
-      });
-      const data = await response.json();
-      setStatus(data.message);
+      const response = await api.post("/errors/send", { email, message });
+      setStatus(response.data.message || "Message sent successfully");
     } catch (error) {
       setStatus("Error sending message");
+      console.error(error);
     }
   };
 

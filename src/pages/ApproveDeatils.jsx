@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import SidebarToApprove from '../components/ApproverSideBar'; 
+import React, { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import SidebarToApprove from "../components/ApproverSideBar";
+import api from "../api"; // Your axios instance
 
 const ApproveDetails = () => {
   const { invoiceID } = useParams();
@@ -10,38 +11,26 @@ const ApproveDetails = () => {
   const [fileUrl, setFileUrl] = useState(null);
   const [isPdf, setIsPdf] = useState(false);
   const [error, setError] = useState(null);
-  const [isNavbarOpen, setIsNavbarOpen] = useState(false);
-    useEffect(() => {
-          setIsNavbarOpen(true);
-        }, []);
-      
+  const [isNavbarOpen, setIsNavbarOpen] = useState(true);
 
   const toggleNavbar = () => setIsNavbarOpen(!isNavbarOpen);
 
   useEffect(() => {
     const fetchInvoice = async () => {
       try {
-        const res = await fetch(`http://127.0.0.1:8000/approved/extracted/${invoiceID}`);
-        if (!res.ok) throw new Error('Failed to fetch invoice');
-        const data = await res.json();
+        const { data } = await api.get(`/approved/extracted/${invoiceID}`);
         setInvoice(data);
 
         const imageId = data?.uploaded_image_id;
         if (imageId) {
-          // Check content type
-          const headRes = await fetch(`http://127.0.0.1:8000/approved/files/${imageId}`, {
-            method: 'GET',
-          });
-
-          if (!headRes.ok) throw new Error('Failed to fetch file metadata');
-
-          const type = headRes.headers.get('content-type');
-          setIsPdf(type?.includes('pdf'));
-          setFileUrl(`http://127.0.0.1:8000/approved/files/${imageId}?t=${Date.now()}`);
+          const headRes = await api.head(`/approved/files/${imageId}`);
+          const type = headRes.headers["content-type"];
+          setIsPdf(type?.includes("pdf"));
+          setFileUrl(`/approved/files/${imageId}?t=${Date.now()}`);
         }
       } catch (err) {
         console.error(err);
-        setError(err.message);
+        setError(err.message || "Failed to fetch invoice");
       }
     };
 
@@ -49,7 +38,9 @@ const ApproveDetails = () => {
   }, [invoiceID]);
 
   if (!invoice) {
-    return <div className="p-10 text-gray-600 text-center">{error || 'Loading...'}</div>;
+    return (
+      <div className="p-10 text-gray-600 text-center">{error || "Loading..."}</div>
+    );
   }
 
   return (
@@ -58,7 +49,7 @@ const ApproveDetails = () => {
 
       <div
         className={`flex-1 p-8 transition-all duration-300 ${
-          isNavbarOpen ? 'ml-[320px]' : 'ml-[50px]'
+          isNavbarOpen ? "ml-[320px]" : "ml-[50px]"
         }`}
       >
         {/* Back Button */}
@@ -95,39 +86,45 @@ const ApproveDetails = () => {
           </div>
 
           {/* Right: Extracted Invoice Details */}
-         <div className="flex-[2] flex flex-col gap-6">
-  <div style={{ backgroundColor: '#C9DAC0' }} className="p-6 rounded-lg shadow-lg">
-    <h2 className="text-2xl font-bold mb-4 text-gray-800 dark:black">Extracted Invoice Details</h2>
+          <div className="flex-[2] flex flex-col gap-6">
+            <div
+              style={{ backgroundColor: "#C9DAC0" }}
+              className="p-6 rounded-lg shadow-lg"
+            >
+              <h2 className="text-2xl font-bold mb-4 text-gray-800">Extracted Invoice Details</h2>
 
-    <div className="space-y-3 text-black dark:text-black text-base">
-      <div className="bg-white dark:bg-white p-2 rounded">
-        <strong>Doc Date:</strong> {invoice.DocDate || 'N/A'}
-      </div>
-      <div className="bg-white dark:bg-white p-2 rounded">
-        <strong>Doc Due Date:</strong> {invoice.DocDueDate || 'N/A'}
-      </div>
-      <div className="bg-white dark:bg-white p-2 rounded">
-        <strong>Card Code:</strong> {invoice.CardCode || 'N/A'}
-      </div>
-      <div className="bg-white dark:bg-white p-2 rounded">
-        <strong>Card Name:</strong> {invoice.CardName || 'N/A'}
-      </div>
-      <div className="bg-white dark:bg-white p-2 rounded">
-        <strong>Comments:</strong> {invoice.Comments || 'N/A'}
-      </div>
-      <div className="bg-white dark:bg-white p-2 rounded">
-        <strong>Tax Date:</strong> {invoice.TaxDate || 'N/A'}
-      </div>
-      <div className="bg-white dark:bg-white p-2 rounded">
-        <strong>Total:</strong> ${invoice.DocTotal || 'N/A'}
-      </div>
-    </div>
-  </div>
+              <div className="space-y-3 text-black text-base">
+                <div className="bg-white p-2 rounded">
+                  <strong>Doc Date:</strong> {invoice.DocDate || "N/A"}
+                </div>
+                <div className="bg-white p-2 rounded">
+                  <strong>Doc Due Date:</strong> {invoice.DocDueDate || "N/A"}
+                </div>
+                <div className="bg-white p-2 rounded">
+                  <strong>Card Code:</strong> {invoice.CardCode || "N/A"}
+                </div>
+                <div className="bg-white p-2 rounded">
+                  <strong>Card Name:</strong> {invoice.CardName || "N/A"}
+                </div>
+                <div className="bg-white p-2 rounded">
+                  <strong>Comments:</strong> {invoice.Comments || "N/A"}
+                </div>
+                <div className="bg-white p-2 rounded">
+                  <strong>Tax Date:</strong> {invoice.TaxDate || "N/A"}
+                </div>
+                <div className="bg-white p-2 rounded">
+                  <strong>Total:</strong> ${invoice.DocTotal || "N/A"}
+                </div>
+              </div>
+            </div>
 
             {invoice.DocumentLines?.length > 0 && (
-              <div style={{ backgroundColor: '#C9DAC0' }} className="p-6 rounded-lg shadow-lg overflow-auto">
+              <div
+                style={{ backgroundColor: "#C9DAC0" }}
+                className="p-6 rounded-lg shadow-lg overflow-auto"
+              >
                 <h3 className="text-xl font-semibold mb-3">Line Items</h3>
-                <table className="  bg-white w-full text-left border">
+                <table className="bg-white w-full text-left border">
                   <thead>
                     <tr>
                       <th className="border px-4 py-2">Item Code</th>
@@ -140,11 +137,11 @@ const ApproveDetails = () => {
                   <tbody>
                     {invoice.DocumentLines.map((line, index) => (
                       <tr key={index}>
-                        <td className="border px-4 py-2">{line.ItemCode || 'N/A'}</td>
-                        <td className="border px-4 py-2">{line.ItemDescription || 'N/A'}</td>
-                        <td className="border px-4 py-2">{line.Quantity || 'N/A'}</td>
-                        <td className="border px-4 py-2">${line.Price || 'N/A'}</td>
-                        <td className="border px-4 py-2">${line.LineTotal || 'N/A'}</td>
+                        <td className="border px-4 py-2">{line.ItemCode || "N/A"}</td>
+                        <td className="border px-4 py-2">{line.ItemDescription || "N/A"}</td>
+                        <td className="border px-4 py-2">{line.Quantity || "N/A"}</td>
+                        <td className="border px-4 py-2">${line.Price || "N/A"}</td>
+                        <td className="border px-4 py-2">${line.LineTotal || "N/A"}</td>
                       </tr>
                     ))}
                   </tbody>

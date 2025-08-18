@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
-import axios from "axios"; // Import axios
+import api from "../api"; // Use your centralized axios instance
 
 const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
   const [fieldName, setFieldName] = useState("");
   const [section, setSection] = useState("select");
-  const [message, setMessage] = useState(""); // Message for success/error
-  const [isUpdateMode, setIsUpdateMode] = useState(false); // Track if updating
+  const [message, setMessage] = useState("");
+  const [isUpdateMode, setIsUpdateMode] = useState(false);
 
   useEffect(() => {
     if (selectedField) {
@@ -17,15 +17,13 @@ const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
     }
   }, [selectedField]);
 
-  // Reset form
   const resetForm = () => {
     setFieldName("");
     setSection("select");
-    setMessage(""); // Clear message when resetting
+    setMessage("");
     setIsUpdateMode(false);
   };
 
-  // Handle form submission with validation
   const handleSubmit = async () => {
     if (fieldName.trim() === "") {
       setMessage("Please provide a field name.");
@@ -50,19 +48,18 @@ const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
 
     try {
       if (isUpdateMode && selectedField) {
-        await axios.put(`http://127.0.0.1:8000/data/fields/${selectedField._id}`, fieldData);
+        await api.put(`/data/fields/${selectedField._id}`, fieldData);
         setMessage("Field updated successfully!");
       } else {
-        await axios.post("http://127.0.0.1:8000/data/fields", fieldData);
+        await api.post("/data/fields", fieldData);
         setMessage("Field added successfully!");
       }
 
       setTimeout(() => {
         resetForm();
-        fetchFields(); // Reload field list
-        setSelectedField(null); // Clear selected field
+        fetchFields();
+        setSelectedField(null);
       }, 2000);
-
     } catch (error) {
       setMessage("Failed to add field. Try again.");
       console.error("Error:", error);
@@ -76,14 +73,22 @@ const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
       </h2>
 
       {message && (
-        <p className={`mb-6 p-3 rounded-md text-center ${message.includes("success") ? "bg-[#1ad5981a] text-[#384455]" : "bg-[#ea3a3d1a] text-[#384455]"}`}>
+        <p
+          className={`mb-6 p-3 rounded-md text-center ${
+            message.includes("success")
+              ? "bg-[#1ad5981a] text-[#384455]"
+              : "bg-[#ea3a3d1a] text-[#384455]"
+          }`}
+        >
           {message}
         </p>
       )}
 
       <div className="space-y-6">
         <div>
-          <label className="text-lg font-nunito text-[#809fb8] mb-2 flex justify-between">FIELD NAME :</label>
+          <label className="text-lg font-nunito text-[#809fb8] mb-2 flex justify-between">
+            FIELD NAME :
+          </label>
           <input
             type="text"
             className="w-full p-2 border-2 border-[#d9e1e7] rounded-xl text-black font-nunito bg-white h-16"
@@ -94,15 +99,23 @@ const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
         </div>
 
         <div>
-          <label className="text-lg font-nunito text-[#809fb8] mb-2 flex justify-between">SECTION :</label>
+          <label className="text-lg font-nunito text-[#809fb8] mb-2 flex justify-between">
+            SECTION :
+          </label>
           <select
             className="w-full p-2 border-2 border-[#d9e1e7] rounded-xl text-black font-nunito bg-white h-16"
             value={section}
             onChange={(e) => setSection(e.target.value)}
           >
-            <option value="select" className="text-black">select</option>
-            <option value="header" className="text-black">header</option>
-            <option value="DocumentLines" className="text-black">DocumentLines</option>
+            <option value="select" className="text-black">
+              select
+            </option>
+            <option value="header" className="text-black">
+              header
+            </option>
+            <option value="DocumentLines" className="text-black">
+              DocumentLines
+            </option>
           </select>
         </div>
       </div>

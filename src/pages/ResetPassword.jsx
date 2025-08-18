@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api, { baseURL } from "../api"; // use your shared api instance
 import backgroundSvg from "../assets/login_back.svg";
 
 const ResetPassword = () => {
@@ -40,7 +40,8 @@ const ResetPassword = () => {
 
     setLoading(true);
     try {
-      const response = await axios.post("http://localhost:8000/reset-password", {
+      // Use the shared api instance with relative URL
+      const response = await api.post("/reset-password", {
         email,
         new_password: newPassword,
       });
@@ -77,7 +78,7 @@ const ResetPassword = () => {
             placeholder="New Password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className="block w-[280px] h-[60px] rounded-[15px] bg-white px-3 py-1.5 text-[16px] text-[#809FB8] outline outline-2 outline-[#D9E1E7] placeholder:text-gray-400 focus:outline-[#217EFD]/[0.29]"
+            className="block w-[280px] h-[60px] rounded-[15px] bg-white px-3 py-1.5 text-[16px] text-[#809FB8] outline-2 outline-[#D9E1E7] placeholder:text-gray-400 focus:outline-[#217EFD]/[0.29]"
             required
           />
           <input
@@ -85,7 +86,7 @@ const ResetPassword = () => {
             placeholder="Confirm Password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            className="block w-[280px] h-[60px] rounded-[15px] bg-white px-3 py-1.5 text-[16px] text-[#809FB8] outline outline-2 outline-[#D9E1E7] placeholder:text-gray-400 focus:outline-[#217EFD]/[0.29]"
+            className="block w-[280px] h-[60px] rounded-[15px] bg-white px-3 py-1.5 text-[16px] text-[#809FB8]  outline-2 outline-[#D9E1E7] placeholder:text-gray-400 focus:outline-[#217EFD]/[0.29]"
             required
           />
           {error && <p className="text-red-500 text-sm">{error}</p>}

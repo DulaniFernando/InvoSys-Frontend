@@ -1,23 +1,23 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import React, { useState, useEffect } from "react";
+import api from "../api"; // Use your configured axios instance
 
 function AddFileToFolder() {
   const [folders, setFolders] = useState([]);
-  const [selectedFolder, setSelectedFolder] = useState('');
-  const [files, setFiles] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [selectedFolder, setSelectedFolder] = useState("");
+  const [selectedFiles, setSelectedFiles] = useState([]);
+  const [loadingFolders, setLoadingFolders] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
 
-  // Fetch folders when the component mounts
   useEffect(() => {
     const fetchFolders = async () => {
       try {
-        const response = await axios.get('http://localhost:8000/folders');
-        setFolders(response.data); 
+        const response = await api.get("/folders");
+        setFolders(response.data);
       } catch (err) {
-        setError('Failed to fetch folders');
+        setError("Failed to fetch folders");
       } finally {
-        setLoading(false);
+        setLoadingFolders(false);
       }
     };
 
@@ -28,25 +28,50 @@ function AddFileToFolder() {
     setSelectedFolder(e.target.value);
   };
 
+  const handleFileChange = (e) => {
+    setSelectedFiles(Array.from(e.target.files));
+  };
+
   const handleAddFilesToFolder = async () => {
+    if (!selectedFolder) {
+      setError("Please select a folder.");
+      return;
+    }
+    if (selectedFiles.length === 0) {
+      setError("Please select files to upload.");
+      return;
+    }
+    setError("");
+    setUploading(true);
+
     try {
-      const selectedFiles = []; // Assuming files are selected via a file input
-      await axios.post('http://localhost:8000/folder/addFiles', {
-        folder_id: selectedFolder,
-        files: selectedFiles,
+      const formData = new FormData();
+      formData.append("folder_id", selectedFolder);
+      selectedFiles.forEach((file) => {
+        formData.append("files", file); // Backend should accept multiple files under 'files'
       });
-      alert('Files added successfully');
+
+      await api.post("/folder/addFiles", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+
+      alert("Files added successfully");
+      setSelectedFiles([]);
+      setSelectedFolder("");
     } catch (err) {
-      setError('Failed to add files to folder.');
+      setError("Failed to add files to folder.");
+    } finally {
+      setUploading(false);
     }
   };
 
-  if (loading) return <p>Loading folders...</p>;
-  if (error) return <p>{error}</p>;
+  if (loadingFolders) return <p>Loading folders...</p>;
+  if (error) return <p className="text-red-600">{error}</p>;
 
   return (
     <div>
       <h3>Add Files to Folder</h3>
+
       <div>
         <label>Select Folder:</label>
         <select value={selectedFolder} onChange={handleFolderChange}>
@@ -59,7 +84,14 @@ function AddFileToFolder() {
         </select>
       </div>
 
-      <button onClick={handleAddFilesToFolder}>Add Files</button>
+      <div>
+        <label>Select Files:</label>
+        <input type="file" multiple onChange={handleFileChange} />
+      </div>
+
+      <button onClick={handleAddFilesToFolder} disabled={uploading}>
+        {uploading ? "Uploading..." : "Add Files"}
+      </button>
     </div>
   );
 }

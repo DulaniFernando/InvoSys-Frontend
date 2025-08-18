@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../api"; // centralized axios instance
 
 const ImageDisplay = ({ fileId }) => {
   const [fileUrl, setFileUrl] = useState("");
@@ -8,7 +8,7 @@ const ImageDisplay = ({ fileId }) => {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    console.log("fileId received by ImageDisplay:", fileId);
+    let objectUrl;
 
     if (!fileId) {
       setError("Invalid file ID.");
@@ -18,19 +18,15 @@ const ImageDisplay = ({ fileId }) => {
 
     const fetchFile = async () => {
       try {
-        const response = await axios.get(
-          `http://localhost:8000/files/${fileId}`,
-          {
-            responseType: "blob",
-          }
-        );
+        const response = await api.get(`/files/${fileId}`, {
+          responseType: "blob",
+        });
 
         const blob = response.data;
-        const fileObjectUrl = URL.createObjectURL(blob);
+        objectUrl = URL.createObjectURL(blob);
 
-        setFileUrl(fileObjectUrl);
+        setFileUrl(objectUrl);
 
-        // Normalize type to just 'image', 'pdf', or 'unsupported'
         const mimeType = blob.type;
         if (mimeType.includes("image")) {
           setFileType("image");
@@ -50,8 +46,8 @@ const ImageDisplay = ({ fileId }) => {
     fetchFile();
 
     return () => {
-      if (fileUrl) {
-        URL.revokeObjectURL(fileUrl);
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
       }
     };
   }, [fileId]);

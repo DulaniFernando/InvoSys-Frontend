@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import api from "../api"; // Your axios instance
 import {
   BarChart,
   Bar,
@@ -22,10 +23,25 @@ const ErrorChart = () => {
   const [errorData, setErrorData] = useState([]);
 
   useEffect(() => {
-    // Simulate fetch with mock data
-    setTimeout(() => {
-      setErrorData(mockErrorData);
-    }, 500);
+    const fetchErrorData = async () => {
+      try {
+        const response = await api.get("/errors/errors-by-user");
+        const data = response.data;
+
+        // Sort user IDs numerically
+        data.sort((a, b) => {
+          const numA = parseInt(a.userId.replace("UID", ""), 10);
+          const numB = parseInt(b.userId.replace("UID", ""), 10);
+          return numA - numB;
+        });
+
+        setErrorData(data);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      }
+    };
+
+    fetchErrorData();
   }, []);
 
   return (
@@ -70,7 +86,14 @@ const ErrorChart = () => {
               fill="#6366F1"
               name="Validation"
             />
-            <Bar dataKey="system" stackId="a" fill="#60A5FA" name="System" />
+            <Bar
+              dataKey="system"
+              stackId="a"
+              fill="#A3A3C2"
+              name="System"
+              barSize={30}
+              radius={[2, 2, 2, 2]}
+            />
             <Bar
               dataKey="integration"
               stackId="a"

@@ -1,7 +1,5 @@
-// frontend/src/components/UserErrorLog.jsx
-
-import React, { useState, useEffect } from "react";
-import axios from "axios";
+import React, { useEffect, useState } from "react";
+import api from "../api"; // your axios instance
 import ErrorDetailModal from "./ErrorDetailModal";
 import { useNavigate } from "react-router-dom";
 
@@ -10,17 +8,31 @@ const UserErrorLog = ({ userId }) => {
   const [filter, setFilter] = useState("all");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedError, setSelectedError] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
-  const fetchErrors = () => {
-    let url = `http://localhost:8000/errors/logs?user=${userId}`;
-    if (filter !== "all") url += `&status=${filter}`;
-    axios
-      .get(url)
-      .then((res) => setErrors(Array.isArray(res.data) ? res.data : []))
-      .catch(() => setErrors([]));
+  const fetchErrors = async () => {
+    setLoading(true);
+    setErrorMsg("");
+    try {
+      // Compose query params
+      let url = `/errors/logs?user=${userId}`;
+      if (filter !== "all") url += `&status=${filter}`;
+
+      const res = await api.get(url);
+      setErrors(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      console.error(err);
+      setErrors([]);
+      setErrorMsg("Failed to load error logs.");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  useEffect(fetchErrors, [filter, userId]);
+  useEffect(() => {
+    if (userId) fetchErrors();
+  }, [filter, userId]);
 
   const openModal = (error) => {
     setSelectedError(error);
@@ -58,6 +70,12 @@ const UserErrorLog = ({ userId }) => {
           </button>
         ))}
       </div>
+
+      {loading && <p>Loading...</p>}
+      {errorMsg && <p className="text-red-500">{errorMsg}</p>}
+      {!loading && errors.length === 0 && (
+        <p className="text-gray-500">No error logs found.</p>
+      )}
 
       {/* 2. Added a wrapper for the table to enable scrolling. */}
       <div className="overflow-y-auto flex-grow">

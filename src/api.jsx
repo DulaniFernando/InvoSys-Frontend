@@ -1,15 +1,12 @@
 import axios from "axios";
 
-// Function to refresh the access token
+export const baseURL = "http://localhost:8000";
+
 const refreshToken = async () => {
   try {
-    const response = await axios.post(
-      "http://localhost:8000/refresh_token",
-      null,
-      {
-        withCredentials: true,
-      }
-    );
+    const response = await axios.post(`${baseURL}/refresh_token`, null, {
+      withCredentials: true,
+    });
 
     const newAccessToken = response.data.access_token;
     localStorage.setItem("access_token", newAccessToken);
@@ -22,13 +19,11 @@ const refreshToken = async () => {
   }
 };
 
-// Axios instance for API requests
 const api = axios.create({
-  baseURL: "http://localhost:8000",
+  baseURL,
   withCredentials: true,
 });
 
-// Request interceptor to add the authorization header
 api.interceptors.request.use(
   async (config) => {
     let token = localStorage.getItem("access_token");
@@ -48,7 +43,6 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Check if JWT is expired
 const isExpired = (token) => {
   try {
     const payload = JSON.parse(atob(token.split(".")[1]));

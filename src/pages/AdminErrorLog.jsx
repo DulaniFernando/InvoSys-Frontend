@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../api"; // Use your axios instance here
 import ErrorDetailModal from "../components/ErrorDetailModal";
 import Navbar from "../components/Navbar"; 
 
@@ -17,14 +17,15 @@ const AdminErrorLog = () => {
   const navigate = useNavigate();
 
   const fetchErrors = () => {
-    let url = "http://localhost:8000/errors/logs?";
+    let url = "/errors/logs?";
     const params = new URLSearchParams();
+
     if (filter !== "all") params.append("status", filter);
     if (selectedUser) params.append("user", selectedUser);
     if (startDate) params.append("start_date", startDate);
     if (endDate) params.append("end_date", endDate);
 
-    axios
+    api
       .get(`${url}${params.toString()}`)
       .then((res) => {
         setErrors(Array.isArray(res.data) ? res.data : []);
@@ -45,7 +46,7 @@ const AdminErrorLog = () => {
   };
 
   const exportPDF = () => {
-    let url = `http://localhost:8000/errors/export-pdf?`;
+    let url = `/errors/export-pdf?`;
     const params = new URLSearchParams();
     if (filter !== "all") params.append("status", filter);
     if (selectedUser) params.append("user", selectedUser);
@@ -57,15 +58,15 @@ const AdminErrorLog = () => {
   const handleRetry = async (logId, payload) => {
     try {
       if (payload) {
-        await axios.post(
-          `http://localhost:8000/errors/retry-with-payload/${logId}`,
-          payload
+        await api.post(`/errors/retry-with-payload/${logId}`, payload);
+        alert(
+          "The integration has been successfully re-queued with the edited payload."
         );
-        alert("Re-queued with edited payload.");
       } else {
-        await axios.post(`http://localhost:8000/errors/retry/${logId}`);
-        alert("Re-queued.");
+        await api.post(`/errors/retry/${logId}`);
+        alert("The integration has been successfully re-queued.");
       }
+
       setIsModalOpen(false);
       fetchErrors();
     } catch (err) {
