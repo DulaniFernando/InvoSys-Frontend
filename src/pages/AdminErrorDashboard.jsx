@@ -6,7 +6,13 @@ import UserErrors from "../components/UserErros";
 import Navbar from "../components/Navbar";
 import ErrorSummary from "../components/ErrorSummary";
 import InvoiceLog from "../components/InvoiceLog";
-import api from "../api"; // <- use api instance here
+import dashboard from "../assets/Dashboard.svg";
+import api from "../api"; // ✅ use your centralized api instance
+
+const boxShadowStyle = {
+  boxShadow: "0 2px 4px -1px #808D7C80, 0 1px 2px -2px #5F6F6580, 0 0 2px #9CA98680",
+  transition: "all 0.3s ease-in-out",
+};
 
 const AdminErrorDashboard = () => {
   const [errorData, setErrorData] = useState([]);
@@ -19,8 +25,8 @@ const AdminErrorDashboard = () => {
   useEffect(() => {
     const fetchErrorData = async () => {
       try {
+        // ✅ Fetch pie chart data
         const { data } = await api.get(`/errors/errors-pie/${userIdentifier}`);
-
         setErrorData([
           { name: "Resolved Errors", value: data.error_counts.resolved },
           { name: "Unresolved Errors", value: data.error_counts.unresolved },
@@ -34,19 +40,11 @@ const AdminErrorDashboard = () => {
           }))
         );
 
+        // ✅ Fetch summary
         const summaryResponse = await api.get(
           `/errors/error-summary/${userIdentifier}`
         );
         setErrorSummaryData(summaryResponse.data);
-
-        const invoiceResponse = await axios.get(
-          `http://localhost:8000/errors/invoice-log/${userIdentifier}`
-        );
-        if (invoiceResponse.data && Array.isArray(invoiceResponse.data.data)) {
-          setInvoiceLogData(invoiceResponse.data.data);
-        } else {
-          setInvoiceLogData([]);
-        }
       } catch (error) {
         console.error("Error fetching error data:", error);
       }
