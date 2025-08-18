@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 
 const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
   const [isNotifying, setIsNotifying] = useState(false);
+  // ✅ --- CHANGE 11: KEEP notifyEmail STATE ---
+  // This state is still needed for the USER VIEW when they notify an admin.
   const [notifyEmail, setNotifyEmail] = useState("");
   const navigate = useNavigate();
 
@@ -33,17 +35,33 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
     }
   };
 
+  // ✅ --- CHANGE 12: AUTO-FETCH USER EMAIL FOR NOTIFICATION ---
   const handleNotifyUser = async () => {
-    if (!notifyEmail || !/^\S+@\S+\.\S+$/.test(notifyEmail)) {
-      alert("Please enter a valid email address for the user.");
+    if (!error || !error.userId) {
+      alert("Cannot notify user: User ID is missing from the error log.");
       return;
     }
+
     try {
+      // Step 1: Fetch the user's email from our new backend endpoint.
+      const token = localStorage.getItem("access_token"); // Assuming you need auth for this endpoint
+      const emailRes = await axios.get(
+        `http://127.0.0.1:8000/user/${error.userId}/email`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      const userEmail = emailRes.data.email;
+
+      if (!userEmail) {
+        alert("Could not find an email for this user.");
+        return;
+      }
+
+      // Step 2: Proceed with sending the notification using the fetched email.
       await axios.post(
         `http://localhost:8000/errors/notify-user/${error.errorId}`,
-        { email: notifyEmail }
+        { email: userEmail } // Use the fetched email
       );
-      alert(`Notification sent successfully to user at ${notifyEmail}!`);
+      alert(`Notification sent successfully to user at ${userEmail}!`);
       onClose();
     } catch (err) {
       console.error("Failed to send user notification:", err);
@@ -125,42 +143,22 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
 
           {isAdmin ? (
             // ADMIN VIEW
-            isNotifying ? (
-              <div className="flex items-center space-x-2">
-                <input
-                  type="email"
-                  placeholder="Enter user's email"
-                  value={notifyEmail}
-                  onChange={(e) => setNotifyEmail(e.target.value)}
-                  className="px-3 py-2 text-sm border border-gray-400 rounded-lg focus:ring-2 focus:ring-teal-500 focus:outline-none"
-                />
-                <button
-                  onClick={() => setIsNotifying(false)}
-                  className="px-4 py-2 text-sm font-semibold rounded-lg hover:bg-gray-300"
-                >
-                  Cancel
-                </button>
+            // ✅ --- CHANGE 13: SIMPLIFY ADMIN NOTIFICATION ---
+            // The admin view no longer needs the 'isNotifying' state or the manual input form.
+            // The "Notify User" button now directly triggers the automated email lookup and send.
+            <>
+              {error.category === "validation" && (
                 <button
                   onClick={handleNotifyUser}
-                  className="px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-md transition-colors bg-teal-500 hover:bg-teal-600"
+                  className="px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-md transition-colors bg-teal-500 hover:bg-teal-600 cursor-pointer"
                 >
-                  Send to User
+                  Notify User
                 </button>
-              </div>
-            ) : (
-              <>
-                {error.category === "validation" && (
-                  <button
-                    onClick={() => setIsNotifying(true)}
-                    className="px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-md transition-colors bg-teal-500 hover:bg-teal-600 cursor-pointer"
-                  >
-                    Notify User
-                  </button>
-                )}
-                {renderAdminAction()}
-              </>
-            )
+              )}
+              {renderAdminAction()}
+            </>
           ) : // USER VIEW
+          // This part remains unchanged as the user still needs to manually enter the admin's email.
           isNotifying ? (
             <div className="flex items-center space-x-2">
               <input
