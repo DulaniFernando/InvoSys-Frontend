@@ -26,10 +26,7 @@ const AdminErrorDashboard = () => {
           { name: "Unresolved Errors", value: data.error_counts.unresolved },
         ]);
 
-        const errorTypes = [
-          "Validation Errors",
-          "System Errors",
-        ];
+        const errorTypes = ["Validation Errors", "System Errors"];
         setErrorDataType(
           errorTypes.map((name, i) => ({
             name,
@@ -42,8 +39,8 @@ const AdminErrorDashboard = () => {
         );
         setErrorSummaryData(summaryResponse.data);
 
-        const invoiceResponse = await api.get(
-          `/errors/invoice-log/${userIdentifier}`
+        const invoiceResponse = await axios.get(
+          `http://localhost:8000/errors/invoice-log/${userIdentifier}`
         );
         if (invoiceResponse.data && Array.isArray(invoiceResponse.data.data)) {
           setInvoiceLogData(invoiceResponse.data.data);
