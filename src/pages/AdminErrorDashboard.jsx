@@ -33,6 +33,7 @@ const AdminErrorDashboard = () => {
         ]);
 
         const errorTypes = ["Validation Errors", "System Errors"];
+        const errorTypes = ["Validation Errors", "System Errors"];
         setErrorDataType(
           errorTypes.map((name, i) => ({
             name,

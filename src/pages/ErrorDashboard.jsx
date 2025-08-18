@@ -8,7 +8,7 @@ import ErrorTypePie from "../components/ErrorTypePie";
 import api from "../api";
 
 const boxShadowStyle = {
-  boxShadow: `0 2px 4px -1px #808D7C80, 0 1px 2px -2px #5F6F6580, 0 0 2px #9CA98680`,
+  boxShadow: "0 2px 4px -1px #808D7C80, 0 1px 2px -2px #5F6F6580, 0 0 2px #9CA98680",
   transition: "all 0.3s ease-in-out",
   backgroundColor: "#C9DABF",
   borderRadius: "0.5rem",
