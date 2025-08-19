@@ -17,7 +17,7 @@ import Approvals from "./pages/Approvals";
 import UploadPhoto from "./pages/UploadPhot";
 import AdminErrorDashboard from "./pages/AdminErrorDashboard";
 import ErrorLog from "./pages/AdminErrorLog";
-import SqsTest from "./pages/sqstest";
+import SqsTest from "./pages/SqsTest";
 import InvoiceDetails from "./pages/InvoiceDetails";
 import InvoiceTable from "./pages/InvoiceTable";
 import ApproveTable from "./pages/ApproveTable";
