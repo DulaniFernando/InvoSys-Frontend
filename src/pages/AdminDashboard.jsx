@@ -4,8 +4,8 @@ import { Link } from "react-router-dom";
 import api from "../api";
 import analytics from "../assets/Analytics-d.svg";
 import dms from "../assets/DMS-d.svg";
-import user from "../assets/user-d.svg";
-import field from "../assets/field-d.svg";
+import user from "../assets/User-d.svg";
+import field from "../assets/Field-d.svg";
 
 const AdminDashboard = () => {
   const [isNavbarOpen, setIsNavbarOpen] = useState(true);
@@ -79,7 +79,6 @@ const AdminDashboard = () => {
           </div>
         </div>
       </div>
-
     </div>
   );
 };
