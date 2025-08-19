@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ErrorTypePie from "../components/ErrorTypePie";
 import ErrorCountPie from "../components/ErrorCountPie";
-import UserErrors from "../components/UserErros";
+import ErrorChart from "../components/UserErros";
 import Navbar from "../components/Navbar";
 import ErrorSummary from "../components/ErrorSummary";
 import InvoiceLog from "../components/InvoiceLog";
@@ -124,7 +124,7 @@ const AdminErrorDashboard = () => {
                 (e.currentTarget.style.backgroundColor = "#C9DABF")
               }
             >
-              <UserErrors />
+              <ErrorChart />
             </div>
           </div>
 

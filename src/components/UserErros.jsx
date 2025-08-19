@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import api from "../api"; // Your axios instance
+import { useEffect, useState } from "react";
+import axios from "axios"; // Using axios directly instead of api instance
 import {
   BarChart,
   Bar,
@@ -10,7 +10,6 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
-import axios from "axios"; // ✅ --- CHANGE 7: IMPORT AXIOS ---
 
 const ErrorChart = () => {
   const [errorData, setErrorData] = useState([]);

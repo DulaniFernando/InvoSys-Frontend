@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { FiMenu, FiX } from "react-icons/fi";
 import approvals from "../assets/Approvals_Icon.svg";
-import approvalsW from "../assets/approvals-White.svg";
+import approvalsW from "../assets/approvals-white.svg";
 import reject from "../assets/Field.svg";
 import rejectW from "../assets/Field-White.svg";
 
