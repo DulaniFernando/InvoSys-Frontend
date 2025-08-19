@@ -5,13 +5,13 @@ import { FiMenu, FiX } from "react-icons/fi"; // For menu toggle
 import dashboard from "../assets/Dashboard.svg";
 import dashboardW from "../assets/Dashboard-White.svg";
 import history from "../assets/History_Icon.svg";
-import historyW from "../assets/history-White.svg";
+import historyW from "../assets/history-white.svg";
 import analytics from "../assets/Analytics_Icon.svg";
 import analyticsW from "../assets/Analytics-White.svg";
 import upload from "../assets/Upload_Icon.svg";
-import uploadW from "../assets/upload-White.svg";
+import uploadW from "../assets/upload-white.svg";
 import approvals from "../assets/Approvals_Icon.svg";
-import approvalsW from "../assets/approvals-White.svg";
+import approvalsW from "../assets/approvals-white.svg";
 
 const Sidebar = ({ isOpen, toggleSidebar }) => {
   const navigate = useNavigate();
