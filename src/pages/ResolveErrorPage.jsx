@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api from "../api";
 import Sidebar from "../components/SidebarUser";
@@ -10,7 +10,9 @@ const ResolveErrorPage = () => {
   const [formData, setFormData] = useState({});
   const [tableData, setTableData] = useState([]);
   const [invoiceDetails, setInvoiceDetails] = useState({});
-  const [imageUrl, setImageUrl] = useState("");
+  const [fileUrl, setFileUrl] = useState("");
+  const [fileType, setFileType] = useState(null);
+  const [fileBlob, setFileBlob] = useState(null); // ✅ NEW: State to store the actual file blob
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
@@ -19,6 +21,8 @@ const ResolveErrorPage = () => {
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
   useEffect(() => {
+    let objectUrl;
+
     const fetchData = async () => {
       try {
         const payloadRes = await api.get(`/errors/payload/${errorId}`);
@@ -29,10 +33,21 @@ const ResolveErrorPage = () => {
         setTableData(payload.table_data || []);
 
         if (payload.uploaded_image_id) {
-          const directUrl = `http://127.0.0.1:8000/approved/files/${
-            payload.uploaded_image_id
-          }?t=${Date.now()}`;
-          setImageUrl(directUrl);
+          const fileResponse = await api.get(
+            `/files/${payload.uploaded_image_id}`,
+            {
+              responseType: "blob",
+            }
+          );
+
+          const blob = fileResponse.data;
+          objectUrl = URL.createObjectURL(blob);
+
+          setFileUrl(objectUrl);
+          setFileBlob(blob); // ✅ NEW: Store the fetched blob in state
+          setFileType(blob.type.includes("pdf") ? "pdf" : "image");
+        } else {
+          setFileType("none");
         }
       } catch (error) {
         console.error("Error fetching error data:", error);
@@ -43,21 +58,18 @@ const ResolveErrorPage = () => {
     };
 
     fetchData();
+
+    return () => {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
   }, [errorId]);
-
-  const handleChange = (e, key) => {
-    setFormData({ ...formData, [key]: e.target.value });
-  };
-
-  const handleTableChange = (e, rowIndex, colKey) => {
-    const updatedTable = [...tableData];
-    updatedTable[rowIndex][colKey] = e.target.value;
-    setTableData(updatedTable);
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!imageUrl) {
+    if (!fileBlob) {
+      // 🔄 MODIFIED: Check for the blob, not the URL
       setMessage("Original image is missing. Cannot submit.");
       return;
     }
@@ -66,14 +78,10 @@ const ResolveErrorPage = () => {
     setMessage("");
 
     try {
-      const imageRes = await api.get(imageUrl, { responseType: "blob" });
-      const imageFileForUpload = new File(
-        [imageRes.data],
-        "original-invoice.jpg",
-        {
-          type: imageRes.data.type,
-        }
-      );
+      // 🔄 MODIFIED: No need to re-fetch the image. Use the blob from state directly.
+      const imageFileForUpload = new File([fileBlob], "original-invoice.jpg", {
+        type: fileBlob.type,
+      });
 
       const payload = {
         ...invoiceDetails,
@@ -81,7 +89,6 @@ const ResolveErrorPage = () => {
         DocumentLines: tableData,
       };
 
-      // ✅ FIX: Remove the old _id before sending. This allows MongoDB to generate a fresh _id for the new document.
       delete payload._id;
 
       const formDataToSend = new FormData();
@@ -105,6 +112,44 @@ const ResolveErrorPage = () => {
     }
   };
 
+  const handleChange = (e, key) => {
+    setFormData({ ...formData, [key]: e.target.value });
+  };
+  const handleTableChange = (e, rowIndex, colKey) => {
+    const updatedTable = [...tableData];
+    updatedTable[rowIndex][colKey] = e.target.value;
+    setTableData(updatedTable);
+  };
+
+  const FileViewer = () => {
+    if (loading) {
+      return <p className="text-center p-4 text-gray-500">Loading file...</p>;
+    }
+    if (!fileUrl || fileType === "none") {
+      return (
+        <p className="text-center p-4 text-gray-500">File not available.</p>
+      );
+    }
+    if (fileType === "pdf") {
+      return (
+        <iframe
+          src={fileUrl}
+          title="Invoice PDF"
+          className="w-full h-full"
+          frameBorder="0"
+        />
+      );
+    } else {
+      return (
+        <img
+          src={fileUrl}
+          alt="Invoice"
+          className="max-w-full max-h-full object-contain"
+        />
+      );
+    }
+  };
+
   return (
     <div className="flex h-screen bg-gray-100 overflow-hidden">
       <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
@@ -116,17 +161,7 @@ const ResolveErrorPage = () => {
         <h1 className="text-2xl font-bold mb-4">Resolve Invoice Error</h1>
         <div className="grid gap-4 grid-cols-1 md:grid-cols-2 flex-1 h-[calc(100vh-8rem)]">
           <div className="bg-white rounded-lg shadow overflow-hidden flex items-center justify-center">
-            {imageUrl ? (
-              <img
-                src={imageUrl}
-                alt="Invoice"
-                className="max-w-full max-h-full object-contain"
-              />
-            ) : (
-              <p className="text-center p-4 text-gray-500">
-                {loading ? "Loading image..." : "Image not available."}
-              </p>
-            )}
+            <FileViewer />
           </div>
           <div className="bg-white rounded-lg shadow overflow-y-auto p-4">
             {loading ? (
@@ -150,7 +185,6 @@ const ResolveErrorPage = () => {
                     ))}
                   </div>
                 </div>
-
                 <h3 className="text-lg font-semibold text-gray-800 pt-4 border-t">
                   Editable Data
                 </h3>
@@ -165,7 +199,6 @@ const ResolveErrorPage = () => {
                     />
                   </div>
                 ))}
-
                 <h2 className="text-xl font-bold text-gray-800 mt-6">
                   Line Items
                 </h2>
