@@ -1,9 +1,8 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import PrivateRoute from "./components/PrivateRoute";
 import Login from "./pages/Login";
-import Forgot_password from "./pages/Forgot_password";
+import ForgotPassword from "./pages/Forgot_password";
 import AddFile from "./pages/AddFile";
-//import UploadedFiles from "./pages/ViewFiles";
 import AdminAddField from "./pages/AdminAddField";
 import Otp from "./pages/Otp";
 import Dashboard from "./pages/Dashboard";
@@ -56,33 +55,19 @@ const NotificationContainer = () => {
 
 function App() {
   return (
-    <>
-      <NotificationProvider>
-        <Router>
-          <AuthProvider>
-            <NotificationContainer />
-            <Routes>
-              <Route path="/" element={<Login />} />
-              <Route path="/admin/dashboard" element={<AdminDashboard />} />
-              <Route path="/forgot_password" element={<Forgot_password />} />
-              <Route path="/addfile" element={<AddFile />} />
-              <Route path="/admin/add-field" element={<AdminAddField />} />
-              {/* <Route path="/admin/add_user" element={
-              <PrivateRoute allowedRoles={['admin']} user={user} />
-            }>
-              <Route path="/admin/add_user" element={<Add_user />} />
-            </Route> */}
-              {/* <Route
-              path="/admin/add_user"
-              element={
-                <PrivateRoute allowedRoles={["Admin"]}>
-                  <AddUser />
-                </PrivateRoute>
-              }
-            /> */}
-              <Route element={<PrivateRoute allowedRoles={["admin"]} />}>
-                <Route path="/admin/add_user" element={<AddUser />} />
-              </Route>
+    <NotificationProvider>
+      <Router>
+      <AuthProvider>
+          <NotificationContainer />
+        <Routes>
+            <Route path="/" element={<Login />} />
+            <Route path="/admin/dashboard" element={<AdminDashboard />} />
+            <Route path="/forgot_password" element={<ForgotPassword />} />
+            <Route path="/addfile" element={<AddFile />} />
+            <Route path="/admin/add-field" element={<AdminAddField />} />
+            <Route element={<PrivateRoute allowedRoles={['admin']} />}>
+              <Route path="/admin/add_user" element={<AddUser />} />
+            </Route>
 
               <Route path="/home" element={<Dashboard />} />
               <Route path="/otp" element={<Otp />} />

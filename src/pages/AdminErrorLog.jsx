@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../api"; // Use your axios instance here
+import api from "../api";
 import ErrorDetailModal from "../components/ErrorDetailModal";
 import Navbar from "../components/Navbar"; 
 
