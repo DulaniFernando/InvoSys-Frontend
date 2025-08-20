@@ -1,9 +1,5 @@
 import { useState, useEffect } from "react";
-<<<<<<< HEAD
 import api from "../api"; // Use your centralized axios instance
-=======
-import api from "../api"; // 
->>>>>>> Dulani
 
 const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
   const [fieldName, setFieldName] = useState("");
@@ -52,17 +48,10 @@ const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
 
     try {
       if (isUpdateMode && selectedField) {
-<<<<<<< HEAD
         await api.put(`/data/fields/${selectedField._id}`, fieldData);
         setMessage("Field updated successfully!");
       } else {
         await api.post("/data/fields", fieldData);
-=======
-        await api.put(`/data/fields/${selectedField._id}`, fieldData);  // <-- use api here
-        setMessage("Field updated successfully!");
-      } else {
-        await api.post("/data/fields", fieldData);  // <-- use api here
->>>>>>> Dulani
         setMessage("Field added successfully!");
       }
 

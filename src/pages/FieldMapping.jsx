@@ -11,8 +11,6 @@ export default function ERPMappingWithSidebar() {
   const [mapping, setMapping] = useState({});
   const [message, setMessage] = useState("");
 
-  const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
-
   // Load ERP fields
   useEffect(() => {
     api
@@ -72,14 +70,16 @@ export default function ERPMappingWithSidebar() {
         ...reversedHeaderMapping,
         DocumentLines: reversedLineMapping,
       },
-      vendor_id: null, // Add vendor selection input later if needed
     };
 
     try {
       await api.post("/field-mapping/erp-fields_mapping", finalMapping);
       setMessage("✅ Mapping saved successfully!");
     } catch (err) {
-      console.error("Failed to save mapping:", err.response?.data || err.message);
+      console.error(
+        "Failed to save mapping:",
+        err.response?.data || err.message
+      );
       setMessage("❌ Failed to save mapping");
     }
   };
@@ -95,7 +95,8 @@ export default function ERPMappingWithSidebar() {
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            {erpFields.header.length === 0 && erpFields.documentLines.length === 0 ? (
+            {erpFields.header.length === 0 &&
+            erpFields.documentLines.length === 0 ? (
               <p className="text-gray-500">Loading ERP fields...</p>
             ) : (
               <>
@@ -104,7 +105,10 @@ export default function ERPMappingWithSidebar() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {erpFields.header.map((field) => (
                       <div key={field}>
-                        <label htmlFor={field} className="block text-[18px] font-semibold text-[#050708] mb-1">
+                        <label
+                          htmlFor={field}
+                          className="block text-[18px] font-semibold text-[#050708] mb-1"
+                        >
                           {field}
                         </label>
                         <input
@@ -122,11 +126,16 @@ export default function ERPMappingWithSidebar() {
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-semibold mt-8 mb-2">Document Line Fields</h3>
+                  <h3 className="text-lg font-semibold mt-8 mb-2">
+                    Document Line Fields
+                  </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {erpFields.documentLines.map((field) => (
                       <div key={field}>
-                        <label htmlFor={field} className="block text-[18px] font-semibold text-[#050708] mb-1">
+                        <label
+                          htmlFor={field}
+                          className="block text-[18px] font-semibold text-[#050708] mb-1"
+                        >
                           {field}
                         </label>
                         <input
@@ -147,14 +156,19 @@ export default function ERPMappingWithSidebar() {
 
             <button
               type="submit"
-              disabled={erpFields.header.length === 0 && erpFields.documentLines.length === 0}
+              disabled={
+                erpFields.header.length === 0 &&
+                erpFields.documentLines.length === 0
+              }
               className="w-full h-[50px] bg-[#5F6F65] rounded-[15px] text-white text-[15px] font-semibold hover:bg-[#99B2C6] transition duration-300 disabled:opacity-50"
             >
               Save Mapping
             </button>
 
             {message && (
-              <p className="text-center mt-4 text-[15px] font-semibold text-[#050708]">{message}</p>
+              <p className="text-center mt-4 text-[15px] font-semibold text-[#050708]">
+                {message}
+              </p>
             )}
           </form>
         </div>
