@@ -1,7 +1,3 @@
-//
-// pages/ResolveErrorPage.jsx
-//
-
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api from "../api";
@@ -33,8 +29,6 @@ const ResolveErrorPage = () => {
         setTableData(payload.table_data || []);
 
         if (payload.uploaded_image_id) {
-          // ✅ FINAL FIX: Use the correct endpoint prefix '/approved/files/'
-          // Your teammate's code confirms this is the correct path.
           const directUrl = `http://127.0.0.1:8000/approved/files/${
             payload.uploaded_image_id
           }?t=${Date.now()}`;
@@ -86,6 +80,9 @@ const ResolveErrorPage = () => {
         ...formData,
         DocumentLines: tableData,
       };
+
+      // ✅ FIX: Remove the old _id before sending. This allows MongoDB to generate a fresh _id for the new document.
+      delete payload._id;
 
       const formDataToSend = new FormData();
       formDataToSend.append("data", JSON.stringify(payload));
@@ -219,7 +216,11 @@ const ResolveErrorPage = () => {
           </div>
         </div>
         {message && (
-          <p className="mt-4 text-center text-lg font-semibold text-green-600">
+          <p
+            className={`mt-4 text-center text-lg font-semibold ${
+              message.includes("failed") ? "text-red-600" : "text-green-600"
+            }`}
+          >
             {message}
           </p>
         )}

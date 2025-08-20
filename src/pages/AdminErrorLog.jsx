@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api"; // Use your axios instance here
 import ErrorDetailModal from "../components/ErrorDetailModal";
-import Navbar from "../components/Navbar"; 
+import Navbar from "../components/Navbar";
 
 const AdminErrorLog = () => {
   const [errors, setErrors] = useState([]);
@@ -87,7 +87,30 @@ const AdminErrorLog = () => {
         className="flex-1 p-6 md:ml-[320px]"
         style={{ backgroundColor: "#fcfefbff" }}
       >
-        <h1 className="text-3xl font-bold mb-4">Error Log</h1>
+        {/* Header section with Back Button */}
+        <div className="flex items-center mb-4">
+          <button
+            onClick={() => navigate(-1)} // Navigates to the previous page
+            className="flex items-center justify-center p-2 mr-4 text-gray-600 bg-gray-200 rounded-full hover:bg-gray-300 transition-colors"
+            aria-label="Go back"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-6 w-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              />
+            </svg>
+          </button>
+          <h1 className="text-3xl font-bold">Error Log</h1>
+        </div>
 
         {/* Filter Buttons */}
         <div className="flex justify-between items-center mb-4">
@@ -123,7 +146,6 @@ const AdminErrorLog = () => {
         </div>
 
         {/* Filter Panel Overlay */}
-       
         {showFilterOptions && (
           <>
             <div

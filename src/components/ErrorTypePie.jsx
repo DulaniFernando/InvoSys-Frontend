@@ -3,8 +3,8 @@
 import React, { useState } from "react";
 import { PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
 
-const COLORS = ["#93c5fd", "#fde68a", "#fca5a5"]; // Default colors for the pie chart slices
-const HOVER_COLORS = ["#60a5fa", "#fcd34d", "#f87171"]; // Colors when a slice is hovered
+const COLORS = ["#93c5fd", "#fde68a"]; // Default colors for the pie chart slices
+const HOVER_COLORS = ["#60a5fa", "#fcd34d"]; // Colors when a slice is hovered
 
 const ErrorTypePie = ({ data }) => {
   // State to store error data
@@ -65,7 +65,7 @@ const ErrorTypePie = ({ data }) => {
   };
 
   // Check if data is empty or has no valid entries for errors
-  const hasData = data && data.some(entry => entry.value > 0); // Check if there's data with value greater than 0
+  const hasData = data && data.some((entry) => entry.value > 0); // Check if there's data with value greater than 0
 
   return (
     <div
