@@ -5,7 +5,7 @@ import SideBar from "../components/SidebarUser";
 import ErrorSummary from "../components/ErrorSummary";
 import InvoiceLog from "../components/InvoiceLog";
 import UserErrorLog from "../components/UserErrorLog";
-import axios from "axios";
+import api from "../api"; 
 
 const ErrorDashboard = () => {
   // ✅ --- START: MODIFIED SECTION ---
@@ -21,18 +21,12 @@ const ErrorDashboard = () => {
   // 1. Fetch the current user's data when the component loads
   useEffect(() => {
     const fetchCurrentUser = async () => {
-      const token = localStorage.getItem("access_token");
-      if (token) {
-        try {
-          // Use the /users/me endpoint to get the authenticated user's details
-          const { data } = await axios.get("http://localhost:8000/errors/me", {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          setUser(data); // Store the full user object in state
-        } catch (error) {
-          console.error("Failed to fetch user details:", error);
-          // Handle error, maybe redirect to login
-        }
+      try {
+        const { data } = await api.get("/errors/me");
+        setUser(data); // Store the full user object in state
+      } catch (error) {
+        console.error("Failed to fetch user details:", error);
+        // Handle error, maybe redirect to login
       }
     };
 
@@ -54,9 +48,7 @@ const ErrorDashboard = () => {
     const fetchErrorData = async () => {
       try {
         // pie data
-        const { data } = await axios.get(
-          `http://localhost:8000/errors/errors-pie/${userIdentifier}`
-        );
+        const { data } = await api.get(`/errors/errors-pie/${userIdentifier}`);
         setErrorData([
           { name: "Resolved Errors", value: data.error_counts.resolved },
           { name: "Unresolved Errors", value: data.error_counts.unresolved },
@@ -70,14 +62,14 @@ const ErrorDashboard = () => {
         );
 
         // summary
-        const summaryResponse = await axios.get(
-          `http://localhost:8000/errors/error-summary/${userIdentifier}`
+        const summaryResponse = await api.get(
+          `/errors/error-summary/${userIdentifier}`
         );
         setErrorSummaryData(summaryResponse.data);
 
         // invoice log
-        const invoiceResponse = await axios.get(
-          `http://localhost:8000/errors/invoice-log/${userIdentifier}`
+        const invoiceResponse = await api.get(
+          `/errors/invoice-log/${userIdentifier}`
         );
         setInvoiceLogData(
           Array.isArray(invoiceResponse.data.data)

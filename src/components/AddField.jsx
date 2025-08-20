@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios"; // Import axios
+import api from "../api"; // 
 
 const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
   const [fieldName, setFieldName] = useState("");
@@ -50,10 +50,10 @@ const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
 
     try {
       if (isUpdateMode && selectedField) {
-        await axios.put(`http://127.0.0.1:8000/data/fields/${selectedField._id}`, fieldData);
+        await api.put(`/data/fields/${selectedField._id}`, fieldData);  // <-- use api here
         setMessage("Field updated successfully!");
       } else {
-        await axios.post("http://127.0.0.1:8000/data/fields", fieldData);
+        await api.post("/data/fields", fieldData);  // <-- use api here
         setMessage("Field added successfully!");
       }
 

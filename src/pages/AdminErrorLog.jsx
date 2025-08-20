@@ -1,13 +1,11 @@
-// frontend/src/pages/AdminErrorLog.jsx
-
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../api";
 import ErrorDetailModal from "../components/ErrorDetailModal";
 
 const AdminErrorLog = () => {
   const [errors, setErrors] = useState([]);
-  const [filter, setFilter] = useState("all"); // ✅ CHANGE: Default view is now 'all'
+  const [filter, setFilter] = useState("all"); 
   const [showFilterOptions, setShowFilterOptions] = useState(false);
   const [selectedUser, setSelectedUser] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -18,7 +16,7 @@ const AdminErrorLog = () => {
   const navigate = useNavigate();
 
   const fetchErrors = () => {
-    let url = "http://localhost:8000/errors/logs?";
+    let url = "/errors/logs?";
     const params = new URLSearchParams();
 
     // This logic correctly omits the status param when filter is 'all'
@@ -27,7 +25,7 @@ const AdminErrorLog = () => {
     if (startDate) params.append("start_date", startDate);
     if (endDate) params.append("end_date", endDate);
 
-    axios
+    api
       .get(`${url}${params.toString()}`)
       .then((res) => {
         setErrors(Array.isArray(res.data) ? res.data : []);
@@ -51,7 +49,7 @@ const AdminErrorLog = () => {
   // We don't need a separate one. The button click handles it.
 
   const exportPDF = () => {
-    let url = `http://localhost:8000/errors/export-pdf?`;
+    let url = `/errors/export-pdf?`;
     const params = new URLSearchParams();
 
     if (filter !== "all") params.append("status", filter);
@@ -71,16 +69,13 @@ const AdminErrorLog = () => {
     try {
       if (payload) {
         // If a payload is provided, use the new endpoint
-        await axios.post(
-          `http://localhost:8000/errors/retry-with-payload/${logId}`,
-          payload
-        );
+        await api.post(`/errors/retry-with-payload/${logId}`, payload);
         alert(
           "The integration has been successfully re-queued with the edited payload."
         );
       } else {
         // Otherwise, use the simple retry endpoint
-        await axios.post(`http://localhost:8000/errors/retry/${logId}`);
+        await api.post(`/errors/retry/${logId}`);
         alert("The integration has been successfully re-queued.");
       }
 

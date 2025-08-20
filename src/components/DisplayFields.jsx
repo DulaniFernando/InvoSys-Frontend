@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../api";  
 import AddNewField from "./AddField";
 import DeleteConfirmationModal from "./DeleteConfirmation";
 
@@ -20,7 +20,7 @@ const DisplayFields = () => {
     if (!fieldToDelete) return;
 
     try {
-      await axios.delete(`http://127.0.0.1:8000/data/fields/${fieldToDelete}`);
+      await api.delete(`/data/fields/${fieldToDelete}`);  // <-- use api here
       setFields(fields.filter((field) => field._id !== fieldToDelete));
     } catch (error) {
       setError("Failed to delete field. Please try again.");
@@ -33,7 +33,7 @@ const DisplayFields = () => {
 
   const fetchFields = async () => {
     try {
-      const response = await axios.get("http://127.0.0.1:8000/data/fields");
+      const response = await api.get("/data/fields");  // <-- use api here
       setFields(response.data);
       setError("");
     } catch (err) {
