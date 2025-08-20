@@ -9,8 +9,8 @@ const PrivateRoute = ({ allowedRoles }) => {
 
   console.log("Access check:", auth.role, allowedRoles);
 
-
   return <Outlet />;
 };
 
+// ✅ must be here
 export default PrivateRoute;
