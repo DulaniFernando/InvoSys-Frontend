@@ -26,23 +26,28 @@ const UploadHistory = () => {
   }, []);
 
   const handleOpen = async (item) => {
-    setSelectedApproval(item);
     try {
       const res = await api.get(`/approve/${item.id}`);
 
+      console.log("Full API response:", res.data); // Debug log
+      console.log("Available fields:", Object.keys(res.data)); // Debug log
+
       const extracted = res.data.extracted_text || {};
       const table = res.data.table_data || [];
-      const imageId = res.data.uploaded_image_id;
+      const documentLines = res.data.DocumentLines || [];
 
       setExtractedData(extracted);
-      setTableData(table);
+      // Use DocumentLines if table_data is empty
+      setTableData(table.length > 0 ? table : documentLines);
 
-      setSelectedApproval((prev) => ({
-        ...prev,
-        uploaded_image_id: imageId,
-      }));
+      // Set selectedApproval to the full response data
+      setSelectedApproval(res.data);
     } catch (error) {
       console.error("Failed to fetch details:", error);
+      // If API call fails, use the original item data
+      setSelectedApproval(item);
+      setExtractedData({});
+      setTableData([]);
     }
   };
 
@@ -53,10 +58,15 @@ const UploadHistory = () => {
   };
 
   const filteredApprovals = approvals.filter((item) =>
-    (item.invoice_number ? item.invoice_number.toString().toLowerCase() : "").includes(search.toLowerCase())
+    (item.invoice_number
+      ? item.invoice_number.toString().toLowerCase()
+      : ""
+    ).includes(search.toLowerCase())
   );
 
-  const columnHeaders = [...new Set(tableData.flatMap((row) => Object.keys(row || {})))];
+  const columnHeaders = [
+    ...new Set(tableData.flatMap((row) => Object.keys(row || {}))),
+  ];
 
   return (
     <div className="flex bg-[#f8f9fa] min-h-screen relative">
@@ -127,7 +137,9 @@ const UploadHistory = () => {
                         {item.invoice_number || "Invoice #" + (index + 1)}
                       </div>
                       <div className="text-sm text-500">
-                        {new Date(item.date || item.created_at || Date.now()).toLocaleDateString("en-US", {
+                        {new Date(
+                          item.date || item.created_at || Date.now()
+                        ).toLocaleDateString("en-US", {
                           year: "numeric",
                           month: "short",
                           day: "numeric",
@@ -182,48 +194,88 @@ const UploadHistory = () => {
 
               {/* Right: Scrollable Form + Table */}
               <div className="bg-white p-4 shadow rounded overflow-y-auto h-full">
-                <h2 className="text-xl font-semibold mb-4">Extracted Data</h2>
+                <h2 className="text-xl font-semibold mb-4">Invoice Data</h2>
                 <div className="space-y-3">
-                  {Object.entries(extractedData).map(([key, value]) => (
-                    <div key={key}>
-                      <label className="text-gray-600 font-medium">{key}</label>
-                      <div className="w-full border mt-1 px-3 py-2 rounded-md bg-gray-100 text-gray-800">
-                        {value}
+                  {/* Display key-value pairs for specific fields */}
+                  {[
+                    "DocDate",
+                    "DocDueDate",
+                    "CardCode",
+                    "CardName",
+                    "Comments",
+                    "TaxDate",
+                    "DocTotal",
+                  ].map((fieldName) => {
+                    const value = selectedApproval?.[fieldName];
+
+                    // Debug log for each field
+                    console.log(`${fieldName}:`, value);
+
+                    return (
+                      <div key={fieldName}>
+                        <label className="text-gray-600 font-medium block mb-1">
+                          {fieldName}
+                        </label>
+                        <div className="w-full border border-gray-300 mt-1 px-3 py-2 rounded-md bg-gray-50 text-gray-800">
+                          {value === "null" ||
+                          value === null ||
+                          value === undefined
+                            ? "N/A"
+                            : value}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
+
+                  {/* Debug: Show all available fields */}
+                  <div className="mt-6 p-3 bg-yellow-50 border border-yellow-200 rounded">
+                    <h4 className="font-medium text-yellow-800 mb-2">
+                      Debug - All available fields:
+                    </h4>
+                    <pre className="text-xs text-yellow-700 max-h-40 overflow-y-auto">
+                      {JSON.stringify(selectedApproval, null, 2)}
+                    </pre>
+                  </div>
                 </div>
 
-                <h3 className="text-lg font-semibold mt-6 mb-2">Table Data</h3>
+                <h3 className="text-lg font-semibold mt-6 mb-2">
+                  Document Lines
+                </h3>
                 <div className="overflow-x-auto">
-                  <table className="w-full border mt-2 text-sm">
-                    <thead>
-                      <tr className="bg-gray-100">
-                        {columnHeaders.map((key) => (
-                          <th
-                            key={key}
-                            className="border px-2 py-1 font-medium text-left"
-                          >
-                            {key}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {tableData.map((row, rowIndex) => (
-                        <tr key={rowIndex}>
+                  {tableData.length > 0 ? (
+                    <table className="w-full border mt-2 text-sm">
+                      <thead>
+                        <tr className="bg-gray-100">
                           {columnHeaders.map((key) => (
-                            <td
+                            <th
                               key={key}
-                              className="border px-2 py-1 h-10 align-middle"
+                              className="border px-2 py-1 font-medium text-left"
                             >
-                              {row[key] || ""}
-                            </td>
+                              {key}
+                            </th>
                           ))}
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {tableData.map((row, rowIndex) => (
+                          <tr key={rowIndex}>
+                            {columnHeaders.map((key) => (
+                              <td
+                                key={key}
+                                className="border px-2 py-1 h-10 align-middle"
+                              >
+                                {row[key] || ""}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <p className="text-gray-500 mt-2">
+                      No document lines available.
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
