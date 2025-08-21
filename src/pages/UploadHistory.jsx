@@ -92,7 +92,7 @@ const UploadHistory = () => {
       {/* Main content */}
       <div
         className={`flex-1 transition-all duration-300 h-screen overflow-hidden ${
-          isSidebarOpen ? "md:ml-64" : "md:ml-0"
+          isSidebarOpen ? "md:ml-80" : "md:ml-0"
         }`}
       >
         <div className="p-4 sm:p-6 lg:p-8 h-full overflow-y-auto">
