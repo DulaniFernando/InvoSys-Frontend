@@ -34,7 +34,7 @@ const Dashboard = () => {
       {/* Main content */}
       <div
         className={`flex-1 transition-all duration-300 h-screen overflow-hidden ${
-          isSidebarOpen ? "md:ml-0" : "md:ml-0"
+          isSidebarOpen ? "md:ml-64" : "md:ml-0"
         }`}
       >
         <div className="p-4 sm:p-6 lg:p-8 h-full">
@@ -46,11 +46,7 @@ const Dashboard = () => {
             ☰
           </button>
 
-          <div
-            className={`flex flex-col items-center justify-center h-full space-y-4 lg:space-y-6 transition-all duration-300 ${
-              isSidebarOpen ? "md:-translate-x-20" : "md:translate-x-0"
-            }`}
-          >
+          <div className="flex flex-col items-center justify-center h-full space-y-4 lg:space-y-6">
             {/* Upload Section */}
             <div className="w-full max-w-4xl">
               <button
