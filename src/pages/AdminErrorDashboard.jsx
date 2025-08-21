@@ -124,7 +124,7 @@ const AdminErrorDashboard = () => {
                 (e.currentTarget.style.backgroundColor = "#C9DABF")
               }
             >
-              <ErrorChart />
+              <UserErrors />
             </div>
           </div>
 
