@@ -40,25 +40,28 @@ const UserErrorLog = ({ userId }) => {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 flex flex-col h-auto min-h-[500px]">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
-        <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#050708] mb-4 sm:mb-0">
-          Your Error Log
-        </h2>
-        <div className="flex flex-wrap gap-2">
-          {["all", "resolved", "unresolved"].map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 ${
-                filter === f
-                  ? "bg-[#5F6F65] text-white shadow-md"
-                  : "bg-[#f8f9fa] text-[#5F6F65] hover:bg-[#EEF4EF] border border-gray-200"
-              }`}
-            >
-              {f.charAt(0).toUpperCase() + f.slice(1)}
-            </button>
-          ))}
+    <div className="flex flex-col h-full">
+      {/* Header Section */}
+      <div className="flex-shrink-0 p-4 sm:p-6 border-b border-gray-200">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-lg sm:text-xl font-bold text-[#050708] mb-4 sm:mb-0">
+            Your Error Log
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {["all", "resolved", "unresolved"].map((f) => (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 ${
+                  filter === f
+                    ? "bg-[#5F6F65] text-white shadow-md"
+                    : "bg-[#f8f9fa] text-[#5F6F65] hover:bg-[#EEF4EF] border border-gray-200"
+                }`}
+              >
+                {f.charAt(0).toUpperCase() + f.slice(1)}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -96,125 +99,136 @@ const UserErrorLog = ({ userId }) => {
         </div>
       )}
 
-      {/* Mobile Card View */}
-      <div className="block sm:hidden space-y-3">
-        {errors.map((err) => (
-          <div
-            key={err._id}
-            className="bg-[#f8f9fa] rounded-xl p-4 border border-gray-200"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs text-gray-500 font-mono">
-                {err.errorId}
-              </span>
-              <span
-                className={`px-2 py-1 text-xs rounded-full font-medium ${
-                  err.status === "resolved"
-                    ? "bg-green-100 text-green-800"
-                    : err.status === "unresolved"
-                    ? "bg-red-100 text-red-800"
-                    : "bg-yellow-100 text-yellow-800"
-                }`}
-              >
-                {err.status}
-              </span>
-            </div>
-            <p className="text-sm font-medium text-[#050708] mb-2">
-              {err.description}
-            </p>
-            <div className="flex items-center justify-between">
-              <div className="text-xs text-gray-500">
-                <p>Invoice: {err.relatedInvoiceId || "—"}</p>
-                <p>{new Date(err.timestamp).toLocaleDateString()}</p>
-              </div>
-              {err.status !== "resolved" && (
-                <button
-                  onClick={() => openModal(err)}
-                  className="px-3 py-1 bg-[#5F6F65] text-white rounded-lg hover:bg-[#99B2C6] text-xs font-medium transition-colors"
-                >
-                  Resolve
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Desktop Table View */}
-      <div className="hidden sm:block">
-        <div className="overflow-x-auto bg-white rounded-xl border border-gray-200">
-          <table className="w-full">
-            <thead className="bg-[#f8f9fa] border-b border-gray-200">
-              <tr>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-[#5F6F65] uppercase tracking-wider">
-                  Error ID
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-[#5F6F65] uppercase tracking-wider">
-                  Status
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-[#5F6F65] uppercase tracking-wider">
-                  Invoice ID
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-[#5F6F65] uppercase tracking-wider">
-                  Description
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-[#5F6F65] uppercase tracking-wider">
-                  Timestamp
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-[#5F6F65] uppercase tracking-wider">
-                  Action
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {errors.map((err) => (
-                <tr
-                  key={err._id}
-                  className="hover:bg-[#f8f9fa] transition-colors"
-                >
-                  <td className="px-4 py-3 text-xs font-mono text-gray-600">
-                    {err.errorId}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`px-2 py-1 text-xs rounded-full font-medium ${
-                        err.status === "resolved"
-                          ? "bg-green-100 text-green-800"
-                          : err.status === "unresolved"
-                          ? "bg-red-100 text-red-800"
-                          : "bg-yellow-100 text-yellow-800"
-                      }`}
-                    >
-                      {err.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-sm text-[#050708]">
-                    {err.relatedInvoiceId || "—"}
-                  </td>
-                  <td
-                    className="px-4 py-3 text-sm text-[#050708] max-w-xs truncate"
-                    title={err.description}
+      {/* Content Area with scrolling */}
+      <div className="flex-1 overflow-hidden">
+        {!loading && errors.length > 0 && (
+          <>
+            {/* Mobile Card View */}
+            <div className="block sm:hidden h-full overflow-y-auto p-4">
+              <div className="space-y-3">
+                {errors.map((err) => (
+                  <div
+                    key={err._id}
+                    className="bg-[#f8f9fa] rounded-xl p-4 border border-gray-200"
                   >
-                    {err.description}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-gray-600">
-                    {new Date(err.timestamp).toLocaleString()}
-                  </td>
-                  <td className="px-4 py-3">
-                    {err.status !== "resolved" && (
-                      <button
-                        onClick={() => openModal(err)}
-                        className="px-3 py-1 bg-[#5F6F65] text-white rounded-lg hover:bg-[#99B2C6] text-xs font-medium transition-colors duration-200"
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs text-gray-500 font-mono">
+                        {err.errorId}
+                      </span>
+                      <span
+                        className={`px-2 py-1 text-xs rounded-full font-medium ${
+                          err.status === "resolved"
+                            ? "bg-green-100 text-green-800"
+                            : err.status === "unresolved"
+                            ? "bg-red-100 text-red-800"
+                            : "bg-yellow-100 text-yellow-800"
+                        }`}
                       >
-                        Resolve
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                        {err.status}
+                      </span>
+                    </div>
+                    <p className="text-sm font-medium text-[#050708] mb-2">
+                      {err.description}
+                    </p>
+                    <div className="flex items-center justify-between">
+                      <div className="text-xs text-gray-500">
+                        <p>Invoice: {err.relatedInvoiceId || "—"}</p>
+                        <p>{new Date(err.timestamp).toLocaleDateString()}</p>
+                      </div>
+                      {err.status !== "resolved" && (
+                        <button
+                          onClick={() => openModal(err)}
+                          className="px-3 py-1 bg-[#5F6F65] text-white rounded-lg hover:bg-[#99B2C6] text-xs font-medium transition-colors"
+                        >
+                          Resolve
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Desktop Table View with Horizontal Scroll */}
+            <div className="hidden sm:block h-full p-4">
+              <div className="h-full overflow-x-auto overflow-y-auto bg-white rounded-xl border border-gray-200">
+                <table className="w-full min-w-[800px]">
+                  <thead className="bg-[#f8f9fa] border-b border-gray-200 sticky top-0">
+                    <tr>
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-[#5F6F65] uppercase tracking-wider min-w-[120px]">
+                        Error ID
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-[#5F6F65] uppercase tracking-wider min-w-[100px]">
+                        Status
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-[#5F6F65] uppercase tracking-wider min-w-[120px]">
+                        Invoice ID
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-[#5F6F65] uppercase tracking-wider min-w-[300px]">
+                        Description
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-[#5F6F65] uppercase tracking-wider min-w-[150px]">
+                        Timestamp
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-[#5F6F65] uppercase tracking-wider min-w-[100px]">
+                        Action
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {errors.map((err) => (
+                      <tr
+                        key={err._id}
+                        className="hover:bg-[#f8f9fa] transition-colors"
+                      >
+                        <td className="px-4 py-3 text-xs font-mono text-gray-600">
+                          {err.errorId}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`px-2 py-1 text-xs rounded-full font-medium ${
+                              err.status === "resolved"
+                                ? "bg-green-100 text-green-800"
+                                : err.status === "unresolved"
+                                ? "bg-red-100 text-red-800"
+                                : "bg-yellow-100 text-yellow-800"
+                            }`}
+                          >
+                            {err.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-sm text-[#050708]">
+                          {err.relatedInvoiceId || "—"}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-[#050708]">
+                          <div
+                            className="max-w-[280px] truncate"
+                            title={err.description}
+                          >
+                            {err.description}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-sm text-gray-600">
+                          {new Date(err.timestamp).toLocaleString()}
+                        </td>
+                        <td className="px-4 py-3">
+                          {err.status !== "resolved" && (
+                            <button
+                              onClick={() => openModal(err)}
+                              className="px-3 py-1 bg-[#5F6F65] text-white rounded-lg hover:bg-[#99B2C6] text-xs font-medium transition-colors duration-200"
+                            >
+                              Resolve
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        )}
       </div>
 
       {isModalOpen && (

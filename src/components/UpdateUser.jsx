@@ -53,11 +53,18 @@ const UpdateUser = ({ userId }) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const addressRegex = /^[A-Za-z0-9\s,.-]+$/;
     const usernameRegex = /^[A-Za-z0-9 ]+$/;
-    const requiredFields = [formData.userID, formData.name, formData.mobileNumber, formData.address, formData.hashed_password, formData.role];
+    const requiredFields = [
+      formData.userID,
+      formData.name,
+      formData.mobileNumber,
+      formData.address,
+      formData.hashed_password,
+      formData.role,
+    ];
 
-    if (requiredFields.some(field => !field.trim())) {
+    if (requiredFields.some((field) => !field.trim())) {
       setError("All fields are required.");
-      return;
+      return false;
     }
 
     if (!nameRegex.test(formData.name)) {
@@ -108,20 +115,13 @@ const UpdateUser = ({ userId }) => {
     };
 
     try {
-      const response = await api.put(`/update/${formData.userID}`, formattedData);
+      const response = await api.put(
+        `/update/${formData.userID}`,
+        formattedData
+      );
       if (response.status === 200) {
         setError("User updated successfully!");
         setTimeout(() => setError(""), 2000);
-        setFormData({
-          userID: "",
-          name: "",
-          mobileNumber: "",
-          role: "admin",
-          address: "",
-          email: "",
-          username: "",
-          hashed_password: "",
-        });
       }
     } catch (error) {
       if (error.response?.data?.detail) {
@@ -135,129 +135,176 @@ const UpdateUser = ({ userId }) => {
   };
 
   return (
-    <div className="bg-[#c9dabf4d] p-5 rounded-[15px] shadow-lg max-w-2xl w-full mx-auto overflow-y-auto transition-all duration-300">
-      <h2 className="text-2xl font-bold text-center font-nunito mb-4">
-        Update User
-      </h2>
+    <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+      <div className="bg-gradient-to-r from-[#5F6F65] to-[#4A5A50] px-6 py-4">
+        <h2 className="text-xl font-bold text-white flex items-center gap-2">
+          ✏️ Update User Information
+        </h2>
+      </div>
 
-      <div className={error ? "mb-6" : "mb-2"}>
+      <div className="p-6">
         {error && (
           <div
-            className={`p-3 rounded-md text-center transition-all duration-300 ${
+            className={`mb-6 p-4 rounded-lg text-center font-medium ${
               error.toLowerCase().includes("success")
-                ? "bg-[#1ad5981a] text-[#384455]"
-                : "bg-[#ea3a3d1a] text-[#384455]"
+                ? "bg-green-50 text-green-700 border border-green-200"
+                : "bg-red-50 text-red-700 border border-red-200"
             }`}
           >
             {error}
           </div>
         )}
-      </div>
 
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="userID" className="block text-[18px] font-semibold text-[#050708]">User ID</label>
-        <input
-          type="text"
-          name="userID"
-          placeholder="User ID"
-          value={formData.userID}
-          onChange={handleChange}
-          required
-          disabled
-          className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px] cursor-not-allowed"
-        />
-
-        <label htmlFor="name" className="block text-[18px] font-semibold text-[#050708]">Name</label>
-        <input
-          type="text"
-          name="name"
-          placeholder="Name"
-          value={formData.name}
-          onChange={handleChange}
-          required
-          className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
-        />
-
-        <div className="flex space-x-4">
-          <div className="flex flex-col w-[268px]">
-            <label htmlFor="mobileNumber" className="block text-[18px] font-semibold text-[#050708]">Mobile Number</label>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* User ID */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              User ID
+            </label>
             <input
               type="text"
-              name="mobileNumber"
-              placeholder="Mobile Number"
-              value={formData.mobileNumber}
+              name="userID"
+              placeholder="User ID"
+              value={formData.userID}
               onChange={handleChange}
-              required
-              className="block w-full h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
+              disabled
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-gray-500 bg-gray-50 cursor-not-allowed"
             />
           </div>
 
-          <div className="flex flex-col w-[364px]">
-            <label htmlFor="role" className="block text-[18px] font-semibold text-[#050708]">Role</label>
-            <select
-              name="role"
-              value={formData.role}
+          {/* Name */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Full Name
+            </label>
+            <input
+              type="text"
+              name="name"
+              placeholder="Enter full name..."
+              value={formData.name}
               onChange={handleChange}
-              className="block w-full h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
-            >
-              <option value="admin" className="text-[15px] text-[#050708] font-semibold">Admin</option>
-              <option value="user" className="text-[15px] text-[#050708] font-semibold">User</option>
-            </select>
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#5F6F65] focus:border-transparent transition-all duration-200 hover:border-gray-300"
+              required
+            />
           </div>
-        </div>
 
-        <label htmlFor="address" className="block text-[18px] font-semibold text-[#050708]">Address</label>
-        <input
-          type="text"
-          name="address"
-          placeholder="Address"
-          value={formData.address}
-          onChange={handleChange}
-          required
-          className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
-        />
+          {/* Mobile and Role Row */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Mobile Number
+              </label>
+              <input
+                type="text"
+                name="mobileNumber"
+                placeholder="0XXXXXXXXX"
+                value={formData.mobileNumber}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#5F6F65] focus:border-transparent transition-all duration-200 hover:border-gray-300"
+                required
+              />
+            </div>
 
-        <label htmlFor="email" className="block text-[18px] font-semibold text-[#050708]">Email</label>
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          value={formData.email}
-          onChange={handleChange}
-          required
-          className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
-        />
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Role
+              </label>
+              <select
+                name="role"
+                value={formData.role}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#5F6F65] focus:border-transparent transition-all duration-200 hover:border-gray-300"
+                required
+              >
+                <option value="admin">Admin</option>
+                <option value="user">User</option>
+                <option value="approver">Approver</option>
+              </select>
+            </div>
+          </div>
 
-        <label htmlFor="username" className="block text-[18px] font-semibold text-[#050708]">Username</label>
-        <input
-          type="text"
-          name="username"
-          placeholder="Username"
-          value={formData.username}
-          onChange={handleChange}
-          required
-          className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
-        />
+          {/* Address */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Address
+            </label>
+            <input
+              type="text"
+              name="address"
+              placeholder="Enter address..."
+              value={formData.address}
+              onChange={handleChange}
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#5F6F65] focus:border-transparent transition-all duration-200 hover:border-gray-300"
+              required
+            />
+          </div>
 
-        <label htmlFor="hashed_password" className="block text-[18px] font-semibold text-[#050708]">New Password</label>
-        <input
-          type="password"
-          name="hashed_password"
-          placeholder="New Password"
-          value={formData.hashed_password}
-          onChange={handleChange}
-          className="block w-[649px] h-[50px] px-3 py-2 mt-1 border border-[#D9E1E7] rounded-[15px] bg-white text-[#809FB8] text-[15px]"
-        />
+          {/* Email and Username Row */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Email Address
+              </label>
+              <input
+                type="email"
+                name="email"
+                placeholder="Enter email address..."
+                value={formData.email}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#5F6F65] focus:border-transparent transition-all duration-200 hover:border-gray-300"
+                required
+              />
+            </div>
 
-        <button
-          type="submit"
-          className="w-[649px] h-[50px] bg-[#4A8E4E] rounded-[15px] text-white mt-4 text-[15px] font-semibold"
-          disabled={loading}
-        >
-          {loading ? "Updating..." : "Update"}
-        </button>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Username
+              </label>
+              <input
+                type="text"
+                name="username"
+                placeholder="Enter username..."
+                value={formData.username}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#5F6F65] focus:border-transparent transition-all duration-200 hover:border-gray-300"
+                required
+              />
+            </div>
+          </div>
 
-      </form>
+          {/* Password */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Password (minimum 12 characters)
+            </label>
+            <input
+              type="password"
+              name="hashed_password"
+              placeholder="Enter new password..."
+              value={formData.hashed_password}
+              onChange={handleChange}
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#5F6F65] focus:border-transparent transition-all duration-200 hover:border-gray-300"
+              required
+            />
+          </div>
+
+          {/* Submit Button */}
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-gradient-to-r from-[#5F6F65] to-[#4A5A50] text-white py-3 px-4 rounded-lg font-semibold transition-all duration-200 hover:from-[#4A5A50] hover:to-[#3A4A40] transform hover:scale-105 shadow-lg hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-[#5F6F65]/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+          >
+            {loading ? (
+              <div className="flex items-center justify-center gap-2">
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                <span>Updating User...</span>
+              </div>
+            ) : (
+              "✏️ Update User"
+            )}
+          </button>
+        </form>
+      </div>
     </div>
   );
 };

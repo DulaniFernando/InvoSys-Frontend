@@ -38,10 +38,6 @@ const UploadedFile = () => {
 
   return (
     <div className="flex flex-col items-center justify-center p-4">
-      <h2 className="text-xl font-semibold text-gray-800 mb-4">
-        Uploaded File
-      </h2>
-
       {loading ? (
         <p className="text-gray-600">Loading file...</p>
       ) : error ? (

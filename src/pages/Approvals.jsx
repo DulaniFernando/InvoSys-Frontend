@@ -167,119 +167,225 @@ const Approvals = () => {
   };
 
   return (
-    <div className="flex h-screen bg-gray-100 overflow-hidden">
+    <div className="min-h-screen bg-[#f8f9fa]">
       {/* Sidebar */}
       <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
 
-      {/* Main content */}
+      {/* Main Content */}
       <div
-        className={`flex flex-col w-full p-8 transition-all duration-300 ${
-          isSidebarOpen ? "md:ml-[320px]" : "ml-[25px]"
+        className={`transition-all duration-300 ${
+          isSidebarOpen ? "ml-80" : "ml-0"
         }`}
       >
-        <div
-          className={`grid gap-4 transition-all duration-300 ${
-            isSidebarOpen ? "grid-cols-1" : "md:grid-cols-2"
-          } flex-1 h-[calc(100vh-6rem)]`}
-        >
-          {/* Left panel: Uploaded image preview */}
-          <div className="bg-white rounded-lg shadow overflow-hidden">
-            <UploadedImage />
-          </div>
-
-          {/* Right panel: Form */}
-          <div className="bg-white rounded-lg shadow overflow-y-auto p-4">
-            {loading ? (
-              <p className="text-gray-600">Loading data...</p>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6 min-w-[300px]">
-                {/* Extracted text fields */}
-                <div className="space-y-4">
-                  {Object.keys(formData).map((key) => {
-                    const sanitizedLabel = key.replace(/["',]/g, "");
-                    return (
-                      <div key={key} className="flex flex-col">
-                        <label className="text-gray-700 font-semibold">
-                          {sanitizedLabel}
-                        </label>
-                        <input
-                          type="text"
-                          value={formData[key] ?? ""}
-                          onChange={(e) => handleChange(e, key)}
-                          placeholder="Optional"
-                          className="border p-2 rounded-md focus:outline-none focus:ring-2 border-gray-300 focus:ring-blue-500"
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Table data */}
-                <h2 className="text-xl md:text-2xl font-bold text-gray-800 mt-6">
-                  Table Data
-                </h2>
-                {tableData.length > 0 ? (
-                  <div className="overflow-y-auto max-h-[calc(100vh-300px)] border rounded-md mt-4">
-                    <table className="w-full border-collapse border border-gray-300">
-                      <thead className="bg-gray-200 sticky top-0">
-                        <tr>
-                          {Object.keys(tableData[0]).map((key) => (
-                            <th
-                              key={key}
-                              className="border border-gray-300 p-2 text-left"
-                            >
-                              {key}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {tableData.map((row, rowIndex) => (
-                          <tr key={rowIndex} className="border border-gray-300">
-                            {Object.keys(row).map((colKey) => (
-                              <td
-                                key={colKey}
-                                className="border border-gray-300 p-2"
-                              >
-                                <input
-                                  type="text"
-                                  value={row[colKey] ?? ""}
-                                  onChange={(e) =>
-                                    handleTableChange(e, rowIndex, colKey)
-                                  }
-                                  placeholder="Optional"
-                                  className="w-full border border-gray-300 p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                />
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <p className="text-gray-600">No table data available.</p>
-                )}
-
-                {/* Submit button */}
-                <div className="sticky bottom-0 bg-white p-4 mt-6 rounded-b-lg shadow-inner">
-                  <button
-                    type="submit"
-                    disabled={updating}
-                    className="w-full h-[64px] bg-[#5F6F65] text-white font-semibold rounded-lg hover:bg-[#99B2C6] transition duration-300 disabled:opacity-50"
-                  >
-                    {updating ? "Updating..." : "Submit"}
-                  </button>
-                </div>
-              </form>
+        {/* Header */}
+        <div className="bg-white shadow-sm border-b border-gray-200 px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-[#5F6F65]">
+                Invoice Approval
+              </h1>
+              <p className="text-gray-600 mt-1">
+                Review and approve invoice details
+              </p>
+            </div>
+            {message && (
+              <div
+                className={`px-4 py-2 rounded-lg font-medium ${
+                  message.includes("success")
+                    ? "bg-green-100 text-green-800 border border-green-300"
+                    : "bg-red-100 text-red-800 border border-red-300"
+                }`}
+              >
+                {message}
+              </div>
             )}
           </div>
         </div>
 
-        {/* Status message */}
-        {message && (
-          <p className="mt-4 text-lg font-semibold text-green-600">{message}</p>
-        )}
+        {/* Content Area */}
+        <div className="p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[calc(100vh-160px)]">
+            {/* Left Panel - Image Preview */}
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+              <div className="bg-gradient-to-r from-[#5F6F65] to-[#99B2C6] px-6 py-4">
+                <h2 className="text-xl font-semibold text-white">
+                  Document Preview
+                </h2>
+              </div>
+              <div className="p-6 h-[calc(100%-80px)] overflow-hidden">
+                <UploadedImage />
+              </div>
+            </div>
+
+            {/* Right Panel - Form */}
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+              <div className="p-6 h-[calc(100%-80px)] overflow-y-auto">
+                {loading ? (
+                  <div className="flex items-center justify-center h-64">
+                    <div className="flex flex-col items-center space-y-4">
+                      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#5F6F65]"></div>
+                      <p className="text-gray-600 font-medium">
+                        Loading invoice data...
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} className="space-y-6">
+                    {/* Extracted Fields */}
+                    {Object.keys(formData).length > 0 && (
+                      <div className="space-y-4">
+                        <h3 className="text-lg font-semibold text-[#5F6F65] border-b border-gray-200 pb-2">
+                          Invoice Information
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {Object.keys(formData).map((key) => {
+                            const sanitizedLabel = key.replace(/["',]/g, "");
+                            return (
+                              <div key={key} className="space-y-2">
+                                <label className="block text-sm font-medium text-gray-700">
+                                  {sanitizedLabel}
+                                </label>
+                                <input
+                                  type="text"
+                                  value={formData[key] ?? ""}
+                                  onChange={(e) => handleChange(e, key)}
+                                  placeholder="Enter value..."
+                                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#5F6F65] focus:border-transparent transition-all duration-200"
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Table Data */}
+                    {tableData.length > 0 && (
+                      <div className="space-y-4">
+                        <h3 className="text-lg font-semibold text-[#5F6F65] border-b border-gray-200 pb-2">
+                          Line Items
+                        </h3>
+                        <div className="border border-gray-200 rounded-lg overflow-hidden">
+                          <div className="overflow-x-auto max-h-[400px]">
+                            <table className="w-full">
+                              <thead className="bg-[#EEF4EF] sticky top-0">
+                                <tr>
+                                  {Object.keys(tableData[0]).map((key) => (
+                                    <th
+                                      key={key}
+                                      className="px-4 py-3 text-left text-sm font-semibold text-[#5F6F65] border-b border-gray-200"
+                                    >
+                                      {key}
+                                    </th>
+                                  ))}
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-gray-200">
+                                {tableData.map((row, rowIndex) => (
+                                  <tr
+                                    key={rowIndex}
+                                    className="hover:bg-gray-50"
+                                  >
+                                    {Object.keys(row).map((colKey) => (
+                                      <td
+                                        key={colKey}
+                                        className="px-4 py-3 text-sm"
+                                      >
+                                        <input
+                                          type="text"
+                                          value={row[colKey] ?? ""}
+                                          onChange={(e) =>
+                                            handleTableChange(
+                                              e,
+                                              rowIndex,
+                                              colKey
+                                            )
+                                          }
+                                          placeholder="Enter value..."
+                                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-[#5F6F65] focus:border-transparent text-sm"
+                                        />
+                                      </td>
+                                    ))}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* No Data Message */}
+                    {Object.keys(formData).length === 0 &&
+                      tableData.length === 0 && (
+                        <div className="text-center py-12">
+                          <div className="max-w-md mx-auto">
+                            <div className="mx-auto h-24 w-24 text-gray-400 mb-4">
+                              <svg
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth="1"
+                                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                />
+                              </svg>
+                            </div>
+                            <h3 className="text-lg font-medium text-gray-900 mb-2">
+                              No Invoice Data
+                            </h3>
+                            <p className="text-gray-600">
+                              Please upload an invoice to begin the approval
+                              process.
+                            </p>
+                          </div>
+                        </div>
+                      )}
+
+                    {/* Submit Button */}
+                    {(Object.keys(formData).length > 0 ||
+                      tableData.length > 0) && (
+                      <div className="sticky bottom-0 bg-white pt-6 border-t border-gray-200">
+                        <button
+                          type="submit"
+                          disabled={updating}
+                          className="w-full bg-gradient-to-r from-[#5F6F65] to-[#99B2C6] text-white py-3 px-6 rounded-lg font-semibold hover:from-[#4A5A50] hover:to-[#7A9B8F] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+                        >
+                          {updating ? (
+                            <>
+                              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                              <span>Processing...</span>
+                            </>
+                          ) : (
+                            <>
+                              <svg
+                                className="w-5 h-5"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth="2"
+                                  d="M5 13l4 4L19 7"
+                                />
+                              </svg>
+                              <span>Approve Invoice</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
+                  </form>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -57,57 +57,54 @@ function App() {
   return (
     <NotificationProvider>
       <Router>
-      <AuthProvider>
+        <AuthProvider>
           <NotificationContainer />
-        <Routes>
+          <Routes>
             <Route path="/" element={<Login />} />
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/forgot_password" element={<ForgotPassword />} />
             <Route path="/addfile" element={<AddFile />} />
             <Route path="/admin/add-field" element={<AdminAddField />} />
-            <Route element={<PrivateRoute allowedRoles={['admin']} />}>
-              <Route path="/admin/add_user" element={<AddUser />} />
-            </Route>
+            <Route path="/admin/add_user" element={<AddUser />} />
 
-              <Route path="/home" element={<Dashboard />} />
-              <Route path="/otp" element={<Otp />} />
-              <Route path="/admin/add_user" element={<AddUser />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/analytics" element={<ErrorDashboard />} />
-              <Route path="/upload" element={<InvoiceUpload />} />
-              <Route path="/upload-history" element={<UploadHistory />} />
-              <Route path="/approvals" element={<Approvals />} />
-              <Route path="/upload-photo" element={<UploadPhoto />} />
-              <Route path="/ToApprove" element={<ApproveTable />} />
-              <Route
-                path="/admin/error-dashboard"
-                element={<AdminErrorDashboard />}
-              />
-              <Route path="/error-dashboard" element={<ErrorDashboard />} />
-              <Route
-                path="/admin/error-dashboard/error-log"
-                element={<ErrorLog />}
-              />
-              <Route path="/sqs" element={<SqsTest />} />
-              <Route path="/invoices" element={<InvoiceTable />} />
-              <Route path="/invoice/:invoiceID" element={<InvoiceDetails />} />
-              <Route path="/approval/:invoiceID" element={<ApproveDetails />} />
-              <Route path="/approver" element={<ApproverInterface />} />
-              <Route path="/rejected" element={<RejectTable />} />
-              <Route
-                path="/MobApproved/:invoiceID"
-                element={<MobileApproveDetails />}
-              />
-              <Route path="/field-mapping" element={<FieldMappingForm />} />
-              <Route
-                path="/resolve-error/:errorId"
-                element={<ResolveErrorPage />}
-              />
-              <Route path="/unauthorized" element={<Unauthorized />} />
-            </Routes>
-          </AuthProvider>
-        </Router>
-      </NotificationProvider>
+            <Route path="/home" element={<Dashboard />} />
+            <Route path="/otp" element={<Otp />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/analytics" element={<ErrorDashboard />} />
+            <Route path="/upload" element={<InvoiceUpload />} />
+            <Route path="/upload-history" element={<UploadHistory />} />
+            <Route path="/approvals" element={<Approvals />} />
+            <Route path="/upload-photo" element={<UploadPhoto />} />
+            <Route path="/ToApprove" element={<ApproveTable />} />
+            <Route
+              path="/admin/error-dashboard"
+              element={<AdminErrorDashboard />}
+            />
+            <Route path="/error-dashboard" element={<ErrorDashboard />} />
+            <Route
+              path="/admin/error-dashboard/error-log"
+              element={<ErrorLog />}
+            />
+            <Route path="/sqs" element={<SqsTest />} />
+            <Route path="/invoices" element={<InvoiceTable />} />
+            <Route path="/invoice/:invoiceID" element={<InvoiceDetails />} />
+            <Route path="/approval/:invoiceID" element={<ApproveDetails />} />
+            <Route path="/approver" element={<ApproverInterface />} />
+            <Route path="/rejected" element={<RejectTable />} />
+            <Route
+              path="/MobApproved/:invoiceID"
+              element={<MobileApproveDetails />}
+            />
+            <Route path="/field-mapping" element={<FieldMappingForm />} />
+            <Route
+              path="/resolve-error/:errorId"
+              element={<ResolveErrorPage />}
+            />
+            <Route path="/unauthorized" element={<Unauthorized />} />
+          </Routes>
+        </AuthProvider>
+      </Router>
+    </NotificationProvider>
   );
 }
 

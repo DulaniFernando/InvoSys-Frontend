@@ -39,13 +39,15 @@ const ApproveDetails = () => {
 
   if (!invoice) {
     return (
-      <div className="p-10 text-gray-600 text-center">{error || "Loading..."}</div>
+      <div className="p-10 text-gray-600 text-center">
+        {error || "Loading..."}
+      </div>
     );
   }
 
   return (
     <div className="flex min-h-screen bg-[#F1F5F7]">
-      <SidebarToApprove isOpen={isNavbarOpen} toggleNavbar={toggleNavbar} />
+      <SidebarToApprove isOpen={isNavbarOpen} toggleSidebar={toggleNavbar} />
 
       <div
         className={`flex-1 p-8 transition-all duration-300 ${
@@ -91,7 +93,9 @@ const ApproveDetails = () => {
               style={{ backgroundColor: "#C9DAC0" }}
               className="p-6 rounded-lg shadow-lg"
             >
-              <h2 className="text-2xl font-bold mb-4 text-gray-800">Extracted Invoice Details</h2>
+              <h2 className="text-2xl font-bold mb-4 text-gray-800">
+                Extracted Invoice Details
+              </h2>
 
               <div className="space-y-3 text-black text-base">
                 <div className="bg-white p-2 rounded">
@@ -137,11 +141,21 @@ const ApproveDetails = () => {
                   <tbody>
                     {invoice.DocumentLines.map((line, index) => (
                       <tr key={index}>
-                        <td className="border px-4 py-2">{line.ItemCode || "N/A"}</td>
-                        <td className="border px-4 py-2">{line.ItemDescription || "N/A"}</td>
-                        <td className="border px-4 py-2">{line.Quantity || "N/A"}</td>
-                        <td className="border px-4 py-2">${line.Price || "N/A"}</td>
-                        <td className="border px-4 py-2">${line.LineTotal || "N/A"}</td>
+                        <td className="border px-4 py-2">
+                          {line.ItemCode || "N/A"}
+                        </td>
+                        <td className="border px-4 py-2">
+                          {line.ItemDescription || "N/A"}
+                        </td>
+                        <td className="border px-4 py-2">
+                          {line.Quantity || "N/A"}
+                        </td>
+                        <td className="border px-4 py-2">
+                          ${line.Price || "N/A"}
+                        </td>
+                        <td className="border px-4 py-2">
+                          ${line.LineTotal || "N/A"}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

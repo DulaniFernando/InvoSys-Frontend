@@ -67,72 +67,76 @@ const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
   };
 
   return (
-    <div className="bg-[#c9dabf4d] p-5 rounded-lg shadow-lg max-w-sm w-full mx-auto">
-      <h2 className="text-2xl font-bold text-center font-nunito mb-8">
-        {isUpdateMode ? "Update Field" : "Add New Field"}
-      </h2>
-
-      {message && (
-        <p
-          className={`mb-6 p-3 rounded-md text-center ${
-            message.includes("success")
-              ? "bg-[#1ad5981a] text-[#384455]"
-              : "bg-[#ea3a3d1a] text-[#384455]"
-          }`}
-        >
-          {message}
-        </p>
-      )}
-
-      <div className="space-y-6">
-        <div>
-          <label className="text-lg font-nunito text-[#809fb8] mb-2 flex justify-between">
-            FIELD NAME :
-          </label>
-          <input
-            type="text"
-            className="w-full p-2 border-2 border-[#d9e1e7] rounded-xl text-black font-nunito bg-white h-16"
-            placeholder="Enter Field Name"
-            value={fieldName}
-            onChange={(e) => setFieldName(e.target.value)}
-          />
-        </div>
-
-        <div>
-          <label className="text-lg font-nunito text-[#809fb8] mb-2 flex justify-between">
-            SECTION :
-          </label>
-          <select
-            className="w-full p-2 border-2 border-[#d9e1e7] rounded-xl text-black font-nunito bg-white h-16"
-            value={section}
-            onChange={(e) => setSection(e.target.value)}
-          >
-            <option value="select" className="text-black">
-              select
-            </option>
-            <option value="header" className="text-black">
-              header
-            </option>
-            <option value="DocumentLines" className="text-black">
-              DocumentLines
-            </option>
-          </select>
-        </div>
+    <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+      <div className="bg-gradient-to-r from-[#5F6F65] to-[#4A5A50] px-6 py-4">
+        <h2 className="text-xl font-bold text-white flex items-center gap-2">
+          {isUpdateMode ? "Update Field" : "Add New Field"}
+        </h2>
       </div>
 
-      <div className="flex gap-4 justify-between mt-6">
-        <button
-          className="bg-[#5f6f65] text-white p-3 rounded-lg w-full h-12 font-nunito transition-all duration-200 hover:opacity-80"
-          onClick={handleSubmit}
-        >
-          {isUpdateMode ? "Update" : "Add Field"}
-        </button>
-        <button
-          className="bg-[#9ca3af] text-white p-3 rounded-lg w-full h-12 font-nunito transition-all duration-200 hover:opacity-80"
-          onClick={resetForm}
-        >
-          Reset
-        </button>
+      <div className="p-6">
+        {message && (
+          <div
+            className={`mb-6 p-4 rounded-lg text-center font-medium ${
+              message.includes("success")
+                ? "bg-green-50 text-green-700 border border-green-200"
+                : "bg-red-50 text-red-700 border border-red-200"
+            }`}
+          >
+            {message}
+          </div>
+        )}
+
+        <div className="space-y-6">
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Field Name
+            </label>
+            <input
+              type="text"
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#5F6F65] focus:border-transparent transition-all duration-200 hover:border-gray-300"
+              placeholder="Enter field name..."
+              value={fieldName}
+              onChange={(e) => setFieldName(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Section
+            </label>
+            <select
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#5F6F65] focus:border-transparent transition-all duration-200 hover:border-gray-300"
+              value={section}
+              onChange={(e) => setSection(e.target.value)}
+            >
+              <option value="select" className="text-gray-500">
+                Select a section...
+              </option>
+              <option value="header" className="text-gray-900">
+                Header
+              </option>
+              <option value="DocumentLines" className="text-gray-900">
+                Document Lines
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div className="flex gap-3 mt-8">
+          <button
+            className="flex-1 bg-gradient-to-r from-[#5F6F65] to-[#4A5A50] text-white py-3 px-4 rounded-lg font-semibold transition-all duration-200 hover:from-[#4A5A50] hover:to-[#3A4A40] transform hover:scale-105 shadow-lg hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-[#5F6F65]/30"
+            onClick={handleSubmit}
+          >
+            {isUpdateMode ? "✏️ Update Field" : "➕ Add Field"}
+          </button>
+          <button
+            className="flex-1 bg-[#99B2C6] text-white py-3 px-4 rounded-lg font-semibold transition-all duration-200 hover:bg-gray-600 transform hover:scale-105 shadow-lg hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-gray-300"
+            onClick={resetForm}
+          >
+            🔄 Reset
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -89,15 +89,13 @@ const ErrorDashboard = () => {
 
       {/* Main Content */}
       <div
-        className={`flex-1 flex flex-col transition-all duration-300 ${
-          isSidebarOpen ? "md:ml-64" : "md:ml-0"
+        className={`flex-1 flex flex-col transition-all duration-300 min-w-0 ${
+          isSidebarOpen ? "md:ml-80" : "md:ml-0"
         }`}
       >
         {/* Compact Header */}
         <div className="flex-shrink-0 p-3 sm:p-4 border-b border-gray-200 bg-white">
-          <div
-            className={`mx-auto ${isSidebarOpen ? "max-w-none" : "max-w-7xl"}`}
-          >
+          <div className="w-full px-2">
             <h1 className="text-xl sm:text-2xl font-bold text-[#050708] mb-1">
               Analytics & Error Dashboard
             </h1>
@@ -109,11 +107,7 @@ const ErrorDashboard = () => {
 
         {/* Compact Tab Navigation */}
         <div className="flex-shrink-0 bg-white border-b border-gray-200">
-          <div
-            className={`mx-auto px-3 sm:px-4 ${
-              isSidebarOpen ? "max-w-none" : "max-w-7xl"
-            }`}
-          >
+          <div className="w-full px-3 sm:px-4">
             <nav className="flex space-x-6">
               {tabs.map((tab) => (
                 <button
@@ -135,11 +129,7 @@ const ErrorDashboard = () => {
 
         {/* Tab Content - No Scrolling */}
         <div className="flex-1 overflow-hidden">
-          <div
-            className={`h-full p-3 sm:p-4 ${
-              isSidebarOpen ? "max-w-none mx-4" : "max-w-7xl mx-auto"
-            }`}
-          >
+          <div className="h-full p-3 sm:p-4 w-full">
             {activeTab === "overview" && (
               <div className="h-full flex flex-col space-y-3">
                 {/* Compact Error Summary */}
