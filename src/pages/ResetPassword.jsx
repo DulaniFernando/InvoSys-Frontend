@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import api, { baseURL } from "../api"; // use your shared api instance
 import backgroundSvg from "../assets/login_back.svg";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 
 const ResetPassword = () => {
   const [newPassword, setNewPassword] = useState("");
@@ -74,7 +74,14 @@ const ResetPassword = () => {
       <div className="relative z-10 w-full max-w-md mx-auto px-4">
         <div className="bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-200/50 overflow-hidden">
           {/* Header Section */}
-          <div className="bg-gradient-to-r from-[#EEF4EF] to-[#C9DAC0] px-8 py-8 text-center">
+          <div className="bg-gradient-to-r from-[#EEF4EF] to-[#C9DAC0] px-8 py-8 text-center relative">
+            {/* Back Button */}
+            <button
+              onClick={() => navigate("/otp", { state: { email } })}
+              className="absolute left-4 top-1/2 transform -translate-y-1/2 p-2 rounded-xl text-[#5F6F65] hover:bg-white/50 transition-all duration-200 flex items-center justify-center"
+            >
+              <ArrowLeft size={20} />
+            </button>
             <h1 className="text-3xl font-bold text-[#050708] mb-2">
               Reset Password
             </h1>
