@@ -93,33 +93,39 @@ const ErrorDashboard = () => {
           isSidebarOpen ? "md:ml-64" : "md:ml-0"
         }`}
       >
-        {/* Header */}
-        <div className="flex-shrink-0 p-4 sm:p-6 lg:p-8 border-b border-gray-200 bg-white">
-          <div className="max-w-7xl mx-auto">
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#050708] mb-2">
+        {/* Compact Header */}
+        <div className="flex-shrink-0 p-3 sm:p-4 border-b border-gray-200 bg-white">
+          <div
+            className={`mx-auto ${isSidebarOpen ? "max-w-none" : "max-w-7xl"}`}
+          >
+            <h1 className="text-xl sm:text-2xl font-bold text-[#050708] mb-1">
               Analytics & Error Dashboard
             </h1>
-            <p className="text-[#5F6F65] text-sm sm:text-base">
+            <p className="text-[#5F6F65] text-xs sm:text-sm">
               Monitor and manage your invoice processing errors
             </p>
           </div>
         </div>
 
-        {/* Tab Navigation */}
+        {/* Compact Tab Navigation */}
         <div className="flex-shrink-0 bg-white border-b border-gray-200">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <nav className="flex space-x-8">
+          <div
+            className={`mx-auto px-3 sm:px-4 ${
+              isSidebarOpen ? "max-w-none" : "max-w-7xl"
+            }`}
+          >
+            <nav className="flex space-x-6">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`py-4 px-1 text-sm font-medium border-b-2 transition-colors duration-200 ${
+                  className={`py-3 px-1 text-xs sm:text-sm font-medium border-b-2 transition-colors duration-200 ${
                     activeTab === tab.id
                       ? "border-[#5F6F65] text-[#5F6F65]"
                       : "border-transparent text-gray-500 hover:text-[#5F6F65] hover:border-gray-300"
                   }`}
                 >
-                  <span className="mr-2">{tab.icon}</span>
+                  <span className="mr-1 text-sm">{tab.icon}</span>
                   {tab.label}
                 </button>
               ))}
@@ -127,20 +133,26 @@ const ErrorDashboard = () => {
           </div>
         </div>
 
-        {/* Tab Content */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        {/* Tab Content - No Scrolling */}
+        <div className="flex-1 overflow-hidden">
+          <div
+            className={`h-full p-3 sm:p-4 ${
+              isSidebarOpen ? "max-w-none mx-4" : "max-w-7xl mx-auto"
+            }`}
+          >
             {activeTab === "overview" && (
-              <div className="space-y-6">
-                {/* Error Summary */}
-                <ErrorSummary data={errorSummaryData} />
+              <div className="h-full flex flex-col space-y-3">
+                {/* Compact Error Summary */}
+                <div className="flex-shrink-0">
+                  <ErrorSummary data={errorSummaryData} />
+                </div>
 
-                {/* Charts Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="bg-white rounded-2xl shadow-lg border border-gray-200/50 overflow-hidden">
+                {/* Compact Charts Grid - Fixed Height */}
+                <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 min-h-0">
+                  <div className="bg-white rounded-xl shadow-lg border border-gray-200/50 overflow-hidden">
                     <ErrorCountPie data={errorData} />
                   </div>
-                  <div className="bg-white rounded-2xl shadow-lg border border-gray-200/50 overflow-hidden">
+                  <div className="bg-white rounded-xl shadow-lg border border-gray-200/50 overflow-hidden">
                     <ErrorTypePie data={errorDataType} />
                   </div>
                 </div>
@@ -148,13 +160,13 @@ const ErrorDashboard = () => {
             )}
 
             {activeTab === "logs" && userIdentifier && (
-              <div className="bg-white rounded-2xl shadow-lg border border-gray-200/50 overflow-hidden">
+              <div className="h-full bg-white rounded-xl shadow-lg border border-gray-200/50 overflow-hidden">
                 <UserErrorLog userId={userIdentifier} />
               </div>
             )}
 
             {activeTab === "analytics" && userIdentifier && (
-              <div className="bg-white rounded-2xl shadow-lg border border-gray-200/50 overflow-hidden">
+              <div className="h-full bg-white rounded-xl shadow-lg border border-gray-200/50 overflow-hidden">
                 <InvoiceLog userId={userIdentifier} />
               </div>
             )}

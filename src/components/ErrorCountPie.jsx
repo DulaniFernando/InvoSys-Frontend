@@ -67,23 +67,23 @@ const ErrorCountPie = ({ data }) => {
   const hasData = data && data.some((entry) => entry.value > 0); // Check if there's data with value greater than 0
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 flex flex-col items-center">
-      <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-[#050708] mb-6 text-center">
+    <div className="p-3 sm:p-4 flex flex-col items-center h-full">
+      <h2 className="text-sm sm:text-base lg:text-lg font-bold text-[#050708] mb-3 text-center">
         Error Resolution Overview
       </h2>
 
       {hasData ? (
-        <div className="w-full flex justify-center">
-          <PieChart width={Math.min(400, window.innerWidth - 100)} height={350}>
+        <div className="w-full h-full flex justify-center items-center">
+          <PieChart width={280} height={240}>
             <Pie
               data={data}
               cx="50%"
               cy="50%"
-              outerRadius={Math.min(100, (window.innerWidth - 200) / 4)}
-              innerRadius={Math.min(45, (window.innerWidth - 200) / 8)}
+              outerRadius={80}
+              innerRadius={35}
               dataKey="value"
               isAnimationActive={true}
-              animationDuration={800}
+              animationDuration={600}
               label={renderPieLabel}
               labelLine={false}
               onMouseEnter={(_, index) => setHoveredIndex(index)}
@@ -95,29 +95,29 @@ const ErrorCountPie = ({ data }) => {
                   fill={
                     hoveredIndex === index ? HOVER_COLORS[index] : COLORS[index]
                   }
-                  strokeWidth={hoveredIndex === index ? 3 : 1}
+                  strokeWidth={hoveredIndex === index ? 2 : 1}
                   stroke={hoveredIndex === index ? "#374151" : "#e5e7eb"}
                 />
               ))}
             </Pie>
             <Tooltip content={<CustomTooltip />} />
             <Legend
-              iconSize={12}
+              iconSize={10}
               layout="horizontal"
               verticalAlign="bottom"
               wrapperStyle={{
-                paddingTop: "20px",
-                fontSize: "14px",
+                paddingTop: "10px",
+                fontSize: "12px",
                 color: "#374151",
               }}
             />
           </PieChart>
         </div>
       ) : (
-        <div className="text-center py-12">
-          <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+        <div className="text-center py-8 h-full flex flex-col justify-center">
+          <div className="w-12 h-12 mx-auto mb-3 bg-gray-100 rounded-full flex items-center justify-center">
             <svg
-              className="w-8 h-8 text-gray-500"
+              className="w-6 h-6 text-gray-500"
               fill="currentColor"
               viewBox="0 0 20 20"
             >
@@ -128,7 +128,7 @@ const ErrorCountPie = ({ data }) => {
               />
             </svg>
           </div>
-          <p className="text-lg text-gray-500 font-medium">
+          <p className="text-sm text-gray-500 font-medium">
             No errors recorded
           </p>
         </div>
