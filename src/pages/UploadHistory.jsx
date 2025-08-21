@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import api from "../api";
 import Sidebar from "../components/SidebarUser";
 import ImageDisplay from "../components/HistoryImageDisplay";
+import HistoryIcon from "../assets/History_Icon.svg";
+import SearchIcon from "../assets/add_icon.svg";
 
 const UploadHistory = () => {
   const [approvals, setApprovals] = useState([]);
@@ -69,7 +71,7 @@ const UploadHistory = () => {
   ];
 
   return (
-    <div className="flex bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen overflow-hidden">
+    <div className="flex bg-[#f8f9fa] h-screen overflow-hidden">
       {/* Sidebar */}
       <div
         className={`fixed md:relative z-50 transition-transform ${
@@ -95,7 +97,11 @@ const UploadHistory = () => {
       >
         <div className="p-4 sm:p-6 lg:p-8 h-full overflow-y-auto">
           {!selectedApproval ? (
-            <>
+            <div
+              className={`transition-all duration-300 ${
+                isSidebarOpen ? "md:-translate-x-20" : "md:translate-x-0"
+              }`}
+            >
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <div className="flex items-center justify-between">
@@ -105,12 +111,13 @@ const UploadHistory = () => {
                   >
                     ☰
                   </button>
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold flex items-center gap-2 text-gray-800">
-                    <span className="text-2xl">🕒</span> Upload History
+                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold flex items-center gap-3 text-gray-800">
+                    <img src={HistoryIcon} alt="History" className="w-8 h-8" />
+                    Upload History
                   </h1>
                 </div>
 
-                <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-xl shadow-sm border border-gray-200 w-full sm:w-80 focus-within:ring-2 focus-within:ring-blue-100 transition-all">
+                <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-xl shadow-sm border border-gray-300 w-full sm:w-80 focus-within:ring-2 focus-within:ring-[#2196F3] transition-all">
                   <svg
                     className="w-4 h-4 text-gray-400"
                     fill="none"
@@ -138,24 +145,18 @@ const UploadHistory = () => {
               <div className="rounded-xl shadow-lg bg-white overflow-hidden border border-gray-200">
                 <div className="overflow-x-auto">
                   <div className="min-w-[600px]">
-                    <div className="grid grid-cols-4 bg-gradient-to-r from-blue-50 to-indigo-50 text-sm font-semibold text-gray-700 px-4 sm:px-6 py-4 border-b border-gray-200">
+                    <div className="grid grid-cols-4 bg-[#eef4e9] text-sm font-semibold text-gray-700 px-4 sm:px-6 py-4 border-b border-gray-200">
                       <div className="flex items-center justify-center">
-                        <span className="flex items-center gap-2">
-                          📄 Invoice
-                        </span>
+                        <span>Invoice Number</span>
                       </div>
                       <div className="flex items-center justify-center">
-                        <span className="flex items-center gap-2">📅 Date</span>
+                        <span>Date Created</span>
                       </div>
                       <div className="flex items-center justify-center">
-                        <span className="flex items-center gap-2">
-                          📊 Status
-                        </span>
+                        <span>Status</span>
                       </div>
                       <div className="flex items-center justify-center">
-                        <span className="flex items-center gap-2">
-                          ⚡ Action
-                        </span>
+                        <span>Action</span>
                       </div>
                     </div>
 
@@ -164,14 +165,11 @@ const UploadHistory = () => {
                         filteredApprovals.map((item, index) => (
                           <div
                             key={index}
-                            className="grid grid-cols-4 items-center border-b border-gray-100 px-4 sm:px-6 py-4 hover:bg-gradient-to-r hover:from-blue-25 hover:to-indigo-25 transition-all duration-200 group"
+                            className="grid grid-cols-4 items-center border-b border-gray-100 px-4 sm:px-6 py-4 hover:bg-gray-50 transition-all duration-200 group"
                           >
                             <div className="flex items-center justify-center">
-                              <span className="text-sm font-medium text-gray-800 bg-gray-50 px-3 py-1 rounded-lg group-hover:bg-white transition-colors">
-                                {item.invoice_number ||
-                                  `INV-${(index + 1)
-                                    .toString()
-                                    .padStart(3, "0")}`}
+                              <span className="text-sm font-medium text-gray-800">
+                                {item.invoice_number || `Invoice #${index + 1}`}
                               </span>
                             </div>
                             <div className="flex items-center justify-center">
@@ -189,25 +187,20 @@ const UploadHistory = () => {
                               <span
                                 className={`text-xs px-3 py-1.5 rounded-full font-semibold ${
                                   item.Status === "SUCCESS"
-                                    ? "bg-green-100 text-green-700 border border-green-200"
+                                    ? "bg-green-100 text-green-700"
                                     : item.Status === "ERROR"
-                                    ? "bg-red-100 text-red-700 border border-red-200"
-                                    : "bg-yellow-100 text-yellow-700 border border-yellow-200"
+                                    ? "bg-red-100 text-red-700"
+                                    : "bg-gray-100 text-gray-700"
                                 }`}
                               >
-                                {item.Status === "SUCCESS"
-                                  ? "✅ SUCCESS"
-                                  : item.Status === "ERROR"
-                                  ? "❌ ERROR"
-                                  : "⏳ PENDING"}
+                                {item.Status || "PENDING"}
                               </span>
                             </div>
                             <div className="flex items-center justify-center">
                               <button
                                 onClick={() => handleOpen(item)}
-                                className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:from-blue-600 hover:to-indigo-700 transition-all duration-200 transform hover:scale-105 shadow-md hover:shadow-lg flex items-center gap-2"
+                                className="bg-[#E3F2FD] border border-[#2196F3] text-[#1565C0] px-4 py-2 rounded-xl text-sm font-medium hover:bg-[#BBDEFB] transition-all duration-200 transform hover:scale-105 shadow-sm hover:shadow-md"
                               >
-                                <span>👁️</span>
                                 Open
                               </button>
                             </div>
@@ -215,11 +208,17 @@ const UploadHistory = () => {
                         ))
                       ) : (
                         <div className="flex flex-col items-center justify-center py-16 text-gray-500">
-                          <div className="text-6xl mb-4">📭</div>
-                          <h3 className="text-lg font-medium mb-2">
+                          <div className="w-16 h-16 mb-4 opacity-50">
+                            <img
+                              src={HistoryIcon}
+                              alt="No data"
+                              className="w-full h-full"
+                            />
+                          </div>
+                          <h3 className="text-lg font-medium mb-2 text-gray-600">
                             No invoices found
                           </h3>
-                          <p className="text-sm">
+                          <p className="text-sm text-gray-500">
                             Try adjusting your search criteria
                           </p>
                         </div>
@@ -228,14 +227,18 @@ const UploadHistory = () => {
                   </div>
                 </div>
               </div>
-            </>
+            </div>
           ) : (
-            <div className="h-full overflow-y-auto">
+            <div
+              className={`h-full overflow-y-auto transition-all duration-300 ${
+                isSidebarOpen ? "md:-translate-x-20" : "md:translate-x-0"
+              }`}
+            >
               {/* Back button */}
               <div className="flex items-center justify-between mb-6">
                 <button
                   onClick={handleBack}
-                  className="flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium transition-colors group"
+                  className="flex items-center gap-2 text-[#2196F3] hover:text-[#1565C0] font-medium transition-colors group"
                 >
                   <svg
                     className="w-4 h-4 transform group-hover:-translate-x-1 transition-transform"
@@ -265,18 +268,45 @@ const UploadHistory = () => {
                 {/* Left: Uploaded Image */}
                 <div className="bg-white p-6 shadow-lg rounded-xl border border-gray-200">
                   <h2 className="text-lg font-semibold mb-4 flex items-center gap-2 text-gray-800">
-                    <span>🖼️</span> Document Image
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                      />
+                    </svg>
+                    Document Image
                   </h2>
-                  <div className="h-full bg-gray-50 rounded-lg overflow-hidden">
+                  <div className="h-full bg-gray-50 rounded-lg overflow-hidden border border-gray-200">
                     {selectedApproval.uploaded_image_id ? (
                       <ImageDisplay
                         fileId={selectedApproval.uploaded_image_id}
                       />
                     ) : (
                       <div className="flex flex-col items-center justify-center h-64 text-gray-500">
-                        <div className="text-4xl mb-3">📄</div>
-                        <p className="font-medium">No image available</p>
-                        <p className="text-sm">for this record</p>
+                        <svg
+                          className="w-16 h-16 mb-3 text-gray-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1}
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                          />
+                        </svg>
+                        <p className="font-medium text-gray-600">
+                          No image available
+                        </p>
+                        <p className="text-sm text-gray-500">for this record</p>
                       </div>
                     )}
                   </div>
@@ -285,24 +315,36 @@ const UploadHistory = () => {
                 {/* Right: Scrollable Form + Table */}
                 <div className="bg-white p-6 shadow-lg rounded-xl border border-gray-200 overflow-y-auto h-full">
                   <h2 className="text-lg font-semibold mb-6 flex items-center gap-2 text-gray-800">
-                    <span>📋</span> Invoice Details
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
+                    </svg>
+                    Invoice Details
                   </h2>
 
                   <div className="space-y-4 mb-8">
                     {[
-                      { key: "DocDate", label: "Document Date", icon: "📅" },
-                      { key: "DocDueDate", label: "Due Date", icon: "⏰" },
-                      { key: "CardCode", label: "Customer Code", icon: "🏢" },
-                      { key: "CardName", label: "Customer Name", icon: "👤" },
-                      { key: "Comments", label: "Comments", icon: "💬" },
-                      { key: "TaxDate", label: "Tax Date", icon: "📊" },
-                      { key: "DocTotal", label: "Total Amount", icon: "💰" },
+                      { key: "DocDate", label: "Document Date" },
+                      { key: "DocDueDate", label: "Due Date" },
+                      { key: "CardCode", label: "Customer Code" },
+                      { key: "CardName", label: "Customer Name" },
+                      { key: "Comments", label: "Comments" },
+                      { key: "TaxDate", label: "Tax Date" },
+                      { key: "DocTotal", label: "Total Amount" },
                     ].map((field) => {
                       const value = selectedApproval?.[field.key];
                       return (
                         <div key={field.key} className="group">
-                          <label className="text-gray-700 font-medium mb-2 flex items-center gap-2">
-                            <span>{field.icon}</span>
+                          <label className="text-gray-700 font-medium mb-2 block">
                             {field.label}
                           </label>
                           <div className="w-full border border-gray-300 px-4 py-3 rounded-lg bg-gray-50 text-gray-800 group-hover:bg-gray-100 transition-colors">
@@ -322,13 +364,26 @@ const UploadHistory = () => {
                   {/* Document Lines Table */}
                   <div className="mt-8">
                     <h3 className="text-lg font-semibold mb-4 flex items-center gap-2 text-gray-800">
-                      <span>📋</span> Document Lines
+                      <svg
+                        className="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"
+                        />
+                      </svg>
+                      Document Lines
                     </h3>
                     <div className="overflow-x-auto rounded-lg border border-gray-200">
                       {tableData.length > 0 ? (
                         <table className="w-full text-sm">
                           <thead>
-                            <tr className="bg-gradient-to-r from-blue-50 to-indigo-50">
+                            <tr className="bg-[#eef4e9]">
                               {columnHeaders.map((key) => (
                                 <th
                                   key={key}
@@ -359,11 +414,25 @@ const UploadHistory = () => {
                         </table>
                       ) : (
                         <div className="flex flex-col items-center justify-center py-12 text-gray-500 bg-gray-50">
-                          <div className="text-4xl mb-3">📄</div>
-                          <h4 className="font-medium mb-1">
+                          <svg
+                            className="w-12 h-12 mb-3 text-gray-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={1}
+                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                            />
+                          </svg>
+                          <h4 className="font-medium mb-1 text-gray-600">
                             No document lines
                           </h4>
-                          <p className="text-sm">available for this invoice</p>
+                          <p className="text-sm text-gray-500">
+                            available for this invoice
+                          </p>
                         </div>
                       )}
                     </div>
