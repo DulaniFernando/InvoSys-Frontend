@@ -7,26 +7,6 @@ import ErrorCountPie from "../components/ErrorCountPie";
 import ErrorTypePie from "../components/ErrorTypePie";
 import api from "../api";
 
-const boxShadowStyle = {
-  boxShadow:
-    "0 2px 4px -1px #808D7C80, 0 1px 2px -2px #5F6F6580, 0 0 2px #9CA98680",
-  transition: "all 0.3s ease-in-out",
-  backgroundColor: "#C9DABF",
-  borderRadius: "0.5rem",
-  padding: "1rem",
-};
-
-const hoverColor = "#9CA986";
-const hoverLightColor = "#B7C79B";
-
-const applyHover = (e, color = hoverColor) => {
-  e.currentTarget.style.backgroundColor = color;
-};
-
-const removeHover = (e) => {
-  e.currentTarget.style.backgroundColor = boxShadowStyle.backgroundColor;
-};
-
 const ErrorDashboard = () => {
   const [user, setUser] = useState(null);
   const [errorData, setErrorData] = useState([]);
@@ -82,68 +62,71 @@ const ErrorDashboard = () => {
   }, [userIdentifier]);
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen">
-      <SideBar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
-
+    <div className="flex bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen overflow-hidden">
+      {/* Sidebar */}
       <div
-        className={`flex-1 p-4 md:p-6 transition-all duration-300 ${
-          isSidebarOpen ? "md:ml-[320px]" : "md:ml-20"
+        className={`fixed md:relative z-50 transition-transform ${
+          isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+        } md:translate-x-0`}
+      >
+        <SideBar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
+      </div>
+
+      {/* Mobile overlay when sidebar is open */}
+      {isSidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black opacity-40 z-40 md:hidden"
+          onClick={toggleSidebar}
+        />
+      )}
+
+      {/* Main Content */}
+      <div
+        className={`flex-1 overflow-y-auto transition-all duration-300 ${
+          isSidebarOpen ? "md:ml-64" : "md:ml-0"
         }`}
       >
-        <h1 className="text-3xl font-bold mb-6">
-          Analytics and Error Dashboard
-        </h1>
-
-        {/* Error Summary */}
-        <div
-          style={boxShadowStyle}
-          onMouseEnter={applyHover}
-          onMouseLeave={removeHover}
-          className="mb-6"
-        >
-          <ErrorSummary data={errorSummaryData} />
-        </div>
-
-        {/* Grid layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left side: invoice + user errors */}
-          <div className="lg:col-span-2 space-y-6">
-            {userIdentifier && (
-              <div
-                style={boxShadowStyle}
-                onMouseEnter={applyHover}
-                onMouseLeave={removeHover}
-              >
-                <InvoiceLog userId={userIdentifier} />
-              </div>
-            )}
-
-            {userIdentifier && (
-              <div
-                style={boxShadowStyle}
-                onMouseEnter={(e) => applyHover(e, hoverLightColor)}
-                onMouseLeave={removeHover}
-              >
-                <UserErrorLog userId={userIdentifier} />
-              </div>
-            )}
+        <div className="w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+          {/* Header */}
+          <div className="mb-8">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#050708] mb-2">
+              Analytics & Error Dashboard
+            </h1>
+            <p className="text-[#5F6F65] text-sm sm:text-base">
+              Monitor and manage your invoice processing errors
+            </p>
           </div>
 
-          {/* Right side: pies */}
-          <div className="space-y-6">
-            <div
-              style={boxShadowStyle}
-              onMouseEnter={applyHover}
-              onMouseLeave={removeHover}
-            >
-              <ErrorCountPie data={errorData} />
+          {/* Error Summary Section */}
+          <div className="mb-8">
+            <ErrorSummary data={errorSummaryData} />
+          </div>
+
+          {/* Main Grid Layout */}
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 lg:gap-8">
+            {/* Left side: Charts and logs */}
+            <div className="xl:col-span-2 space-y-6 lg:space-y-8">
+              {userIdentifier && (
+                <div className="bg-white rounded-2xl shadow-lg border border-gray-200/50 overflow-hidden transform transition-all duration-300 hover:shadow-xl">
+                  <InvoiceLog userId={userIdentifier} />
+                </div>
+              )}
+
+              {userIdentifier && (
+                <div className="bg-white rounded-2xl shadow-lg border border-gray-200/50 overflow-hidden transform transition-all duration-300 hover:shadow-xl">
+                  <UserErrorLog userId={userIdentifier} />
+                </div>
+              )}
             </div>
-            <div
-              style={boxShadowStyle}
-              onMouseEnter={applyHover}
-              onMouseLeave={removeHover}
-            >
-              <ErrorTypePie data={errorDataType} />
+
+            {/* Right side: Pie charts */}
+            <div className="space-y-6 lg:space-y-8">
+              <div className="bg-white rounded-2xl shadow-lg border border-gray-200/50 overflow-hidden transform transition-all duration-300 hover:shadow-xl">
+                <ErrorCountPie data={errorData} />
+              </div>
+              <div className="bg-white rounded-2xl shadow-lg border border-gray-200/50 overflow-hidden transform transition-all duration-300 hover:shadow-xl">
+                <ErrorTypePie data={errorDataType} />
+              </div>
             </div>
           </div>
         </div>

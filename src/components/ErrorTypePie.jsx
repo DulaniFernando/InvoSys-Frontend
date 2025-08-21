@@ -68,65 +68,71 @@ const ErrorTypePie = ({ data }) => {
   const hasData = data && data.some((entry) => entry.value > 0); // Check if there's data with value greater than 0
 
   return (
-    <div
-      className="flex flex-col items-center p-6 bg-white w-full max-w-md box-border transform transition-all duration-300 hover:scale-102 shadow-lg"
-      style={{
-        width: "100%", // Ensures the border only wraps the content
-        minWidth: "400px", // Minimum width for the component
-        height: "450px", // Ensures the border only wraps the content vertically
-        minHeight: "350px", // Minimum height for the component to prevent shriinkage
-        border: "1px solid #D3D3D3", // Border around the component
-        borderRadius: "0.75rem", // Slightly rounded corners
-        boxSizing: "border-box", // Prevents border from increasing component size
-        boxShadow: "0 0 10px rgba(0,0,0,0.5)", // Adds shadow to the component
-      }}
-    >
-      <h2
-        className="text-lg md:text-xl font-bold text-gray-700 font-nunito"
-        style={{
-          marginBottom: "0.1rem", // Space below the heading
-          textAlign: "center", // Center-align the heading
-          textShadow: "1px 1px 1px rgba(0,0,0,0.5)", // Slight shadow effect on the heading
-        }}
-      >
+    <div className="p-4 sm:p-6 lg:p-8 flex flex-col items-center">
+      <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-[#050708] mb-6 text-center">
         Error Type Overview
       </h2>
+
       {hasData ? (
-        <PieChart width={400} height={350} className="mt-4">
-          <Pie
-            data={data} // Pass the error data to Pie chart
-            cx="50%" // Center x-axis of the pie chart
-            cy="50%" // Center y-axis of the pie chart
-            outerRadius={100} // Outer radius of the pie chart
-            innerRadius={45} // Inner radius for doughnut chart effect
-            dataKey="value" // Data key used for the pie slices' values
-            isAnimationActive={false} // Disable animation to keep labels visible
-            label={renderPieLabel} // Reuse the label rendering function
-            labelLine={false} // Disables label lines connecting the labels to the pie slices
-            onMouseEnter={(_, index) => setHoveredIndex(index)} // Set hovered index on mouse enter
-            onMouseLeave={() => setHoveredIndex(null)} // Reset hovered index on mouse leave
-          >
-            {data.map((entry, index) => (
-              <Cell
-                key={`cell-${index}`} // Unique key for each pie slice
-                fill={
-                  hoveredIndex === index ? HOVER_COLORS[index] : COLORS[index]
-                } // Color change on hover
-                strokeWidth={hoveredIndex === index ? 4 : 1} // Stroke width increase on hover
-              />
-            ))}
-          </Pie>
-          <Tooltip content={<CustomTooltip />} />{" "}
-          {/* Custom tooltip displayed on hover */}
-          <Legend
-            iconSize={14} // Size of the legend icons
-            layout="horizontal" // Layout of the legend
-            verticalAlign="bottom" // Align the legend at the bottom
-            className="mt-4" // Margin-top for the legend
-          />
-        </PieChart>
+        <div className="w-full flex justify-center">
+          <PieChart width={Math.min(400, window.innerWidth - 100)} height={350}>
+            <Pie
+              data={data}
+              cx="50%"
+              cy="50%"
+              outerRadius={Math.min(100, (window.innerWidth - 200) / 4)}
+              innerRadius={Math.min(45, (window.innerWidth - 200) / 8)}
+              dataKey="value"
+              isAnimationActive={true}
+              animationDuration={800}
+              label={renderPieLabel}
+              labelLine={false}
+              onMouseEnter={(_, index) => setHoveredIndex(index)}
+              onMouseLeave={() => setHoveredIndex(null)}
+            >
+              {data.map((entry, index) => (
+                <Cell
+                  key={`cell-${index}`}
+                  fill={
+                    hoveredIndex === index ? HOVER_COLORS[index] : COLORS[index]
+                  }
+                  strokeWidth={hoveredIndex === index ? 3 : 1}
+                  stroke={hoveredIndex === index ? "#374151" : "#e5e7eb"}
+                />
+              ))}
+            </Pie>
+            <Tooltip content={<CustomTooltip />} />
+            <Legend
+              iconSize={12}
+              layout="horizontal"
+              verticalAlign="bottom"
+              wrapperStyle={{
+                paddingTop: "20px",
+                fontSize: "14px",
+                color: "#374151",
+              }}
+            />
+          </PieChart>
+        </div>
       ) : (
-        <p className="text-lg text-center text-gray-600">No errors recorded</p>
+        <div className="text-center py-12">
+          <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+            <svg
+              className="w-8 h-8 text-gray-500"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path
+                fillRule="evenodd"
+                d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V8zm0 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </div>
+          <p className="text-lg text-gray-500 font-medium">
+            No errors recorded
+          </p>
+        </div>
       )}
     </div>
   );
