@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
-import "../styles/AddFile.css";
 import uploadIcon from "../assets/btn-33.svg";
 
 function AddFile({ resolvingErrorId }) {
@@ -29,9 +28,6 @@ function AddFile({ resolvingErrorId }) {
     const formData = new FormData();
     formData.append("file", file);
 
-    // This part is no longer needed, as the error ID is passed via props and handled on the Approvals page.
-    // The backend /upload endpoint no longer accepts this parameter.
-
     try {
       setUploading(true);
       setMessage("");
@@ -42,19 +38,12 @@ function AddFile({ resolvingErrorId }) {
         },
       });
 
-      // ✅ --- START: MODIFIED SECTION ---
-      // 1. Unified the navigation logic.
-      // REASON: Whether it's a new upload or a re-upload for an error, the next step is always the Approvals page.
-      // The success message will now be handled there.
-      // 2. Pass the `resolvingErrorId` in the navigation state.
-      // HOW: The `state` object in `navigate` carries data to the next route. The Approvals page will read this state.
       navigate("/approvals", {
         state: {
           extractedData: response.data.extracted_text,
-          resolvingErrorId: resolvingErrorId, // Pass the ID to the next page
+          resolvingErrorId: resolvingErrorId,
         },
       });
-      // ✅ --- END: MODIFIED SECTION ---
     } catch (error) {
       console.error("Upload failed:", error);
       setMessage("Upload failed. Please try again.");
@@ -65,11 +54,20 @@ function AddFile({ resolvingErrorId }) {
   };
 
   return (
-    <div className="bg-[#C9DAC0] w-[420px] h-[600px] rounded-[15px] p-4 shadow-lg justify-center items-center">
-      <h2>
-        {resolvingErrorId ? "Re-upload to Resolve Error" : "Upload Invoice"}
-      </h2>
-      <div className="relative inline-block border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer w-[320px] h-[250px] bg-white mt-30 ml-9">
+    <div className="bg-[#C9DAC0] w-full max-w-md mx-auto rounded-xl p-4 sm:p-6 lg:p-8 shadow-lg">
+      <div className="mb-6">
+        <h2 className="text-lg sm:text-xl font-bold text-[#050708] text-center mb-2">
+          {resolvingErrorId ? "Re-upload to Resolve Error" : "Upload Invoice"}
+        </h2>
+        {resolvingErrorId && (
+          <p className="text-sm text-gray-600 text-center">
+            Upload a corrected document to resolve the identified error
+          </p>
+        )}
+      </div>
+
+      {/* Upload Area */}
+      <div className="relative border-2 border-dashed border-gray-400 rounded-xl p-6 text-center cursor-pointer bg-white mb-6 hover:border-[#5F6F65] transition-colors group">
         <input
           type="file"
           id="fileElem"
@@ -79,56 +77,115 @@ function AddFile({ resolvingErrorId }) {
         />
         <label
           htmlFor="fileElem"
-          className="flex flex-col items-center justify-center h-full"
+          className="flex flex-col items-center justify-center min-h-[200px] cursor-pointer"
         >
           {file ? (
-            <>
+            <div className="w-full">
               {file.type.startsWith("image/") ? (
-                <img
-                  src={URL.createObjectURL(file)}
-                  alt="Selected Preview"
-                  className="max-h-[180px] rounded"
-                />
+                <div className="flex flex-col items-center">
+                  <img
+                    src={URL.createObjectURL(file)}
+                    alt="Selected Preview"
+                    className="max-h-40 max-w-full rounded-lg shadow-md mb-3"
+                  />
+                  <p className="text-[#050708] font-medium mb-1">{file.name}</p>
+                  <span className="text-gray-500 text-sm group-hover:text-[#5F6F65] transition-colors">
+                    Click to change file
+                  </span>
+                </div>
               ) : (
-                <p className="text-gray-700 text-base">{file.name}</p>
+                <div className="flex flex-col items-center">
+                  <svg
+                    className="w-16 h-16 text-[#5F6F65] mb-3"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
+                  </svg>
+                  <p className="text-[#050708] font-medium mb-1">{file.name}</p>
+                  <span className="text-gray-500 text-sm group-hover:text-[#5F6F65] transition-colors">
+                    Click to change file
+                  </span>
+                </div>
               )}
-              <span className="text-gray-500 text-sm mt-2">
-                Click to change file
-              </span>
-            </>
+            </div>
           ) : (
-            <>
+            <div className="flex flex-col items-center">
               <img
                 src={uploadIcon}
                 alt="Upload Icon"
-                className="w-16 h-16 mb-4"
+                className="w-16 h-16 mb-4 opacity-60 group-hover:opacity-80 transition-opacity"
               />
-              <span className="text-gray-600 text-base">Upload Invoice</span>
-            </>
+              <span className="text-gray-600 text-base font-medium mb-2">
+                Upload Invoice
+              </span>
+              <span className="text-gray-500 text-sm">
+                Drag and drop or click to select
+              </span>
+              <span className="text-gray-400 text-xs mt-2">
+                Supports: JPG, PNG, PDF
+              </span>
+            </div>
           )}
         </label>
       </div>
 
+      {/* Upload Button */}
       <button
         onClick={handleUpload}
         disabled={uploading}
-        className="bg-[#5F6F65] text-white rounded-[15px] w-[350px] h-[70px] cursor-pointer transition-colors duration-300 hover:bg-[#99B2C6] flex items-center justify-center gap-3 block mx-auto mt-6"
+        className="bg-[#5F6F65] text-white rounded-xl w-full h-12 sm:h-14 cursor-pointer transition-all duration-300 hover:bg-[#99B2C6] flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed font-semibold transform hover:scale-[1.02] shadow-md hover:shadow-lg"
       >
-        {uploading && <span className="loader border-white"></span>}
+        {uploading && (
+          <svg
+            className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              className="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="4"
+            ></circle>
+            <path
+              className="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
+          </svg>
+        )}
         {uploading ? "Uploading..." : "Upload"}
       </button>
 
+      {/* Status Message */}
       {message && (
-        <p className={`message ${status === "success" ? "success" : "error"}`}>
-          {message}
-        </p>
+        <div className="mt-4">
+          <p
+            className={`text-center text-sm font-medium px-4 py-2 rounded-lg ${
+              status === "success"
+                ? "bg-green-100 text-green-700 border border-green-200"
+                : "bg-red-100 text-red-700 border border-red-200"
+            }`}
+          >
+            {message}
+          </p>
+        </div>
       )}
 
-      <div>
-        <button
-          onClick={() => (window.location.href = "/uploadedFiles")}
-          className="view-button"
-        ></button>
+      {/* Additional Info */}
+      <div className="mt-6 text-center">
+        <p className="text-xs text-gray-600">
+          Your document will be processed automatically after upload
+        </p>
       </div>
     </div>
   );
