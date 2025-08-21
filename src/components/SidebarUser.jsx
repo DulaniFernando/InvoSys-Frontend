@@ -83,7 +83,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
         <div className="pt-20 pb-6 px-6 border-b border-[#5F6F65]/10">
           <h1 className="text-2xl font-bold text-[#5F6F65] mb-1">InvoSys</h1>
           <p className="text-[#809FB8] text-sm font-medium">
-            Document Management
+            Invoice Automation
           </p>
         </div>
 
