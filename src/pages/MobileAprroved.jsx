@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar'; // Adjust the path if needed
-import api from '../api'; // Import your shared axios instance
+import React, { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import SidebarToApprove from "../components/ApproverSideBar"; // Changed to use ApproverSideBar
+import api from "../api"; // Import your shared axios instance
 
 const MobileApproveDetails = () => {
   const { invoiceID } = useParams();
@@ -11,141 +11,358 @@ const MobileApproveDetails = () => {
   const [fileUrl, setFileUrl] = useState(null);
   const [isPdf, setIsPdf] = useState(false);
   const [error, setError] = useState(null);
-  const [isNavbarOpen, setIsNavbarOpen] = useState(false);
-
-  useEffect(() => {
-    setIsNavbarOpen(true);
-  }, []);
+  const [isNavbarOpen, setIsNavbarOpen] = useState(true);
+  const [loading, setLoading] = useState(true);
 
   const toggleNavbar = () => setIsNavbarOpen(!isNavbarOpen);
 
   useEffect(() => {
     const fetchInvoice = async () => {
       try {
+        setLoading(true);
         // Use axios api instance with relative URL
         const { data } = await api.get(`/approved/extractedM/${invoiceID}`);
         setInvoice(data);
 
         const imageId = data?.uploaded_image_id;
         if (imageId) {
-          // Fetch file metadata using HEAD method
-          const headRes = await api.head(`/approved/files/${imageId}`);
-          const type = headRes.headers['content-type'];
-          setIsPdf(type?.includes('pdf'));
-          setFileUrl(`/approved/files/${imageId}?t=${Date.now()}`);
+          try {
+            // First, try to get the file to check if it exists and get content type
+            const fileResponse = await api.get(`/approved/files/${imageId}`, {
+              responseType: "blob",
+            });
+
+            // Get content type from the response
+            const contentType =
+              fileResponse.headers["content-type"] || fileResponse.data.type;
+            setIsPdf(contentType?.includes("pdf"));
+
+            // Create object URL for display
+            const blob = fileResponse.data;
+            const objectUrl = URL.createObjectURL(blob);
+            setFileUrl(objectUrl);
+          } catch (fileError) {
+            console.warn("Failed to load file:", fileError);
+            // Set file URL anyway in case the file exists but there's a CORS issue
+            setFileUrl(`/approved/files/${imageId}`);
+          }
         }
       } catch (err) {
         console.error(err);
-        setError(err.message || 'Failed to fetch invoice');
+        setError(err.message || "Failed to fetch invoice");
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchInvoice();
+
+    // Cleanup function to revoke object URLs
+    return () => {
+      if (fileUrl && fileUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(fileUrl);
+      }
+    };
   }, [invoiceID]);
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#f8f9fa] flex items-center justify-center">
+        <div className="flex flex-col items-center space-y-4">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#5F6F65]"></div>
+          <p className="text-gray-600 font-medium">
+            Loading mobile invoice details...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-[#f8f9fa] flex items-center justify-center">
+        <div className="text-center">
+          <div className="mx-auto h-24 w-24 text-red-400 mb-4">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.232 15.5c-.77.833.192 2.5 1.732 2.5z"
+              />
+            </svg>
+          </div>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            Error Loading Invoice
+          </h3>
+          <p className="text-gray-600 mb-4">{error}</p>
+          <button
+            onClick={() => navigate(-1)}
+            className="bg-[#5F6F65] text-white px-4 py-2 rounded-lg hover:bg-[#4A5A50] transition-colors"
+          >
+            Go Back
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (!invoice) {
-    return <div className="p-10 text-gray-600 text-center">{error || 'Loading...'}</div>;
+    return (
+      <div className="min-h-screen bg-[#f8f9fa] flex items-center justify-center">
+        <div className="text-center">
+          <div className="mx-auto h-24 w-24 text-gray-400 mb-4">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              />
+            </svg>
+          </div>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            No Invoice Found
+          </h3>
+          <p className="text-gray-600 mb-4">
+            The requested mobile invoice could not be found.
+          </p>
+          <button
+            onClick={() => navigate(-1)}
+            className="bg-[#5F6F65] text-white px-4 py-2 rounded-lg hover:bg-[#4A5A50] transition-colors"
+          >
+            Go Back
+          </button>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F1F5F7]">
-      <Navbar isOpen={isNavbarOpen} toggleNavbar={toggleNavbar} />
+    <div className="min-h-screen bg-[#f8f9fa]">
+      {/* Sidebar */}
+      <SidebarToApprove isOpen={isNavbarOpen} toggleSidebar={toggleNavbar} />
 
+      {/* Main Content */}
       <div
-        className={`flex-1 p-8 transition-all duration-300 ${
-          isNavbarOpen ? 'ml-[320px]' : 'ml-[50px]'
+        className={`transition-all duration-300 ${
+          isNavbarOpen ? "ml-80" : "ml-0"
         }`}
       >
-        {/* Back Button */}
-        <div className="w-full flex justify-end mb-4">
-          <button
-            onClick={() => navigate(-1)}
-            className="bg-gray-700 text-white px-4 py-2 rounded hover:bg-gray-900"
-          >
-            ← Back
-          </button>
+        {/* Header */}
+        <div className="bg-white shadow-sm border-b border-gray-200 px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-[#5F6F65]">
+                Mobile Invoice Details
+              </h1>
+              <p className="text-gray-600 mt-1">
+                Review mobile approved invoice information
+              </p>
+            </div>
+            <button
+              onClick={() => navigate(-1)}
+              className="flex items-center space-x-2 bg-[#5F6F65] text-white px-4 py-2 rounded-lg hover:bg-[#4A5A50] transition-colors"
+            >
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                />
+              </svg>
+              <span>Back</span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-col md:flex-row bg-gray-100 min-h-[600px] p-6 gap-6">
-          {/* Left: Image or PDF Preview */}
-          <div className="flex-[3] bg-white rounded-lg shadow-lg p-4 min-h-[500px] flex justify-center items-center">
-            {fileUrl ? (
-              isPdf ? (
-                <iframe
-                  src={fileUrl}
-                  className="w-full h-[600px]"
-                  title="PDF Preview"
-                  frameBorder="0"
-                />
-              ) : (
-                <img
-                  src={fileUrl}
-                  alt="Invoice Document"
-                  className="max-h-[600px] w-auto object-contain"
-                />
-              )
-            ) : (
-              <p className="text-gray-500">No document available</p>
-            )}
-          </div>
-
-          {/* Right: Extracted Invoice Details */}
-          <div className="flex-[2] flex flex-col gap-6">
-            <div style={{ backgroundColor: '#C9DAC0' }} className="p-6 rounded-lg shadow-lg">
-              <h2 className="text-2xl font-bold mb-4 text-gray-800">Extracted Invoice Details</h2>
-
-              <div className="space-y-3 text-black text-base">
-                <div className="bg-white p-2 rounded">
-                  <strong>Doc Date:</strong> {invoice.DocDate || 'N/A'}
-                </div>
-                <div className="bg-white p-2 rounded">
-                  <strong>Doc Due Date:</strong> {invoice.DocDueDate || 'N/A'}
-                </div>
-                <div className="bg-white p-2 rounded">
-                  <strong>Card Code:</strong> {invoice.CardCode || 'N/A'}
-                </div>
-                <div className="bg-white p-2 rounded">
-                  <strong>Card Name:</strong> {invoice.CardName || 'N/A'}
-                </div>
-                <div className="bg-white p-2 rounded">
-                  <strong>Comments:</strong> {invoice.Comments || 'N/A'}
-                </div>
-                <div className="bg-white p-2 rounded">
-                  <strong>Tax Date:</strong> {invoice.TaxDate || 'N/A'}
-                </div>
-                <div className="bg-white p-2 rounded">
-                  <strong>Total:</strong> ${invoice.DocTotal || 'N/A'}
-                </div>
+        {/* Content Area */}
+        <div className="p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[calc(100vh-160px)]">
+            {/* Left Panel - Document Preview */}
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+              <div className="bg-gradient-to-r from-[#5F6F65] to-[#99B2C6] px-6 py-4">
+                <h2 className="text-xl font-semibold text-white">
+                  Document Preview
+                </h2>
+              </div>
+              <div className="p-6 h-[calc(100%-80px)] flex items-center justify-center">
+                {fileUrl ? (
+                  isPdf ? (
+                    <iframe
+                      src={fileUrl}
+                      className="w-full h-full border-0 rounded-lg"
+                      title="PDF Preview"
+                      frameBorder="0"
+                    />
+                  ) : (
+                    <img
+                      src={fileUrl}
+                      alt="Invoice Document"
+                      className="max-h-full w-auto object-contain rounded-lg shadow-sm"
+                    />
+                  )
+                ) : (
+                  <div className="text-center">
+                    <div className="mx-auto h-16 w-16 text-gray-400 mb-4">
+                      <svg
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="1"
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                        />
+                      </svg>
+                    </div>
+                    <p className="text-gray-500">No document available</p>
+                  </div>
+                )}
               </div>
             </div>
 
-            {invoice.DocumentLines?.length > 0 && (
-              <div style={{ backgroundColor: '#C9DAC0' }} className="p-6 rounded-lg shadow-lg overflow-auto">
-                <h3 className="text-xl font-semibold mb-3">Line Items</h3>
-                <table className="bg-white w-full text-left border">
-                  <thead>
-                    <tr>
-                      <th className="border px-4 py-2">Item Code</th>
-                      <th className="border px-4 py-2">Description</th>
-                      <th className="border px-4 py-2">Quantity</th>
-                      <th className="border px-4 py-2">Price</th>
-                      <th className="border px-4 py-2">Line Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {invoice.DocumentLines.map((line, index) => (
-                      <tr key={index}>
-                        <td className="border px-4 py-2">{line.ItemCode || 'N/A'}</td>
-                        <td className="border px-4 py-2">{line.ItemDescription || 'N/A'}</td>
-                        <td className="border px-4 py-2">{line.Quantity || 'N/A'}</td>
-                        <td className="border px-4 py-2">${line.Price || 'N/A'}</td>
-                        <td className="border px-4 py-2">${line.LineTotal || 'N/A'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+            {/* Right Panel - Invoice Details */}
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+              <div className="bg-gradient-to-r from-[#5F6F65] to-[#99B2C6] px-6 py-4">
+                <h2 className="text-xl font-semibold text-white">
+                  Invoice Information
+                </h2>
               </div>
-            )}
+
+              <div className="p-6 h-[calc(100%-80px)] overflow-y-auto space-y-6">
+                {/* Basic Invoice Details */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold text-[#5F6F65] border-b border-gray-200 pb-2">
+                    Basic Information
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Doc Date
+                      </label>
+                      <div className="px-4 py-2 bg-[#EEF4EF] border border-gray-200 rounded-lg">
+                        {invoice.DocDate || "N/A"}
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Doc Due Date
+                      </label>
+                      <div className="px-4 py-2 bg-[#EEF4EF] border border-gray-200 rounded-lg">
+                        {invoice.DocDueDate || "N/A"}
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Card Code
+                      </label>
+                      <div className="px-4 py-2 bg-[#EEF4EF] border border-gray-200 rounded-lg">
+                        {invoice.CardCode || "N/A"}
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Card Name
+                      </label>
+                      <div className="px-4 py-2 bg-[#EEF4EF] border border-gray-200 rounded-lg">
+                        {invoice.CardName || "N/A"}
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Tax Date
+                      </label>
+                      <div className="px-4 py-2 bg-[#EEF4EF] border border-gray-200 rounded-lg">
+                        {invoice.TaxDate || "N/A"}
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Total Amount
+                      </label>
+                      <div className="px-4 py-2 bg-[#EEF4EF] border border-gray-200 rounded-lg font-semibold">
+                        ${invoice.DocTotal || "N/A"}
+                      </div>
+                    </div>
+                  </div>
+
+                  {invoice.Comments && (
+                    <div className="space-y-2">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Comments
+                      </label>
+                      <div className="px-4 py-2 bg-[#EEF4EF] border border-gray-200 rounded-lg">
+                        {invoice.Comments}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Line Items */}
+                {invoice.DocumentLines?.length > 0 && (
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold text-[#5F6F65] border-b border-gray-200 pb-2">
+                      Line Items
+                    </h3>
+                    <div className="border border-gray-200 rounded-lg overflow-hidden">
+                      <div className="overflow-x-auto">
+                        <table className="w-full">
+                          <thead className="bg-[#EEF4EF]">
+                            <tr>
+                              <th className="px-4 py-3 text-left text-sm font-semibold text-[#5F6F65]">
+                                Item Code
+                              </th>
+                              <th className="px-4 py-3 text-left text-sm font-semibold text-[#5F6F65]">
+                                Description
+                              </th>
+                              <th className="px-4 py-3 text-left text-sm font-semibold text-[#5F6F65]">
+                                Quantity
+                              </th>
+                              <th className="px-4 py-3 text-left text-sm font-semibold text-[#5F6F65]">
+                                Price
+                              </th>
+                              <th className="px-4 py-3 text-left text-sm font-semibold text-[#5F6F65]">
+                                Line Total
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-gray-200">
+                            {invoice.DocumentLines.map((line, index) => (
+                              <tr key={index} className="hover:bg-gray-50">
+                                <td className="px-4 py-3 text-sm">
+                                  {line.ItemCode || "N/A"}
+                                </td>
+                                <td className="px-4 py-3 text-sm">
+                                  {line.ItemDescription || "N/A"}
+                                </td>
+                                <td className="px-4 py-3 text-sm">
+                                  {line.Quantity || "N/A"}
+                                </td>
+                                <td className="px-4 py-3 text-sm">
+                                  ${line.Price || "N/A"}
+                                </td>
+                                <td className="px-4 py-3 text-sm font-semibold">
+                                  ${line.LineTotal || "N/A"}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </div>
