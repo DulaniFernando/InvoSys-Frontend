@@ -1,7 +1,7 @@
 // frontend/src/components/InvoiceLog.jsx
 
 import React, { useState, useEffect } from "react";
-import axios from "axios"; // Using axios for consistency
+import api from "../api"; // Using api instance for consistency
 import {
   LineChart,
   Line,
@@ -44,9 +44,9 @@ const InvoiceLog = ({ userId }) => {
       setError(null);
       try {
         const days = getDaysFromRange(selectedRange);
-        // Using axios to fetch data
-        const { data } = await axios.get(
-          `http://localhost:8000/errors/invoice-log/${userId}?days=${days}`
+        // Using api instance to fetch data
+        const { data } = await api.get(
+          `/errors/invoice-log/${userId}?days=${days}`
         );
         // Format the date for cleaner display on the X-axis (e.g., "Jul 24")
         const formattedData = data.data.map((item) => ({

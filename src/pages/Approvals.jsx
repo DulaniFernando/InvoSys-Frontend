@@ -13,7 +13,7 @@ const Approvals = () => {
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [message, setMessage] = useState("");
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [formErrors, setFormErrors] = useState({});
 
   const [resolvingErrorId, setResolvingErrorId] = useState(null);
