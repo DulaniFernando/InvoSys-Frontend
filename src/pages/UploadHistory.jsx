@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import api from "../api";
-import Sidebar from "../components/SidebarUser";
+import SidebarUser from "../components/SidebarUser";
 import ImageDisplay from "../components/HistoryImageDisplay";
 import HistoryIcon from "../assets/History_Icon.svg";
-import SearchIcon from "../assets/add_icon.svg";
 
 const UploadHistory = () => {
   const [approvals, setApprovals] = useState([]);
@@ -71,49 +70,29 @@ const UploadHistory = () => {
   ];
 
   return (
-    <div className="flex bg-[#f8f9fa] h-screen overflow-hidden">
-      {/* Sidebar */}
-      <div
-        className={`fixed md:relative z-50 transition-transform ${
-          isSidebarOpen ? "translate-x-0" : "-translate-x-full"
-        } md:translate-x-0`}
-      >
-        <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
-      </div>
+    <div className="flex h-screen bg-gradient-to-br from-[#f8f9fa] via-[#e9ecef] to-[#dee2e6] overflow-hidden">
+      <SidebarUser isOpen={isSidebarOpen} toggle={toggleSidebar} />
 
-      {/* Mobile overlay when sidebar is open */}
-      {isSidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black opacity-40 z-40 md:hidden"
-          onClick={toggleSidebar}
-        />
-      )}
-
-      {/* Main content */}
       <div
-        className={`flex-1 transition-all duration-300 h-screen overflow-hidden ${
-          isSidebarOpen ? "md:ml-80" : "md:ml-0"
+        className={`flex-1 transition-all duration-300 flex flex-col h-screen overflow-hidden ${
+          isSidebarOpen ? "ml-[320px]" : "ml-[75px]"
         }`}
       >
-        <div className="p-4 sm:p-6 lg:p-8 h-full overflow-y-auto">
-          {!selectedApproval ? (
-            <div className="flex flex-col items-center justify-start min-h-full">
-              {/* Header */}
-              <div className="w-full max-w-6xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-                <div className="flex items-center justify-between">
-                  <button
-                    onClick={toggleSidebar}
-                    className="md:hidden text-gray-600 focus:outline-none mr-4"
-                  >
-                    ☰
-                  </button>
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold flex items-center gap-3 text-gray-800">
+        {!selectedApproval ? (
+          <>
+            {/* Header */}
+            <div className="bg-white shadow-sm border-b border-gray-200 px-6 py-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h1 className="text-2xl font-bold text-[#5F6F65] flex items-center gap-3">
                     <img src={HistoryIcon} alt="History" className="w-8 h-8" />
                     Upload History
                   </h1>
+                  <p className="text-gray-600 mt-1">
+                    View and manage invoice upload history
+                  </p>
                 </div>
-
-                <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-xl shadow-sm border border-gray-300 w-full sm:w-80 focus-within:ring-2 focus-within:ring-[#2196F3] transition-all">
+                <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-lg shadow-sm border border-gray-300 w-80 focus-within:ring-2 focus-within:ring-[#5F6F65] transition-all">
                   <svg
                     className="w-4 h-4 text-gray-400"
                     fill="none"
@@ -136,155 +115,153 @@ const UploadHistory = () => {
                   />
                 </div>
               </div>
+            </div>
 
-              {/* Table */}
-              <div className="w-full max-w-6xl rounded-xl shadow-lg bg-white overflow-hidden border border-gray-200">
-                <div className="overflow-x-auto">
-                  <div className="min-w-[600px]">
-                    <div className="grid grid-cols-4 bg-[#eef4e9] text-sm font-semibold text-gray-700 px-4 sm:px-6 py-4 border-b border-gray-200">
-                      <div className="flex items-center justify-center">
-                        <span>Invoice Number</span>
-                      </div>
-                      <div className="flex items-center justify-center">
-                        <span>Date Created</span>
-                      </div>
-                      <div className="flex items-center justify-center">
-                        <span>Status</span>
-                      </div>
-                      <div className="flex items-center justify-center">
-                        <span>Action</span>
-                      </div>
-                    </div>
-
-                    <div className="max-h-[calc(100vh-300px)] overflow-y-auto">
+            {/* Content Area */}
+            <div className="flex-1 p-6 overflow-hidden">
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200 h-full flex flex-col">
+                <div className="bg-gradient-to-r from-[#5F6F65] to-[#99B2C6] px-6 py-4">
+                  <h2 className="text-xl font-semibold text-white">
+                    Invoice History
+                  </h2>
+                </div>
+                <div className="flex-1 overflow-auto">
+                  <table className="w-full">
+                    <thead className="bg-[#EEF4EF] sticky top-0">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-sm font-semibold text-[#5F6F65]">
+                          Invoice Number
+                        </th>
+                        <th className="px-6 py-3 text-left text-sm font-semibold text-[#5F6F65]">
+                          Date Created
+                        </th>
+                        <th className="px-6 py-3 text-left text-sm font-semibold text-[#5F6F65]">
+                          Status
+                        </th>
+                        <th className="px-6 py-3 text-left text-sm font-semibold text-[#5F6F65]">
+                          Action
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
                       {filteredApprovals.length > 0 ? (
                         filteredApprovals.map((item, index) => (
-                          <div
-                            key={index}
-                            className="grid grid-cols-4 items-center border-b border-gray-100 px-4 sm:px-6 py-4 hover:bg-gray-50 transition-all duration-200 group"
-                          >
-                            <div className="flex items-center justify-center">
-                              <span className="text-sm font-medium text-gray-800">
-                                {item.invoice_number || `Invoice #${index + 1}`}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-center">
-                              <span className="text-sm text-gray-600">
-                                {new Date(
-                                  item.date || item.created_at || Date.now()
-                                ).toLocaleDateString("en-US", {
-                                  year: "numeric",
-                                  month: "short",
-                                  day: "numeric",
-                                })}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-center">
+                          <tr key={index} className="hover:bg-gray-50">
+                            <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                              {item.invoice_number || `Invoice #${index + 1}`}
+                            </td>
+                            <td className="px-6 py-4 text-sm text-gray-600">
+                              {new Date(
+                                item.date || item.created_at || Date.now()
+                              ).toLocaleDateString("en-US", {
+                                year: "numeric",
+                                month: "short",
+                                day: "numeric",
+                              })}
+                            </td>
+                            <td className="px-6 py-4 text-sm">
                               <span
-                                className={`text-xs px-3 py-1.5 rounded-full font-semibold ${
+                                className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${
                                   item.Status === "SUCCESS"
-                                    ? "bg-green-100 text-green-700"
+                                    ? "bg-green-100 text-green-800"
                                     : item.Status === "ERROR"
-                                    ? "bg-red-100 text-red-700"
-                                    : "bg-gray-100 text-gray-700"
+                                    ? "bg-red-100 text-red-800"
+                                    : "bg-gray-100 text-gray-800"
                                 }`}
                               >
                                 {item.Status || "PENDING"}
                               </span>
-                            </div>
-                            <div className="flex items-center justify-center">
+                            </td>
+                            <td className="px-6 py-4 text-sm">
                               <button
                                 onClick={() => handleOpen(item)}
-                                className="bg-[#E3F2FD] border border-[#2196F3] text-[#1565C0] px-4 py-2 rounded-xl text-sm font-medium hover:bg-[#BBDEFB] transition-all duration-200 transform hover:scale-105 shadow-sm hover:shadow-md"
+                                className="bg-[#5F6F65] text-white px-4 py-2 rounded-lg hover:bg-[#4A5A50] transition-colors"
                               >
-                                Open
+                                View Details
                               </button>
-                            </div>
-                          </div>
+                            </td>
+                          </tr>
                         ))
                       ) : (
-                        <div className="flex flex-col items-center justify-center py-16 text-gray-500">
-                          <div className="w-16 h-16 mb-4 opacity-50">
-                            <img
-                              src={HistoryIcon}
-                              alt="No data"
-                              className="w-full h-full"
-                            />
-                          </div>
-                          <h3 className="text-lg font-medium mb-2 text-gray-600">
-                            No invoices found
-                          </h3>
-                          <p className="text-sm text-gray-500">
-                            Try adjusting your search criteria
-                          </p>
-                        </div>
+                        <tr>
+                          <td colSpan="4" className="px-6 py-12 text-center">
+                            <div className="flex flex-col items-center text-gray-500">
+                              <img
+                                src={HistoryIcon}
+                                alt="No data"
+                                className="w-16 h-16 mb-4 opacity-50"
+                              />
+                              <h3 className="text-lg font-medium mb-2 text-gray-600">
+                                No invoices found
+                              </h3>
+                              <p className="text-sm text-gray-500">
+                                Try adjusting your search criteria
+                              </p>
+                            </div>
+                          </td>
+                        </tr>
                       )}
-                    </div>
-                  </div>
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </div>
-          ) : (
-            <div className="flex justify-center items-start min-h-full">
-              <div className="w-full max-w-7xl h-full overflow-y-auto">
-                {/* Back button */}
-                <div className="flex items-center justify-between mb-6">
-                  <button
-                    onClick={handleBack}
-                    className="flex items-center gap-2 text-[#2196F3] hover:text-[#1565C0] font-medium transition-colors group"
-                  >
-                    <svg
-                      className="w-4 h-4 transform group-hover:-translate-x-1 transition-transform"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M15 19l-7-7 7-7"
-                      />
-                    </svg>
-                    Back to History
-                  </button>
-
-                  <button
-                    onClick={toggleSidebar}
-                    className="md:hidden text-gray-600 focus:outline-none"
-                  >
-                    ☰
-                  </button>
+          </>
+        ) : (
+          <>
+            {/* Header */}
+            <div className="bg-white shadow-sm border-b border-gray-200 px-6 py-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h1 className="text-2xl font-bold text-[#5F6F65]">
+                    Invoice Details
+                  </h1>
+                  <p className="text-gray-600 mt-1">
+                    Review invoice upload information
+                  </p>
                 </div>
+                <button
+                  onClick={handleBack}
+                  className="flex items-center space-x-2 bg-[#5F6F65] text-white px-4 py-2 rounded-lg hover:bg-[#4A5A50] transition-colors"
+                >
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                    />
+                  </svg>
+                  <span>Back</span>
+                </button>
+              </div>
+            </div>
 
-                <div className="grid lg:grid-cols-2 gap-6 h-[calc(100vh-200px)]">
-                  {/* Left: Uploaded Image */}
-                  <div className="bg-white p-6 shadow-lg rounded-xl border border-gray-200">
-                    <h2 className="text-lg font-semibold mb-4 flex items-center gap-2 text-gray-800">
-                      <svg
-                        className="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                        />
-                      </svg>
-                      Document Image
+            {/* Content Area */}
+            <div className="flex-1 p-6 overflow-hidden">
+              <div className="h-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Left Panel - Document Preview */}
+                <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                  <div className="bg-gradient-to-r from-[#5F6F65] to-[#99B2C6] px-6 py-4">
+                    <h2 className="text-xl font-semibold text-white">
+                      Document Preview
                     </h2>
-                    <div className="h-full bg-gray-50 rounded-lg overflow-hidden border border-gray-200">
-                      {selectedApproval.uploaded_image_id ? (
-                        <ImageDisplay
-                          fileId={selectedApproval.uploaded_image_id}
-                        />
-                      ) : (
-                        <div className="flex flex-col items-center justify-center h-64 text-gray-500">
+                  </div>
+                  <div className="p-6 h-[calc(100%-80px)] flex items-center justify-center">
+                    {selectedApproval.uploaded_image_id ? (
+                      <ImageDisplay
+                        fileId={selectedApproval.uploaded_image_id}
+                        className="max-h-full w-auto object-contain rounded-lg shadow-sm"
+                      />
+                    ) : (
+                      <div className="text-center">
+                        <div className="mx-auto h-16 w-16 text-gray-400 mb-4">
                           <svg
-                            className="w-16 h-16 mb-3 text-gray-400"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -292,152 +269,121 @@ const UploadHistory = () => {
                             <path
                               strokeLinecap="round"
                               strokeLinejoin="round"
-                              strokeWidth={1}
+                              strokeWidth="1"
                               d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                             />
                           </svg>
-                          <p className="font-medium text-gray-600">
-                            No image available
-                          </p>
-                          <p className="text-sm text-gray-500">
-                            for this record
-                          </p>
+                        </div>
+                        <p className="text-gray-500">No document available</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Right Panel - Invoice Details */}
+                <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                  <div className="bg-gradient-to-r from-[#5F6F65] to-[#99B2C6] px-6 py-4">
+                    <h2 className="text-xl font-semibold text-white">
+                      Invoice Information
+                    </h2>
+                  </div>
+
+                  <div className="p-6 h-[calc(100%-80px)] overflow-y-auto space-y-6">
+                    {/* Basic Invoice Details */}
+                    <div className="space-y-4">
+                      <h3 className="text-lg font-semibold text-[#5F6F65] border-b border-gray-200 pb-2">
+                        Basic Information
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {[
+                          { key: "DocDate", label: "Doc Date" },
+                          { key: "DocDueDate", label: "Doc Due Date" },
+                          { key: "CardCode", label: "Card Code" },
+                          { key: "CardName", label: "Card Name" },
+                          { key: "TaxDate", label: "Tax Date" },
+                          { key: "DocTotal", label: "Total Amount" },
+                        ].map((field) => {
+                          const value = selectedApproval?.[field.key];
+                          return (
+                            <div key={field.key} className="space-y-2">
+                              <label className="block text-sm font-medium text-gray-700">
+                                {field.label}
+                              </label>
+                              <div className="px-4 py-2 bg-[#EEF4EF] border border-gray-200 rounded-lg">
+                                {value === "null" ||
+                                value === null ||
+                                value === undefined
+                                  ? "N/A"
+                                  : field.key === "DocTotal"
+                                  ? `$${value}`
+                                  : value}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {selectedApproval?.Comments && (
+                        <div className="space-y-2">
+                          <label className="block text-sm font-medium text-gray-700">
+                            Comments
+                          </label>
+                          <div className="px-4 py-2 bg-[#EEF4EF] border border-gray-200 rounded-lg">
+                            {selectedApproval.Comments}
+                          </div>
                         </div>
                       )}
                     </div>
-                  </div>
 
-                  {/* Right: Scrollable Form + Table */}
-                  <div className="bg-white p-6 shadow-lg rounded-xl border border-gray-200 overflow-y-auto h-full">
-                    <h2 className="text-lg font-semibold mb-6 flex items-center gap-2 text-gray-800">
-                      <svg
-                        className="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                        />
-                      </svg>
-                      Invoice Details
-                    </h2>
-
-                    <div className="space-y-4 mb-8">
-                      {[
-                        { key: "DocDate", label: "Document Date" },
-                        { key: "DocDueDate", label: "Due Date" },
-                        { key: "CardCode", label: "Customer Code" },
-                        { key: "CardName", label: "Customer Name" },
-                        { key: "Comments", label: "Comments" },
-                        { key: "TaxDate", label: "Tax Date" },
-                        { key: "DocTotal", label: "Total Amount" },
-                      ].map((field) => {
-                        const value = selectedApproval?.[field.key];
-                        return (
-                          <div key={field.key} className="group">
-                            <label className="text-gray-700 font-medium mb-2 block">
-                              {field.label}
-                            </label>
-                            <div className="w-full border border-gray-300 px-4 py-3 rounded-lg bg-gray-50 text-gray-800 group-hover:bg-gray-100 transition-colors">
-                              {value === "null" ||
-                              value === null ||
-                              value === undefined
-                                ? "N/A"
-                                : field.key === "DocTotal"
-                                ? `$${value}`
-                                : value}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Document Lines Table */}
-                    <div className="mt-8">
-                      <h3 className="text-lg font-semibold mb-4 flex items-center gap-2 text-gray-800">
-                        <svg
-                          className="w-5 h-5"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"
-                          />
-                        </svg>
-                        Document Lines
-                      </h3>
-                      <div className="overflow-x-auto rounded-lg border border-gray-200">
-                        {tableData.length > 0 ? (
-                          <table className="w-full text-sm">
-                            <thead>
-                              <tr className="bg-[#eef4e9]">
-                                {columnHeaders.map((key) => (
-                                  <th
-                                    key={key}
-                                    className="border-b border-gray-200 px-4 py-3 font-semibold text-left text-gray-700"
-                                  >
-                                    {key}
-                                  </th>
-                                ))}
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {tableData.map((row, rowIndex) => (
-                                <tr
-                                  key={rowIndex}
-                                  className="hover:bg-gray-50 transition-colors"
-                                >
+                    {/* Line Items */}
+                    {tableData?.length > 0 && (
+                      <div className="space-y-4">
+                        <h3 className="text-lg font-semibold text-[#5F6F65] border-b border-gray-200 pb-2">
+                          Line Items
+                        </h3>
+                        <div className="border border-gray-200 rounded-lg overflow-hidden">
+                          <div className="overflow-x-auto">
+                            <table className="w-full">
+                              <thead className="bg-[#EEF4EF]">
+                                <tr>
                                   {columnHeaders.map((key) => (
-                                    <td
+                                    <th
                                       key={key}
-                                      className="border-b border-gray-100 px-4 py-3 text-gray-800"
+                                      className="px-4 py-3 text-left text-sm font-semibold text-[#5F6F65]"
                                     >
-                                      {row[key] || "-"}
-                                    </td>
+                                      {key}
+                                    </th>
                                   ))}
                                 </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        ) : (
-                          <div className="flex flex-col items-center justify-center py-12 text-gray-500 bg-gray-50">
-                            <svg
-                              className="w-12 h-12 mb-3 text-gray-400"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={1}
-                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                              />
-                            </svg>
-                            <h4 className="font-medium mb-1 text-gray-600">
-                              No document lines
-                            </h4>
-                            <p className="text-sm text-gray-500">
-                              available for this invoice
-                            </p>
+                              </thead>
+                              <tbody className="divide-y divide-gray-200">
+                                {tableData.map((row, rowIndex) => (
+                                  <tr
+                                    key={rowIndex}
+                                    className="hover:bg-gray-50"
+                                  >
+                                    {columnHeaders.map((key) => (
+                                      <td
+                                        key={key}
+                                        className="px-4 py-3 text-sm"
+                                      >
+                                        {row[key] || "-"}
+                                      </td>
+                                    ))}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
                           </div>
-                        )}
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 </div>
               </div>
             </div>
-          )}
-        </div>
+          </>
+        )}
       </div>
     </div>
   );
