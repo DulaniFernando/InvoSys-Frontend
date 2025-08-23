@@ -2,7 +2,7 @@ image: node:20
 
 pipelines:
   branches:
-    test: # Only runs on pushes to "test" branch
+    test:
       - step:
           name: Build React App
           caches:
@@ -30,7 +30,11 @@ pipelines:
           script:
             - pipe: atlassian/scp-deploy:1.5.0
               variables:
-                USER: "ubuntu" # your EC2 username
-                SERVER: "34.229.204.87" # replace with your EC2 IP
-                REMOTE_PATH: "/var/www/app" # Nginx root folder
-                LOCAL_PATH: "$ARTIFACT_DIR/*" # all build files
+                USER: "ubuntu"
+                SERVER: "34.229.204.87"
+                REMOTE_PATH: "/var/www/app"
+                LOCAL_PATH: "$ARTIFACT_DIR/*"
+                DEBUG: "true" # optional, shows more logs
+
+            # Optional: clear old files before copying new ones
+            - ssh ubuntu@34.229.204.87 "rm -rf /var/www/app/*"
