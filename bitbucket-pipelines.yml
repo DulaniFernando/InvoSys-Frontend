@@ -1,13 +1,36 @@
 image: node:20
 
 pipelines:
-  custom:
-    test-ssh:
+  branches:
+    test: # Only runs on pushes to "test" branch
       - step:
-          name: Test SSH to EC2
+          name: Build React App
+          caches:
+            - node
           script:
-            - pipe: atlassian/ssh-run:0.8.0
+            - echo "Installing dependencies..."
+            - npm ci || npm install
+            - echo "Building React app..."
+            - npm run build
+            - |
+              # Detect build folder (CRA = build, Vite = dist)
+              if [ -d "build" ]; then
+                ARTIFACT_DIR=build
+              elif [ -d "dist" ]; then
+                ARTIFACT_DIR=dist
+              else
+                echo "No build folder found!"
+                exit 1
+              fi
+              echo "Build folder: $ARTIFACT_DIR"
+
+      - step:
+          name: Deploy to EC2
+          deployment: test
+          script:
+            - pipe: atlassian/scp-deploy:1.5.0
               variables:
-                SSH_USER: "ubuntu"         # or ec2-user depending on your AMI
-                SERVER: "34.229.204.87"  # replace with your server's IP or DNS
-                COMMAND: "uname -a && ls -la /var/www/app || true"
+                USER: "ubuntu" # your EC2 username
+                SERVER: "34.229.204.87" # replace with your EC2 IP
+                REMOTE_PATH: "/var/www/app" # Nginx root folder
+                LOCAL_PATH: "$ARTIFACT_DIR/*" # all build files
