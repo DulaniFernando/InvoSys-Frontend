@@ -1,0 +1,13 @@
+image: node:20
+
+pipelines:
+  custom:
+    test-ssh:
+      - step:
+          name: Test SSH to EC2
+          script:
+            - pipe: atlassian/ssh-run:0.8.0
+              variables:
+                SSH_USER: "ubuntu"         # or ec2-user depending on your AMI
+                SERVER: "34.229.204.87"  # replace with your server's IP or DNS
+                COMMAND: "uname -a && ls -la /var/www/app || true"
