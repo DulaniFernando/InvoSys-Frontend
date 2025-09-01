@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Main application component that sets up routing and global context providers.
+ * Configures all routes, authentication, and notification systems for the InvoSys application.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import PrivateRoute from "./components/PrivateRoute";
 import Login from "./pages/Login";
@@ -36,7 +43,11 @@ import {
 } from "./contexts/NotificationContext";
 import NotificationToast from "./components/NotificationToast";
 
-// Component to display the notifications
+/**
+ * Container component that renders notification toasts in a fixed position
+ * @component
+ * @returns {React.JSX.Element} Notification container with positioned toasts
+ */
 const NotificationContainer = () => {
   const { notifications, removeNotification } = useContext(NotificationContext);
 
@@ -53,6 +64,11 @@ const NotificationContainer = () => {
   );
 };
 
+/**
+ * Main application component that provides routing and global context
+ * @function App
+ * @returns {React.JSX.Element} The main app component with all routes and providers
+ */
 function App() {
   return (
     <NotificationProvider>

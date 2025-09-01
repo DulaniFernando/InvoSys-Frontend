@@ -1,16 +1,39 @@
-// frontend/src/components/ErrorTypePie.jsx
+/**
+ * @fileoverview Pie chart component for displaying error type distribution.
+ * Shows breakdown of different error types with interactive hover effects.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
 
 import React, { useState } from "react";
 import { PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
 
-const COLORS = ["#93c5fd", "#fde68a"]; // Default colors for the pie chart slices
-const HOVER_COLORS = ["#60a5fa", "#fcd34d"]; // Colors when a slice is hovered
+/**
+ * Color configurations for error type pie chart slices
+ */
+const COLORS = ["#93c5fd", "#fde68a"];
+const HOVER_COLORS = ["#60a5fa", "#fcd34d"];
 
+/**
+ * Error type pie chart component with interactive hover effects
+ * @component
+ * @param {Object} props - Component props
+ * @param {Array<Object>} props.data - Error type data for the pie chart
+ * @param {string} props.data[].name - Error type name/label
+ * @param {number} props.data[].value - Count of errors for this type
+ * @returns {React.JSX.Element} Interactive pie chart showing error type distribution
+ */
 const ErrorTypePie = ({ data }) => {
-  // State to store error data
-  const [hoveredIndex, setHoveredIndex] = useState(null); // State to track hovered slice
+  const [hoveredIndex, setHoveredIndex] = useState(null);
 
-  // Custom Tooltip component for showing data on hover
+  /**
+   * Custom tooltip component for displaying error type information on hover
+   * @component
+   * @param {Object} props - Tooltip props
+   * @param {boolean} props.active - Whether tooltip is active
+   * @param {Array} props.payload - Data payload for the tooltip
+   * @returns {React.JSX.Element|null} Custom tooltip or null if inactive
+   */
   const CustomTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
       return (
@@ -36,8 +59,6 @@ const ErrorTypePie = ({ data }) => {
     }
     return null;
   };
-
-  // Pie chart rendering with reusable label rendering logic
   const renderPieLabel = ({ name, percent, x, y, index }) => {
     const percentage = (percent * 100).toFixed(0); // Format the percentage value
     if (percentage === "0") return null; // Hide labels for 0% slices

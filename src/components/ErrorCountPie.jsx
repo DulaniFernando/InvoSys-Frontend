@@ -1,15 +1,39 @@
-// frontend/src/components/ErrorCountPie.jsx
+/**
+ * @fileoverview Pie chart component for displaying error count distribution.
+ * Shows resolved vs unresolved errors with interactive hover effects.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
 
 import React, { useState } from "react";
 import { PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
 
-const COLORS = ["#a855f7", "#f87171"]; // Default colors for the pie chart slices
-const HOVER_COLORS = ["#9333ea", "#dc2626"]; // Colors when a slice is hovered
+/**
+ * Color configurations for pie chart slices
+ */
+const COLORS = ["#a855f7", "#f87171"];
+const HOVER_COLORS = ["#9333ea", "#dc2626"];
 
+/**
+ * Error count pie chart component with interactive hover effects
+ * @component
+ * @param {Object} props - Component props
+ * @param {Array<Object>} props.data - Error count data for the pie chart
+ * @param {string} props.data[].name - Label for the data slice
+ * @param {number} props.data[].value - Numeric value for the slice
+ * @returns {React.JSX.Element} Interactive pie chart showing error distribution
+ */
 const ErrorCountPie = ({ data }) => {
-  const [hoveredIndex, setHoveredIndex] = useState(null); // State to track hovered slice
+  const [hoveredIndex, setHoveredIndex] = useState(null);
 
-  // Custom Tooltip component for showing data on hover
+  /**
+   * Custom tooltip component for displaying slice information on hover
+   * @component
+   * @param {Object} props - Tooltip props
+   * @param {boolean} props.active - Whether tooltip is active
+   * @param {Array} props.payload - Data payload for the tooltip
+   * @returns {React.JSX.Element|null} Custom tooltip or null if inactive
+   */
   const CustomTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
       return (

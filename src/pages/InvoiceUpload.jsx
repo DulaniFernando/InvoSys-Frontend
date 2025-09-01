@@ -1,20 +1,35 @@
+/**
+ * @fileoverview Invoice upload page providing file upload interface for users.
+ * Integrates with sidebar navigation and supports error resolution workflows.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Sidebar from "../components/SidebarUser";
 import AddFile from "./AddFile";
 import UploadIcon from "../assets/Upload_Icon.svg";
 
+/**
+ * Invoice upload page component with sidebar and file upload functionality
+ * @component
+ * @returns {React.JSX.Element} Upload page with sidebar and file upload interface
+ */
 function InvoiceUpload() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
+  /**
+   * Toggles the sidebar visibility state
+   * @function toggleSidebar
+   */
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
-  // Get resolving_error param from URL
   const [searchParams] = useSearchParams();
   const resolvingErrorId = searchParams.get("resolving_error");
 
   return (
     <div className="flex bg-[#f8f9fa] h-screen overflow-hidden">
-      {/* Sidebar */}
       <div
         className={`fixed md:relative z-50 transition-transform ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
@@ -23,7 +38,6 @@ function InvoiceUpload() {
         <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
       </div>
 
-      {/* Mobile overlay when sidebar is open */}
       {isSidebarOpen && (
         <div
           className="fixed inset-0 bg-black opacity-40 z-40 md:hidden"
@@ -31,7 +45,6 @@ function InvoiceUpload() {
         />
       )}
 
-      {/* Main content */}
       <div
         className={`flex-1 transition-all duration-300 h-screen overflow-hidden ${
           isSidebarOpen ? "md:ml-64" : "md:ml-0"

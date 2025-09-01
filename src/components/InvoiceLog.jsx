@@ -1,7 +1,12 @@
-// frontend/src/components/InvoiceLog.jsx
+/**
+ * @fileoverview Invoice log component displaying timeline chart of invoice processing.
+ * Shows invoice upload/processing trends over configurable time periods.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
 
 import React, { useState, useEffect } from "react";
-import api from "../api"; // Using api instance for consistency
+import api from "../api";
 import {
   LineChart,
   Line,
@@ -12,7 +17,12 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-// Helper to convert the range string from the button to a number of days
+/**
+ * Converts time range string to number of days for API queries
+ * @function getDaysFromRange
+ * @param {string} range - Time range string from UI selection
+ * @returns {number} Number of days corresponding to the range
+ */
 const getDaysFromRange = (range) => {
   switch (range) {
     case "12 Months":
@@ -27,6 +37,13 @@ const getDaysFromRange = (range) => {
   }
 };
 
+/**
+ * Invoice log component with time-series chart and date range selection
+ * @component
+ * @param {Object} props - Component props
+ * @param {string} props.userId - User ID to filter invoice logs (optional)
+ * @returns {React.JSX.Element} Invoice log chart with time range controls
+ */
 const InvoiceLog = ({ userId }) => {
   const [selectedRange, setSelectedRange] = useState("30 Days");
   const [chartData, setChartData] = useState([]);

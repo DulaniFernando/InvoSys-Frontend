@@ -1,9 +1,21 @@
+/**
+ * @fileoverview Upload history page displaying user's invoice upload history with detailed views.
+ * Provides search functionality and detailed preview of uploaded invoices and extracted data.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import { useEffect, useState } from "react";
 import api from "../api";
 import SidebarUser from "../components/SidebarUser";
 import ImageDisplay from "../components/HistoryImageDisplay";
 import HistoryIcon from "../assets/History_Icon.svg";
 
+/**
+ * Upload history component for viewing user's invoice upload history
+ * @component
+ * @returns {React.JSX.Element} Upload history page with search and detailed views
+ */
 const UploadHistory = () => {
   const [approvals, setApprovals] = useState([]);
   const [search, setSearch] = useState("");
@@ -12,9 +24,18 @@ const UploadHistory = () => {
   const [tableData, setTableData] = useState([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
+  /**
+   * Toggles the sidebar visibility state
+   * @function toggleSidebar
+   */
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
   useEffect(() => {
+    /**
+     * Fetches user's upload history from the API
+     * @async
+     * @function fetchApprovals
+     */
     const fetchApprovals = async () => {
       try {
         const res = await api.get("/approve");
@@ -26,26 +47,28 @@ const UploadHistory = () => {
     fetchApprovals();
   }, []);
 
+  /**
+   * Handles opening and displaying detailed view of an uploaded invoice
+   * @async
+   * @function handleOpen
+   * @param {Object} item - The approval item to display details for
+   */
   const handleOpen = async (item) => {
     try {
       const res = await api.get(`/approve/${item.id}`);
 
-      console.log("Full API response:", res.data); // Debug log
-      console.log("Available fields:", Object.keys(res.data)); // Debug log
+      console.log("Full API response:", res.data);
+      console.log("Available fields:", Object.keys(res.data));
 
       const extracted = res.data.extracted_text || {};
       const table = res.data.table_data || [];
       const documentLines = res.data.DocumentLines || [];
 
       setExtractedData(extracted);
-      // Use DocumentLines if table_data is empty
       setTableData(table.length > 0 ? table : documentLines);
-
-      // Set selectedApproval to the full response data
       setSelectedApproval(res.data);
     } catch (error) {
       console.error("Failed to fetch details:", error);
-      // If API call fails, use the original item data
       setSelectedApproval(item);
       setExtractedData({});
       setTableData([]);

@@ -1,8 +1,20 @@
+/**
+ * @fileoverview Approval table page for approvers to review and manage pending invoices.
+ * Handles both web and mobile invoice approvals with rejection workflows.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useEffect, useState } from "react";
 import api from "../api";
 import ApproveSideBar from "../components/ApproverSideBar";
 import { Link } from "react-router-dom";
 
+/**
+ * Approval table component for managing pending invoice approvals
+ * @component
+ * @returns {React.JSX.Element} Approval table with review and action capabilities
+ */
 const ApproveTable = () => {
   const [invoices, setInvoices] = useState([]);
   const [mobileInvoices, setMobileInvoices] = useState([]);
@@ -22,6 +34,11 @@ const ApproveTable = () => {
     fetchMobileInvoices();
   }, []);
 
+  /**
+   * Fetches web invoices pending approval
+   * @async
+   * @function fetchInvoices
+   */
   const fetchInvoices = async () => {
     try {
       const res = await api.get("/approved/extracted");
@@ -31,6 +48,11 @@ const ApproveTable = () => {
     }
   };
 
+  /**
+   * Fetches mobile invoices pending approval
+   * @async
+   * @function fetchMobileInvoices
+   */
   const fetchMobileInvoices = async () => {
     try {
       const res = await api.get("/approved/extractedM");

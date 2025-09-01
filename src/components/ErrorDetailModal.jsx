@@ -1,13 +1,28 @@
+/**
+ * @fileoverview Modal component for displaying detailed error information and resolution actions.
+ * Provides error details, retry functionality, and notification workflows for both users and admins.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useState, useEffect } from "react";
-import api from "../api"; // Your configured axios instance
+import api from "../api";
 import { useNavigate } from "react-router-dom";
 
+/**
+ * Error detail modal component with resolution and notification capabilities
+ * @component
+ * @param {Object} props - Component props
+ * @param {Object} props.error - Error object containing details and metadata
+ * @param {Function} props.onClose - Callback function to close the modal
+ * @param {Function} props.onRetry - Callback function for retry actions
+ * @param {boolean} props.isAdmin - Whether the current user is an admin
+ * @returns {React.JSX.Element} Modal with error details and action buttons
+ */
 const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
-  // --- State for the "Notify Admin" flow (user's view) ---
   const [isNotifyingAdmin, setIsNotifyingAdmin] = useState(false);
   const [adminEmail, setAdminEmail] = useState("");
 
-  // --- State for the "Notify User" flow (admin's view) ---
   const [isNotifyingUser, setIsNotifyingUser] = useState(false);
   const [userEmailToNotify, setUserEmailToNotify] = useState("");
   const [isLoadingEmail, setIsLoadingEmail] = useState(false);
@@ -15,7 +30,6 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Reset all states when the modal is opened with a new error
     setIsNotifyingAdmin(false);
     setAdminEmail("");
     setIsNotifyingUser(false);
@@ -23,7 +37,11 @@ const ErrorDetailModal = ({ error, onClose, onRetry, isAdmin }) => {
     setIsLoadingEmail(false);
   }, [error]);
 
-  // --- Functions for User's View ---
+  /**
+   * Handles notifying admin about an error (user action)
+   * @async
+   * @function handleNotifyAdmin
+   */
   const handleNotifyAdmin = async () => {
     if (!adminEmail || !/^\S+@\S+\.\S+$/.test(adminEmail)) {
       alert("Please enter a valid admin email address.");

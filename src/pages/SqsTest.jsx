@@ -1,11 +1,29 @@
-import { useState } from "react";
-import api from "../api"; // adjust path if needed
+/**
+ * @fileoverview SQS test page for testing message queue functionality.
+ * Provides interface for sending test messages through the SQS error notification system.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
 
+import { useState } from "react";
+import api from "../api";
+
+/**
+ * SQS test component for testing message queue operations
+ * @component
+ * @returns {React.JSX.Element} Test form for sending SQS messages
+ */
 export default function SqsTest() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState("");
 
+  /**
+   * Handles form submission for sending test messages
+   * @async
+   * @function handleSubmit
+   * @param {Event} e - Form submission event
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
     setStatus("Sending...");

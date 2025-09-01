@@ -1,15 +1,32 @@
+/**
+ * @fileoverview Forgot password page for password recovery workflow.
+ * Allows users to request password reset by providing their email address.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../api"; // Use your shared axios instance
+import api from "../api";
 import backgroundSvg from "../assets/login_back.svg";
 import { ArrowLeft } from "lucide-react";
 
+/**
+ * Forgot password component for initiating password reset
+ * @component
+ * @returns {React.JSX.Element} Password reset request form
+ */
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  /**
+   * Validates the email input field
+   * @function validateForm
+   * @returns {boolean} True if form is valid, false otherwise
+   */
   const validateForm = () => {
     if (!email) {
       setError("Email is required");
@@ -19,6 +36,12 @@ const ForgotPassword = () => {
     return true;
   };
 
+  /**
+   * Handles form submission for password reset request
+   * @async
+   * @function handleSubmit
+   * @param {React.FormEvent} e - Form submission event
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validateForm()) return;

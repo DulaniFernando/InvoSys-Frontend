@@ -1,7 +1,14 @@
+/**
+ * @fileoverview User sidebar navigation component with collapsible menu and routing.
+ * Provides navigation for regular users with dashboard, upload, approvals, analytics, and history.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import "../pages/css/Login.css";
-import { FiMenu, FiX } from "react-icons/fi"; // For menu toggle
+import { FiMenu, FiX } from "react-icons/fi";
 import dashboard from "../assets/Dashboard.svg";
 import dashboardW from "../assets/Dashboard-White.svg";
 import history from "../assets/History_Icon.svg";
@@ -13,10 +20,22 @@ import uploadW from "../assets/upload-white.svg";
 import approvals from "../assets/Approvals_Icon.svg";
 import approvalsW from "../assets/approvals-white.svg";
 
+/**
+ * Sidebar navigation component for regular users
+ * @component
+ * @param {Object} props - Component props
+ * @param {boolean} props.isOpen - Whether the sidebar is open/expanded
+ * @param {Function} props.toggleSidebar - Function to toggle sidebar visibility
+ * @returns {React.JSX.Element} User sidebar with navigation menu
+ */
 const Sidebar = ({ isOpen, toggleSidebar }) => {
   const navigate = useNavigate();
-  const [hovered, setHovered] = useState(null); // For hover tracking
+  const [hovered, setHovered] = useState(null);
 
+  /**
+   * Handles user logout by clearing tokens and redirecting to login
+   * @function handleLogout
+   */
   const handleLogout = () => {
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
@@ -25,6 +44,10 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
     navigate("/");
   };
 
+  /**
+   * Menu items configuration for sidebar navigation
+   * @constant {Array<Object>} menuItems
+   */
   const menuItems = [
     {
       id: "dashboard",

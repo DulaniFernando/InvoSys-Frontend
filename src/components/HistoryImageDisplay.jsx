@@ -1,6 +1,22 @@
+/**
+ * @fileoverview Component for displaying file history images and PDFs with blob URL handling.
+ * Fetches specific file by ID and renders appropriate viewer based on file type.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useState, useEffect } from "react";
 import api from "../api";
 
+/**
+ * Component that displays history files (images or PDFs) by file ID
+ * @component
+ * @param {Object} props - Component props
+ * @param {string} props.fileId - Unique identifier for the file to display
+ * @param {string} [props.className=""] - Additional CSS classes for styling
+ * @param {string} [props.alt="Document"] - Alt text for images
+ * @returns {React.JSX.Element} File display component with loading and error states
+ */
 const HistoryImageDisplay = ({ fileId, className = "", alt = "Document" }) => {
   const [fileUrl, setFileUrl] = useState(null);
   const [isPdf, setIsPdf] = useState(false);
@@ -10,6 +26,11 @@ const HistoryImageDisplay = ({ fileId, className = "", alt = "Document" }) => {
   useEffect(() => {
     let objectUrl;
 
+    /**
+     * Fetches file data by ID and creates a blob URL for display
+     * @async
+     * @function fetchFile
+     */
     const fetchFile = async () => {
       if (!fileId) {
         setLoading(false);
@@ -20,12 +41,10 @@ const HistoryImageDisplay = ({ fileId, className = "", alt = "Document" }) => {
         setLoading(true);
         setError(null);
 
-        // Fetch file as blob, similar to ApproveDetails
         const fileResponse = await api.get(`/files/${fileId}`, {
           responseType: "blob",
         });
 
-        // Get content type from the response
         const contentType =
           fileResponse.headers["content-type"] || fileResponse.data.type;
         setIsPdf(contentType?.includes("pdf"));

@@ -1,8 +1,20 @@
+/**
+ * @fileoverview Mobile approval details page for reviewing mobile-uploaded invoices.
+ * Provides detailed view and approval functionality for mobile-submitted invoices.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import SidebarToApprove from "../components/ApproverSideBar"; // Changed to use ApproverSideBar
-import api from "../api"; // Import your shared axios instance
+import SidebarToApprove from "../components/ApproverSideBar";
+import api from "../api";
 
+/**
+ * Mobile approval details component for mobile invoice review
+ * @component
+ * @returns {React.JSX.Element} Mobile invoice approval interface with file preview
+ */
 const MobileApproveDetails = () => {
   const { invoiceID } = useParams();
   const navigate = useNavigate();
@@ -14,36 +26,40 @@ const MobileApproveDetails = () => {
   const [isNavbarOpen, setIsNavbarOpen] = useState(true);
   const [loading, setLoading] = useState(true);
 
+  /**
+   * Toggles the navbar visibility state
+   * @function toggleNavbar
+   */
   const toggleNavbar = () => setIsNavbarOpen(!isNavbarOpen);
 
   useEffect(() => {
+    /**
+     * Fetches mobile invoice details and associated file for review
+     * @async
+     * @function fetchInvoice
+     */
     const fetchInvoice = async () => {
       try {
         setLoading(true);
-        // Use axios api instance with relative URL
         const { data } = await api.get(`/approved/extractedM/${invoiceID}`);
         setInvoice(data);
 
         const imageId = data?.uploaded_image_id;
         if (imageId) {
           try {
-            // First, try to get the file to check if it exists and get content type
             const fileResponse = await api.get(`/approved/files/${imageId}`, {
               responseType: "blob",
             });
 
-            // Get content type from the response
             const contentType =
               fileResponse.headers["content-type"] || fileResponse.data.type;
             setIsPdf(contentType?.includes("pdf"));
 
-            // Create object URL for display
             const blob = fileResponse.data;
             const objectUrl = URL.createObjectURL(blob);
             setFileUrl(objectUrl);
           } catch (fileError) {
             console.warn("Failed to load file:", fileError);
-            // Set file URL anyway in case the file exists but there's a CORS issue
             setFileUrl(`/approved/files/${imageId}`);
           }
         }

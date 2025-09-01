@@ -1,9 +1,21 @@
+/**
+ * @fileoverview Password reset page for completing password recovery workflow.
+ * Allows users to set a new password after email verification.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import api, { baseURL } from "../api"; // use your shared api instance
+import api, { baseURL } from "../api";
 import backgroundSvg from "../assets/login_back.svg";
 import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 
+/**
+ * Password reset component for setting new password
+ * @component
+ * @returns {React.JSX.Element} Password reset form with validation
+ */
 const ResetPassword = () => {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -16,6 +28,11 @@ const ResetPassword = () => {
   const location = useLocation();
   const email = location.state?.email;
 
+  /**
+   * Validates password reset form inputs
+   * @function validateForm
+   * @returns {boolean} True if form is valid, false otherwise
+   */
   const validateForm = () => {
     if (!newPassword || !confirmPassword) {
       setError("Both fields are required");

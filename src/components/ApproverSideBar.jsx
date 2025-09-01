@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Sidebar navigation component for approver users.
+ * Provides navigation between approval and rejection management pages.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import "../pages/css/Login.css";
@@ -7,10 +14,22 @@ import approvalsW from "../assets/approvals-white.svg";
 import reject from "../assets/Field.svg";
 import rejectW from "../assets/Field-White.svg";
 
+/**
+ * Sidebar navigation component specifically for approver role users
+ * @component
+ * @param {Object} props - Component props
+ * @param {boolean} props.isOpen - Whether the sidebar is open/expanded
+ * @param {Function} props.toggleSidebar - Function to toggle sidebar visibility
+ * @returns {React.JSX.Element} Approver sidebar with approval-specific navigation
+ */
 const SidebarToApprove = ({ isOpen, toggleSidebar }) => {
   const navigate = useNavigate();
-  const [hovered, setHovered] = useState(null); // For hover tracking
+  const [hovered, setHovered] = useState(null);
 
+  /**
+   * Handles user logout by clearing tokens and redirecting to login
+   * @function handleLogout
+   */
   const handleLogout = () => {
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
@@ -19,6 +38,10 @@ const SidebarToApprove = ({ isOpen, toggleSidebar }) => {
     navigate("/");
   };
 
+  /**
+   * Menu items configuration for approver sidebar navigation
+   * @constant {Array<Object>} menuItems
+   */
   const menuItems = [
     {
       id: "approve",

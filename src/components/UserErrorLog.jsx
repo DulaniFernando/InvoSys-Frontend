@@ -1,8 +1,22 @@
+/**
+ * @fileoverview User error log component displaying error history with filtering and details.
+ * Shows user-specific errors with status filtering and modal details for error resolution.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useEffect, useState } from "react";
-import api from "../api"; // your axios instance
+import api from "../api";
 import ErrorDetailModal from "./ErrorDetailModal";
 import { useNavigate } from "react-router-dom";
 
+/**
+ * User error log component with filtering and detailed error views
+ * @component
+ * @param {Object} props - Component props
+ * @param {string} props.userId - User ID to filter errors by
+ * @returns {React.JSX.Element} Error log table with filtering and modal details
+ */
 const UserErrorLog = ({ userId }) => {
   const [errors, setErrors] = useState([]);
   const [filter, setFilter] = useState("all");
@@ -11,11 +25,15 @@ const UserErrorLog = ({ userId }) => {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
+  /**
+   * Fetches error logs from the API with filtering
+   * @async
+   * @function fetchErrors
+   */
   const fetchErrors = async () => {
     setLoading(true);
     setErrorMsg("");
     try {
-      // Compose query params
       let url = `/errors/logs?user=${userId}`;
       if (filter !== "all") url += `&status=${filter}`;
 
@@ -34,6 +52,11 @@ const UserErrorLog = ({ userId }) => {
     if (userId) fetchErrors();
   }, [filter, userId]);
 
+  /**
+   * Opens the error detail modal with selected error information
+   * @function openModal
+   * @param {Object} error - Error object to display in modal
+   */
   const openModal = (error) => {
     setSelectedError(error);
     setIsModalOpen(true);

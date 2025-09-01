@@ -1,8 +1,20 @@
+/**
+ * @fileoverview Invoice table page displaying approved invoices with search and sorting.
+ * Provides comprehensive invoice management with favorites, filtering, and detailed views.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import { Link } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
 import api, { baseURL } from "../api";
 
+/**
+ * Invoice table component with search, sort, and favorite functionality
+ * @component
+ * @returns {React.JSX.Element} Invoice table with management features
+ */
 const InvoiceTable = () => {
   const [invoices, setInvoices] = useState([]);
   const [favourites, setFavourites] = useState([]);
@@ -32,6 +44,11 @@ const InvoiceTable = () => {
     localStorage.setItem("favouriteInvoices", JSON.stringify(favourites));
   }, [favourites]);
 
+  /**
+   * Fetches invoices from the API
+   * @async
+   * @function fetchInvoices
+   */
   const fetchInvoices = () => {
     api
       .get("/approved/invoices")

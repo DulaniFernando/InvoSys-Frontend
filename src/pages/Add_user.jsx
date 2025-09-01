@@ -1,9 +1,21 @@
+/**
+ * @fileoverview User management page for admins to add, update, and delete users.
+ * Provides comprehensive user management interface with form validation and user listing.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useState, useEffect } from "react";
 import "../../index.css";
 import Navbar from "../components/Navbar";
 import UpdateUser from "../components/UpdateUser";
 import api from "../api";
 
+/**
+ * User management page component for admin operations
+ * @component
+ * @returns {React.JSX.Element} User management interface with CRUD operations
+ */
 const AddUser = () => {
   const [formData, setFormData] = useState({
     userID: "",
@@ -23,15 +35,29 @@ const AddUser = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
 
-  const [mode, setMode] = useState("default"); // "default", "add", "update"
+  const [mode, setMode] = useState("default");
   const [selectedUserId, setSelectedUserId] = useState(null);
 
+  /**
+   * Toggles the navbar visibility state
+   * @function toggleNavbar
+   */
   const toggleNavbar = () => setIsNavbarOpen(!isNavbarOpen);
 
+  /**
+   * Handles form input changes and updates state
+   * @function handleChange
+   * @param {React.ChangeEvent} e - Input change event
+   */
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  /**
+   * Validates form data using regex patterns for different field types
+   * @function validateForm
+   * @returns {boolean} True if form is valid, false otherwise
+   */
   const validateForm = () => {
     const nameRegex = /^[A-Za-z\s]+$/;
     const mobileRegex = /^0\d{9}$/;

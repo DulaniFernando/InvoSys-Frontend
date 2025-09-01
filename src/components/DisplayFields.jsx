@@ -1,8 +1,20 @@
+/**
+ * @fileoverview Component for displaying and managing field configurations.
+ * Provides CRUD operations for invoice fields with modal-based deletion confirmation.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import { useState, useEffect } from "react";
 import api from "../api";
 import AddNewField from "./AddField";
 import DeleteConfirmationModal from "./DeleteConfirmation";
 
+/**
+ * Component for displaying and managing field configurations
+ * @component
+ * @returns {React.JSX.Element} Field management interface with CRUD operations
+ */
 const DisplayFields = () => {
   const [fields, setFields] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -11,11 +23,21 @@ const DisplayFields = () => {
   const [fieldToDelete, setFieldToDelete] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  /**
+   * Handles the delete field button click by setting up confirmation modal
+   * @function handleDeleteClick
+   * @param {string} fieldId - ID of the field to delete
+   */
   const handleDeleteClick = (fieldId) => {
     setFieldToDelete(fieldId);
     setIsModalOpen(true);
   };
 
+  /**
+   * Confirms and executes field deletion after user confirmation
+   * @async
+   * @function handleDeleteConfirm
+   */
   const handleDeleteConfirm = async () => {
     if (!fieldToDelete) return;
 
@@ -31,6 +53,11 @@ const DisplayFields = () => {
     }
   };
 
+  /**
+   * Fetches all fields from the API
+   * @async
+   * @function fetchFields
+   */
   const fetchFields = async () => {
     try {
       const response = await api.get("/data/fields");

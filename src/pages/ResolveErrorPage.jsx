@@ -1,8 +1,20 @@
+/**
+ * @fileoverview Error resolution page for correcting and resubmitting failed invoice processing.
+ * Provides interface for editing extracted data and reprocessing invoices with errors.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api from "../api";
 import Sidebar from "../components/SidebarUser";
 
+/**
+ * Error resolution component for fixing and resubmitting invoice data
+ * @component
+ * @returns {React.JSX.Element} Error resolution interface with form editing and file preview
+ */
 const ResolveErrorPage = () => {
   const { errorId } = useParams();
   const navigate = useNavigate();
@@ -12,17 +24,26 @@ const ResolveErrorPage = () => {
   const [invoiceDetails, setInvoiceDetails] = useState({});
   const [fileUrl, setFileUrl] = useState("");
   const [fileType, setFileType] = useState(null);
-  const [fileBlob, setFileBlob] = useState(null); // ✅ NEW: State to store the actual file blob
+  const [fileBlob, setFileBlob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
+  /**
+   * Toggles the sidebar visibility state
+   * @function toggleSidebar
+   */
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
   useEffect(() => {
     let objectUrl;
 
+    /**
+     * Fetches error data and associated file for resolution
+     * @async
+     * @function fetchData
+     */
     const fetchData = async () => {
       try {
         const payloadRes = await api.get(`/errors/payload/${errorId}`);
@@ -44,10 +65,8 @@ const ResolveErrorPage = () => {
           objectUrl = URL.createObjectURL(blob);
 
           setFileUrl(objectUrl);
-          setFileBlob(blob); // ✅ NEW: Store the fetched blob in state
+          setFileBlob(blob);
           setFileType(blob.type.includes("pdf") ? "pdf" : "image");
-        } else {
-          setFileType("none");
         }
       } catch (error) {
         console.error("Error fetching error data:", error);
@@ -66,10 +85,15 @@ const ResolveErrorPage = () => {
     };
   }, [errorId]);
 
+  /**
+   * Handles form submission for corrected error data
+   * @async
+   * @function handleSubmit
+   * @param {Event} e - Form submission event
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!fileBlob) {
-      // 🔄 MODIFIED: Check for the blob, not the URL
       setMessage("Original image is missing. Cannot submit.");
       return;
     }

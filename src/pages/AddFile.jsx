@@ -1,10 +1,22 @@
-// frontend/src/pages/AddFile.jsx
+/**
+ * @fileoverview File upload component for invoice document upload.
+ * Handles file selection, validation, upload progress, and error resolution workflows.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
 import uploadIcon from "../assets/btn-33.svg";
 
+/**
+ * File upload component with drag-and-drop support and error handling
+ * @component
+ * @param {Object} props - Component props
+ * @param {string} [props.resolvingErrorId] - Error ID being resolved through re-upload
+ * @returns {React.JSX.Element} File upload interface with progress and validation
+ */
 function AddFile({ resolvingErrorId }) {
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -12,12 +24,22 @@ function AddFile({ resolvingErrorId }) {
   const [status, setStatus] = useState(null);
   const navigate = useNavigate();
 
+  /**
+   * Handles file selection from input or drag-and-drop
+   * @function handleFileChange
+   * @param {React.ChangeEvent} event - File input change event
+   */
   const handleFileChange = (event) => {
     setFile(event.target.files[0]);
     setMessage("");
     setStatus(null);
   };
 
+  /**
+   * Handles file upload to the server with progress tracking
+   * @async
+   * @function handleUpload
+   */
   const handleUpload = async () => {
     if (!file) {
       setMessage("Please select a file first.");

@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Admin dashboard page providing overview and navigation for administrative functions.
+ * Includes user management, field configuration, analytics, and document management.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import Navbar from "../components/Navbar";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
@@ -7,13 +14,27 @@ import dms from "../assets/DMS-d.svg";
 import user from "../assets/User-d.svg";
 import field from "../assets/Field-d.svg";
 
+/**
+ * Admin dashboard component with navigation cards for administrative functions
+ * @component
+ * @returns {React.JSX.Element} Admin dashboard with navigation and user information
+ */
 const AdminDashboard = () => {
   const [isNavbarOpen, setIsNavbarOpen] = useState(true);
   const [userData, setUserData] = useState({ name: "" });
 
+  /**
+   * Toggles the navbar visibility state
+   * @function toggleNavbar
+   */
   const toggleNavbar = () => setIsNavbarOpen(!isNavbarOpen);
 
   useEffect(() => {
+    /**
+     * Fetches current user data from the API
+     * @async
+     * @function fetchUser
+     */
     const fetchUser = async () => {
       try {
         const response = await api.get("/me");
@@ -26,6 +47,10 @@ const AdminDashboard = () => {
     fetchUser();
   }, []);
 
+  /**
+   * Dashboard navigation items configuration
+   * @constant {Array<Object>} dashboardItems
+   */
   const dashboardItems = [
     {
       id: "user",

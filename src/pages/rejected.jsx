@@ -1,7 +1,19 @@
+/**
+ * @fileoverview Rejected invoices management page for approvers to review and manage rejected invoices.
+ * Provides functionality to view, delete, or recover rejected invoices with file preview.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useEffect, useState } from "react";
 import api, { baseURL } from "../api";
 import SidebarToApprove from "../components/ApproverSideBar";
 
+/**
+ * Rejected invoices table component for managing rejected invoice workflows
+ * @component
+ * @returns {React.JSX.Element} Rejected invoices table with recovery and deletion options
+ */
 const RejectTable = () => {
   const [invoices, setInvoices] = useState([]);
   const [isNavbarOpen, setIsNavbarOpen] = useState(true);
@@ -15,6 +27,11 @@ const RejectTable = () => {
     setTimeout(() => setIsVisible(true), 50);
   }, []);
 
+  /**
+   * Fetches rejected invoices from the API
+   * @async
+   * @function fetchInvoices
+   */
   const fetchInvoices = () => {
     api
       .get("/approved/rejects")
@@ -22,10 +39,20 @@ const RejectTable = () => {
       .catch((error) => console.error("Error fetching invoices:", error));
   };
 
+  /**
+   * Toggles the navbar visibility state
+   * @function toggleNavbar
+   */
   const toggleNavbar = () => {
     setIsNavbarOpen(!isNavbarOpen);
   };
 
+  /**
+   * Permanently deletes a rejected invoice file
+   * @async
+   * @function deleteFile
+   * @param {string} fileId - The ID of the file to delete
+   */
   const deleteFile = async (fileId) => {
     try {
       await api.post(`/approved/todelete/${fileId}`);
@@ -46,6 +73,12 @@ const RejectTable = () => {
     }
   };
 
+  /**
+   * Recovers a rejected invoice back to pending approval status
+   * @async
+   * @function recoverInvoice
+   * @param {string} fileId - The ID of the invoice to recover
+   */
   const recoverInvoice = async (fileId) => {
     try {
       await api.post(`/approved/recover/${fileId}`);

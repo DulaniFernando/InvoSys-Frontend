@@ -1,11 +1,26 @@
-// frontend/src/context/NotificationContext.jsx
+/**
+ * @fileoverview Notification context provider for real-time notifications via WebSocket.
+ * Manages notification state and WebSocket connection for receiving real-time updates.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
 
 import React, { createContext, useState, useEffect, useRef } from "react";
 import { v4 as uuidv4 } from "uuid";
 
-// ✅ CHANGE 1: Export the context directly
+/**
+ * Context for managing application notifications
+ * @type {React.Context}
+ */
 export const NotificationContext = createContext();
 
+/**
+ * Notification provider component that establishes WebSocket connection for real-time notifications
+ * @component
+ * @param {Object} props - Component props
+ * @param {React.ReactNode} props.children - Child components to wrap with notification context
+ * @returns {React.JSX.Element} Provider component with notification context
+ */
 export const NotificationProvider = ({ children }) => {
   const [notifications, setNotifications] = useState([]);
   const ws = useRef(null);
@@ -39,11 +54,15 @@ export const NotificationProvider = ({ children }) => {
     };
   }, []);
 
+  /**
+   * Removes a notification from the notifications array
+   * @function removeNotification
+   * @param {string} id - The unique ID of the notification to remove
+   */
   const removeNotification = (id) => {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
   };
 
-  // Provide the state and the remove function in the context value
   return (
     <NotificationContext.Provider value={{ notifications, removeNotification }}>
       {children}

@@ -1,7 +1,22 @@
-// frontend/src/components/ErrorSummary.jsx
+/**
+ * @fileoverview Error summary component displaying error statistics in card format.
+ * Shows total, resolved, unresolved errors and resolution rate with visual indicators.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
 
 import React from "react";
 
+/**
+ * Error summary component that displays error statistics overview
+ * @component
+ * @param {Object} props - Component props
+ * @param {Object} props.data - Error statistics data
+ * @param {number} props.data.total_errors - Total number of errors
+ * @param {number} props.data.resolved_errors - Number of resolved errors
+ * @param {number} props.data.unresolved_errors - Number of unresolved errors
+ * @returns {React.JSX.Element} Error summary cards with statistics
+ */
 const ErrorSummary = ({ data }) => {
   if (!data) {
     return (

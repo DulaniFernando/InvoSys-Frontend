@@ -1,4 +1,9 @@
-// frontend/src/pages/Approvals.jsx
+/**
+ * @fileoverview Approvals page for reviewing and submitting invoice data.
+ * Allows users to review extracted invoice data, make corrections, and submit for processing.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
 
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -6,6 +11,11 @@ import api from "../api";
 import Sidebar from "../components/SidebarUser";
 import UploadedImage from "../components/DisplayImage";
 
+/**
+ * Approvals page component for reviewing and submitting invoice data
+ * @component
+ * @returns {React.JSX.Element} Approvals page with form validation and submission
+ */
 const Approvals = () => {
   const [formData, setFormData] = useState({});
   const [tableData, setTableData] = useState([]);
@@ -20,23 +30,30 @@ const Approvals = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
+  /**
+   * Toggles the sidebar visibility state
+   * @function toggleSidebar
+   */
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
   useEffect(() => {
-    // Check for the resolvingErrorId in the navigation state when the component loads.
     const errorId = location.state?.resolvingErrorId;
     if (errorId) {
       setResolvingErrorId(errorId);
       console.log(`Approval page loaded to resolve error: ${errorId}`);
     }
 
+    /**
+     * Fetches uploaded invoice data for review and approval
+     * @async
+     * @function fetchData
+     */
     const fetchData = async () => {
       try {
         const response = await api.get("/upload");
 
         let extracted = response.data.extracted_text;
 
-        // If extracted_text is a string with markdown/code block, clean it and parse JSON
         if (typeof extracted === "string") {
           extracted = extracted.replace(/^```json\s*|\s*```$/g, "").trim();
           try {

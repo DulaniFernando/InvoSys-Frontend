@@ -1,6 +1,22 @@
-import { useState, useEffect } from "react";
-import api from "../api"; // Use your centralized axios instance
+/**
+ * @fileoverview Component for adding and updating field configurations.
+ * Provides form interface for creating and modifying invoice processing fields.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
 
+import { useState, useEffect } from "react";
+import api from "../api";
+
+/**
+ * Form component for adding new fields or updating existing ones
+ * @component
+ * @param {Object} props - Component props
+ * @param {Object|null} props.selectedField - Field object to edit, null for new field
+ * @param {Function} props.setSelectedField - Function to update selected field state
+ * @param {Function} props.fetchFields - Function to refresh the fields list after operations
+ * @returns {React.JSX.Element} Field form component with validation and submission
+ */
 const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
   const [fieldName, setFieldName] = useState("");
   const [section, setSection] = useState("select");
@@ -17,6 +33,10 @@ const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
     }
   }, [selectedField]);
 
+  /**
+   * Resets the form to its initial state
+   * @function resetForm
+   */
   const resetForm = () => {
     setFieldName("");
     setSection("select");
@@ -24,6 +44,11 @@ const AddNewField = ({ selectedField, setSelectedField, fetchFields }) => {
     setIsUpdateMode(false);
   };
 
+  /**
+   * Handles form submission for creating or updating fields
+   * @async
+   * @function handleSubmit
+   */
   const handleSubmit = async () => {
     if (fieldName.trim() === "") {
       setMessage("Please provide a field name.");

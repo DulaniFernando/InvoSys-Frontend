@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Error dashboard page displaying comprehensive error analytics and logs.
+ * Provides overview, detailed logs, and analytics for error tracking and resolution.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useState, useEffect } from "react";
 import SideBar from "../components/SidebarUser";
 import ErrorSummary from "../components/ErrorSummary";
@@ -7,6 +14,11 @@ import ErrorCountPie from "../components/ErrorCountPie";
 import ErrorTypePie from "../components/ErrorTypePie";
 import api from "../api";
 
+/**
+ * Error dashboard component with tabbed interface for error management
+ * @component
+ * @returns {React.JSX.Element} Error dashboard with analytics, logs, and overview
+ */
 const ErrorDashboard = () => {
   const [user, setUser] = useState(null);
   const [errorData, setErrorData] = useState([]);
@@ -15,8 +27,16 @@ const ErrorDashboard = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [activeTab, setActiveTab] = useState("overview");
 
+  /**
+   * Toggles the sidebar visibility state
+   * @function toggleSidebar
+   */
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
+  /**
+   * Tab configuration for the dashboard navigation
+   * @constant {Array<Object>} tabs
+   */
   const tabs = [
     { id: "overview", label: "Overview", icon: "📊" },
     { id: "logs", label: "Error Logs", icon: "📋" },
@@ -24,6 +44,11 @@ const ErrorDashboard = () => {
   ];
 
   useEffect(() => {
+    /**
+     * Fetches current user information for personalized error data
+     * @async
+     * @function fetchCurrentUser
+     */
     const fetchCurrentUser = async () => {
       try {
         const { data } = await api.get("/errors/me");

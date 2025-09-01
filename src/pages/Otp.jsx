@@ -1,9 +1,21 @@
+/**
+ * @fileoverview OTP verification page for multi-factor authentication workflow.
+ * Handles OTP input validation and verification for password reset process.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import api from "../api"; // Use shared api instance
+import api from "../api";
 import backgroundSvg from "../assets/login_back.svg";
 import { ArrowLeft } from "lucide-react";
 
+/**
+ * OTP verification component for secure authentication
+ * @component
+ * @returns {React.JSX.Element} OTP verification form with validation
+ */
 const OTPVerification = () => {
   const [otp, setOTP] = useState("");
   const [error, setError] = useState("");
@@ -13,6 +25,11 @@ const OTPVerification = () => {
   const location = useLocation();
   const email = location.state?.email;
 
+  /**
+   * Validates OTP form inputs
+   * @function validateForm
+   * @returns {boolean} True if form is valid, false otherwise
+   */
   const validateForm = () => {
     if (!otp.trim()) {
       setError("OTP is required");
@@ -26,13 +43,18 @@ const OTPVerification = () => {
     return true;
   };
 
+  /**
+   * Handles OTP form submission and verification
+   * @async
+   * @function handleSubmit
+   * @param {React.FormEvent} e - Form submission event
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validateForm()) return;
     setLoading(true);
 
     try {
-      // Use shared api instance and relative URL
       const response = await api.post("/verify-otp", {
         email,
         otp,

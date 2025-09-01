@@ -1,6 +1,20 @@
+/**
+ * @fileoverview Component for updating existing user information.
+ * Provides form interface for editing user details including role, contact info, and credentials.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useState, useEffect } from "react";
 import api from "../api";
 
+/**
+ * User update component with form validation and data persistence
+ * @component
+ * @param {Object} props - Component props
+ * @param {string} props.userId - ID of the user to update
+ * @returns {React.JSX.Element} User update form with validation and submission
+ */
 const UpdateUser = ({ userId }) => {
   const [formData, setFormData] = useState({
     userID: "",
@@ -16,6 +30,12 @@ const UpdateUser = ({ userId }) => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  /**
+   * Fetches user data by ID and populates the form
+   * @async
+   * @function fetchUser
+   * @param {string} id - User ID to fetch
+   */
   const fetchUser = async (id) => {
     try {
       setLoading(true);

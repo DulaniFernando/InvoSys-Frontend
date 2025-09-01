@@ -1,26 +1,46 @@
+/**
+ * @fileoverview ERP field mapping configuration page for mapping user fields to ERP system fields.
+ * Allows administrators to configure dynamic field mappings between extracted data and ERP.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useState, useEffect } from "react";
 import api from "../api";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../components/SidebarUser";
 import FieldIcon from "../assets/Field.svg";
 
+/**
+ * ERP mapping configuration component with sidebar navigation
+ * @component
+ * @returns {React.JSX.Element} Field mapping interface with form and sidebar
+ */
 export default function ERPMappingWithSidebar() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
+  /**
+   * Toggles the sidebar visibility state
+   * @function toggleSidebar
+   */
   const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
 
   const [erpFields, setErpFields] = useState({ header: [], documentLines: [] });
   const [mapping, setMapping] = useState({});
   const [message, setMessage] = useState("");
 
-  // Load ERP fields
   useEffect(() => {
+    /**
+     * Loads ERP fields from API and initializes mapping configuration
+     * @async
+     * @function loadERPFields
+     */
     api
       .get("/field-mapping/erp-fields")
       .then((res) => {
         const header = res.data.erp_fields.header_fields || [];
         const documentLines = res.data.erp_fields.line_fields || [];
 
-        // Add custom field "Invoice ID" manually to header
         const extendedHeader = [...header, "Invoice ID"];
 
         const initialMapping = {};
@@ -37,21 +57,31 @@ export default function ERPMappingWithSidebar() {
       });
   }, []);
 
+  /**
+   * Updates field mapping for a specific ERP field
+   * @function updateMapping
+   * @param {string} erpField - The ERP field name
+   * @param {string} userValue - The user-defined field value to map to
+   */
   const updateMapping = (erpField, userValue) => {
     setMapping((prev) => ({ ...prev, [erpField]: userValue }));
   };
 
+  /**
+   * Handles form submission for saving field mappings
+   * @async
+   * @function handleSubmit
+   * @param {Event} e - Form submission event
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Check for empty values
     for (const [erp, user] of Object.entries(mapping)) {
       if (!user.trim()) {
         return alert(`Please enter a value for ERP field "${erp}"`);
       }
     }
 
-    // Prepare payload according to backend model
     const reversedHeaderMapping = {};
     const reversedLineMapping = {};
 
@@ -66,7 +96,7 @@ export default function ERPMappingWithSidebar() {
     });
 
     const finalMapping = {
-      vendor_id: null, // replace with dynamic value if needed
+      vendor_id: null,
       mapping: {
         ...reversedHeaderMapping,
         DocumentLines: reversedLineMapping,

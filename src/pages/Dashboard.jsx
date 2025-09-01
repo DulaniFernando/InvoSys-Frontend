@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Main dashboard page for regular users showing key action cards.
+ * Provides quick access to upload, analytics, and approvals functionality.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import Sidebar from "../components/SidebarUser";
@@ -5,16 +12,24 @@ import Upload from "../assets/upload_product.svg";
 import Analytics from "../assets/analytics.svg";
 import Approvals from "../assets/approvals.svg";
 
+/**
+ * Main dashboard component for regular users
+ * @component
+ * @returns {React.JSX.Element} Dashboard with sidebar and action cards
+ */
 const Dashboard = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
+  /**
+   * Toggles the sidebar visibility state
+   * @function toggleSidebar
+   */
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
   const navigate = useNavigate();
 
   return (
     <div className="flex bg-gradient-to-br from-gray-50 to-gray-100 h-screen overflow-hidden">
-      {/* Sidebar */}
       <div
         className={`fixed md:relative z-50 transition-transform ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
@@ -23,7 +38,6 @@ const Dashboard = () => {
         <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
       </div>
 
-      {/* Mobile overlay when sidebar is open */}
       {isSidebarOpen && (
         <div
           className="fixed inset-0 bg-black opacity-40 z-40 md:hidden"
@@ -31,7 +45,6 @@ const Dashboard = () => {
         />
       )}
 
-      {/* Main content */}
       <div
         className={`flex-1 transition-all duration-300 h-screen overflow-hidden ${
           isSidebarOpen ? "md:ml-64" : "md:ml-0"

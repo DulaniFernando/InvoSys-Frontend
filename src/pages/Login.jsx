@@ -1,9 +1,21 @@
+/**
+ * @fileoverview Login page component for user authentication.
+ * Handles user login with form validation and JWT token management.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api from "../api";
 import backgroundSvg from "../assets/login_back.svg";
 import { Eye, EyeOff } from "lucide-react";
 
+/**
+ * Login page component that handles user authentication
+ * @component
+ * @returns {React.JSX.Element} Login page with form validation and authentication
+ */
 const Login = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -12,6 +24,11 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
+  /**
+   * Validates the login form inputs
+   * @function validateForm
+   * @returns {boolean} True if form is valid, false otherwise
+   */
   const validateForm = () => {
     if (!username || !password) {
       setError("Username and password are required");
@@ -21,6 +38,12 @@ const Login = () => {
     return true;
   };
 
+  /**
+   * Handles form submission and user authentication
+   * @async
+   * @function handleSubmit
+   * @param {React.FormEvent} e - Form submission event
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validateForm()) return;

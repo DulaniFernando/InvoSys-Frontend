@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Admin navigation component with collapsible menu and routing.
+ * Provides navigation for admin users with dashboard, field management, analytics, and user management.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import "../pages/css/Login.css";
@@ -13,10 +20,22 @@ import documentW from "../assets/Document-White.svg";
 import userManager from "../assets/User.svg";
 import userW from "../assets/User-White.svg";
 
+/**
+ * Admin navbar component with collapsible navigation menu
+ * @component
+ * @param {Object} props - Component props
+ * @param {boolean} props.isOpen - Whether the navbar is open/expanded
+ * @param {Function} props.toggleNavbar - Function to toggle navbar visibility
+ * @returns {React.JSX.Element} Admin navbar with navigation menu
+ */
 const Navbar = ({ isOpen, toggleNavbar }) => {
-  const [hovered, setHovered] = useState(null); // For hover tracking
+  const [hovered, setHovered] = useState(null);
   const navigate = useNavigate();
 
+  /**
+   * Handles admin logout by clearing tokens and redirecting to login
+   * @function handleLogout
+   */
   const handleLogout = () => {
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
@@ -25,6 +44,10 @@ const Navbar = ({ isOpen, toggleNavbar }) => {
     navigate("/");
   };
 
+  /**
+   * Menu items configuration for admin navigation
+   * @constant {Array<Object>} menuItems
+   */
   const menuItems = [
     {
       id: "dashboard",

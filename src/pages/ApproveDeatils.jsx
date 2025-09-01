@@ -1,8 +1,20 @@
+/**
+ * @fileoverview Approval details page for reviewing individual invoice submissions.
+ * Provides detailed view of invoice data with approve/reject functionality and file preview.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import SidebarToApprove from "../components/ApproverSideBar";
-import api from "../api"; // Your axios instance
+import api from "../api";
 
+/**
+ * Approval details component for individual invoice review
+ * @component
+ * @returns {React.JSX.Element} Detailed invoice review interface with actions
+ */
 const ApproveDetails = () => {
   const { invoiceID } = useParams();
   const navigate = useNavigate();
@@ -14,9 +26,18 @@ const ApproveDetails = () => {
   const [isNavbarOpen, setIsNavbarOpen] = useState(true);
   const [loading, setLoading] = useState(true);
 
+  /**
+   * Toggles the navbar visibility state
+   * @function toggleNavbar
+   */
   const toggleNavbar = () => setIsNavbarOpen(!isNavbarOpen);
 
   useEffect(() => {
+    /**
+     * Fetches invoice details and associated file for review
+     * @async
+     * @function fetchInvoice
+     */
     const fetchInvoice = async () => {
       try {
         setLoading(true);
@@ -26,23 +47,19 @@ const ApproveDetails = () => {
         const imageId = data?.uploaded_image_id;
         if (imageId) {
           try {
-            // First, try to get the file to check if it exists and get content type
             const fileResponse = await api.get(`/approved/files/${imageId}`, {
               responseType: "blob",
             });
 
-            // Get content type from the response
             const contentType =
               fileResponse.headers["content-type"] || fileResponse.data.type;
             setIsPdf(contentType?.includes("pdf"));
 
-            // Create object URL for display
             const blob = fileResponse.data;
             const objectUrl = URL.createObjectURL(blob);
             setFileUrl(objectUrl);
           } catch (fileError) {
             console.warn("Failed to load file:", fileError);
-            // Set file URL anyway in case the file exists but there's a CORS issue
             setFileUrl(`/approved/files/${imageId}`);
           }
         }
@@ -56,7 +73,6 @@ const ApproveDetails = () => {
 
     fetchInvoice();
 
-    // Cleanup function to revoke object URLs
     return () => {
       if (fileUrl && fileUrl.startsWith("blob:")) {
         URL.revokeObjectURL(fileUrl);
@@ -69,9 +85,9 @@ const ApproveDetails = () => {
       <div className="min-h-screen bg-[#f8f9fa] flex items-center justify-center">
         <div className="flex flex-col items-center space-y-4">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#5F6F65]"></div>
-          <p className="text-gray-600 font-medium">
+          <span className="text-[#5F6F65] font-medium">
             Loading invoice details...
-          </p>
+          </span>
         </div>
       </div>
     );
@@ -80,31 +96,45 @@ const ApproveDetails = () => {
   if (error) {
     return (
       <div className="min-h-screen bg-[#f8f9fa] flex items-center justify-center">
-        <div className="text-center">
-          <div className="mx-auto h-24 w-24 text-red-400 mb-4">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1"
-                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.232 15.5c-.77.833.192 2.5 1.732 2.5z"
-              />
-            </svg>
-          </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">
-            Error Loading Invoice
-          </h3>
-          <p className="text-gray-600 mb-4">{error}</p>
-          <button
-            onClick={() => navigate(-1)}
-            className="bg-[#5F6F65] text-white px-4 py-2 rounded-lg hover:bg-[#4A5A50] transition-colors"
-          >
-            Go Back
-          </button>
+        <div className="text-red-600 text-center">
+          <p className="text-xl font-semibold mb-2">Error</p>
+          <p>{error}</p>
         </div>
       </div>
     );
   }
+
+  /**
+   * Handles invoice approval action
+   * @async
+   * @function handleApprove
+   */
+  const handleApprove = async () => {
+    try {
+      await api.post(`/approved/approve/${invoiceID}`);
+      alert("Invoice approved successfully!");
+      navigate("/approver/approvals");
+    } catch (err) {
+      console.error("Error approving invoice:", err);
+      alert("Failed to approve invoice. Please try again.");
+    }
+  };
+
+  /**
+   * Handles invoice rejection action
+   * @async
+   * @function handleReject
+   */
+  const handleReject = async () => {
+    try {
+      await api.post(`/approved/reject/${invoiceID}`);
+      alert("Invoice rejected!");
+      navigate("/approver/approvals");
+    } catch (err) {
+      console.error("Error rejecting invoice:", err);
+      alert("Failed to reject invoice. Please try again.");
+    }
+  };
 
   if (!invoice) {
     return (
@@ -139,16 +169,13 @@ const ApproveDetails = () => {
 
   return (
     <div className="min-h-screen bg-[#f8f9fa]">
-      {/* Sidebar */}
       <SidebarToApprove isOpen={isNavbarOpen} toggleSidebar={toggleNavbar} />
 
-      {/* Main Content */}
       <div
         className={`transition-all duration-300 ${
           isNavbarOpen ? "ml-80" : "ml-0"
         }`}
       >
-        {/* Header */}
         <div className="bg-white shadow-sm border-b border-gray-200 px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
@@ -159,25 +186,39 @@ const ApproveDetails = () => {
                 Review approved invoice information
               </p>
             </div>
-            <button
-              onClick={() => navigate(-1)}
-              className="flex items-center space-x-2 bg-[#5F6F65] text-white px-4 py-2 rounded-lg hover:bg-[#4A5A50] transition-colors"
-            >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+            <div className="flex items-center space-x-4">
+              <button
+                onClick={handleApprove}
+                className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors font-medium"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                />
-              </svg>
-              <span>Back</span>
-            </button>
+                Approve
+              </button>
+              <button
+                onClick={handleReject}
+                className="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition-colors font-medium"
+              >
+                Reject
+              </button>
+              <button
+                onClick={() => navigate(-1)}
+                className="flex items-center space-x-2 bg-[#5F6F65] text-white px-4 py-2 rounded-lg hover:bg-[#4A5A50] transition-colors"
+              >
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                  />
+                </svg>
+                <span>Back</span>
+              </button>
+            </div>
           </div>
         </div>
 
