@@ -1,0 +1,57 @@
+image: node:20
+
+pipelines:
+  branches:
+    test:
+      - step:
+          name: Build React App
+          caches:
+            - node
+          script:
+            - echo "Installing dependencies..."
+            - npm ci || npm install
+            - echo "Building React app..."
+            - npm run build
+            - |
+              # Detect build folder (CRA = build, Vite = dist)
+              if [ -d "build" ]; then
+                ARTIFACT_DIR=build
+              elif [ -d "dist" ]; then
+                ARTIFACT_DIR=dist
+              else
+                echo "No build folder found!"
+                exit 1
+              fi
+              echo "Build folder: $ARTIFACT_DIR"
+              # Export for next step
+              echo "export ARTIFACT_DIR=$ARTIFACT_DIR" >> deployment_vars.sh
+          artifacts:
+            - build/**
+            - dist/**
+            - deployment_vars.sh
+
+      - step:
+          name: Deploy to EC2
+          deployment: test
+          script:
+            # Source the artifact directory variable
+            - source deployment_vars.sh
+            - echo "Deploying from $ARTIFACT_DIR"
+            - ls -la $ARTIFACT_DIR/
+
+            # Clear old files first
+            - pipe: atlassian/ssh-run:0.8.0
+              variables:
+                SSH_USER: "ubuntu"
+                SERVER: "34.229.204.87"
+                COMMAND: "sudo rm -rf /var/www/app/* && sudo mkdir -p /var/www/app"
+                DEBUG: "true"
+
+            # Deploy the build files
+            - pipe: atlassian/scp-deploy:1.5.0
+              variables:
+                USER: "ubuntu"
+                SERVER: "34.229.204.87"
+                REMOTE_PATH: "/var/www/app/"
+                LOCAL_PATH: "$ARTIFACT_DIR/*"
+                DEBUG: "true"

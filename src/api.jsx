@@ -1,7 +1,25 @@
+/**
+ * @fileoverview API configuration and interceptors for the InvoSys frontend application.
+ * Provides axios instance with automatic token refresh and authorization handling.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import axios from "axios";
 
-export const baseURL = "http://44.201.110.154:8000";
+/**
+ * Base URL for the API server
+ * @constant {string}
+ */
+export const baseURL =
+  import.meta.env.VITE_API_BASE_URL;
 
+/**
+ * Refreshes the access token using the refresh token stored in cookies
+ * @async
+ * @function refreshToken
+ * @returns {Promise<string|null>} The new access token or null if refresh failed
+ */
 const refreshToken = async () => {
   try {
     const response = await axios.post(`${baseURL}/refresh_token`, null, {
@@ -19,11 +37,18 @@ const refreshToken = async () => {
   }
 };
 
+/**
+ * Axios instance configured with base URL and credentials
+ * @constant {AxiosInstance}
+ */
 const api = axios.create({
   baseURL,
   withCredentials: true,
 });
 
+/**
+ * Request interceptor to add authorization header and handle token refresh
+ */
 api.interceptors.request.use(
   async (config) => {
     let token = localStorage.getItem("access_token");
@@ -43,6 +68,12 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+/**
+ * Checks if a JWT token is expired
+ * @function isExpired
+ * @param {string} token - The JWT token to check
+ * @returns {boolean} True if token is expired, false otherwise
+ */
 const isExpired = (token) => {
   try {
     const payload = JSON.parse(atob(token.split(".")[1]));

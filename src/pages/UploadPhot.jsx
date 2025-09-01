@@ -1,15 +1,37 @@
+/**
+ * @fileoverview Simple photo upload component for testing and development.
+ * Provides basic file upload functionality with status feedback.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import React, { useState } from "react";
 import axios from "axios";
 
+/**
+ * Basic photo upload component for testing purposes
+ * @component
+ * @returns {React.JSX.Element} Simple file upload interface
+ */
 function UploadPhoto() {
   const [file, setFile] = useState(null);
   const [status, setStatus] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  /**
+   * Handles file selection from input
+   * @function handleFileChange
+   * @param {React.ChangeEvent} e - File input change event
+   */
   const handleFileChange = (e) => {
     setFile(e.target.files[0]);
   };
 
+  /**
+   * Handles file upload to server
+   * @async
+   * @function handleUpload
+   */
   const handleUpload = async () => {
     if (!file) {
       alert("Select a file first.");
@@ -27,7 +49,7 @@ function UploadPhoto() {
         headers: { "Content-Type": "multipart/form-data" },
       });
       setStatus("✅ Upload successful!");
-      setFile(null); // reset file input after success
+      setFile(null);
     } catch (err) {
       console.error(err);
       setStatus("❌ Upload failed.");

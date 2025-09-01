@@ -1,12 +1,12 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-    theme: {
-      extend: {
-        fontFamily: {
-          nunito: ["Nunito", "sans-serif"],
-        },
+  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
+  theme: {
+    extend: {
+      fontFamily: {
+        nunito: ["Nunito", "sans-serif"],
       },
     },
-    plugins: [],
-  };
-  
+  },
+  plugins: [require("@tailwindcss/line-clamp")],
+};

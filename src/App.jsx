@@ -1,9 +1,15 @@
+/**
+ * @fileoverview Main application component that sets up routing and global context providers.
+ * Configures all routes, authentication, and notification systems for the InvoSys application.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
+
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import PrivateRoute from "./components/PrivateRoute";
 import Login from "./pages/Login";
-import Forgot_password from "./pages/Forgot_password";
+import ForgotPassword from "./pages/Forgot_password";
 import AddFile from "./pages/AddFile";
-//import UploadedFiles from "./pages/ViewFiles";
 import AdminAddField from "./pages/AdminAddField";
 import Otp from "./pages/Otp";
 import Dashboard from "./pages/Dashboard";
@@ -17,7 +23,7 @@ import Approvals from "./pages/Approvals";
 import UploadPhoto from "./pages/UploadPhot";
 import AdminErrorDashboard from "./pages/AdminErrorDashboard";
 import ErrorLog from "./pages/AdminErrorLog";
-import SqsTest from "./pages/sqstest";
+import SqsTest from "./pages/SqsTest";
 import InvoiceDetails from "./pages/InvoiceDetails";
 import InvoiceTable from "./pages/InvoiceTable";
 import ApproveTable from "./pages/ApproveTable";
@@ -27,6 +33,7 @@ import RejectTable from "./pages/rejected";
 import MobileApproveDetails from "./pages/MobileAprroved";
 import FieldMappingForm from "./pages/FieldMapping";
 import Unauthorized from "./pages/Unauthorized";
+import ResolveErrorPage from "./pages/ResolveErrorPage";
 import { AuthProvider } from "./components/AuthContext";
 
 import { useContext } from "react";
@@ -36,7 +43,11 @@ import {
 } from "./contexts/NotificationContext";
 import NotificationToast from "./components/NotificationToast";
 
-// Component to display the notifications
+/**
+ * Container component that renders notification toasts in a fixed position
+ * @component
+ * @returns {React.JSX.Element} Notification container with positioned toasts
+ */
 const NotificationContainer = () => {
   const { notifications, removeNotification } = useContext(NotificationContext);
 
@@ -53,72 +64,63 @@ const NotificationContainer = () => {
   );
 };
 
+/**
+ * Main application component that provides routing and global context
+ * @function App
+ * @returns {React.JSX.Element} The main app component with all routes and providers
+ */
 function App() {
   return (
-    <>
-      <NotificationProvider>
-        <Router>
-          <AuthProvider>
-            <NotificationContainer />
-            <Routes>
-              <Route path="/" element={<Login />} />
-              <Route path="/admin/dashboard" element={<AdminDashboard />} />
-              <Route path="/forgot_password" element={<Forgot_password />} />
-              <Route path="/addfile" element={<AddFile />} />
-              <Route path="/admin/add-field" element={<AdminAddField />} />
-              {/* <Route path="/admin/add_user" element={
-              <PrivateRoute allowedRoles={['admin']} user={user} />
-            }>
-              <Route path="/admin/add_user" element={<Add_user />} />
-            </Route> */}
-              {/* <Route
-              path="/admin/add_user"
-              element={
-                <PrivateRoute allowedRoles={["Admin"]}>
-                  <AddUser />
-                </PrivateRoute>
-              }
-            /> */}
-              <Route element={<PrivateRoute allowedRoles={["admin"]} />}>
-                <Route path="/admin/add_user" element={<AddUser />} />
-              </Route>
+    <NotificationProvider>
+      <Router>
+        <AuthProvider>
+          <NotificationContainer />
+          <Routes>
+            <Route path="/" element={<Login />} />
+            <Route path="/admin/dashboard" element={<AdminDashboard />} />
+            <Route path="/forgot_password" element={<ForgotPassword />} />
+            <Route path="/addfile" element={<AddFile />} />
+            <Route path="/admin/add-field" element={<AdminAddField />} />
+            <Route path="/admin/add_user" element={<AddUser />} />
 
-              <Route path="/home" element={<Dashboard />} />
-              <Route path="/otp" element={<Otp />} />
-              <Route path="/admin/add_user" element={<AddUser />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/analytics" element={<ErrorDashboard />} />
-              <Route path="/upload" element={<InvoiceUpload />} />
-              <Route path="/upload-history" element={<UploadHistory />} />
-              <Route path="/approvals" element={<Approvals />} />
-              <Route path="/upload-photo" element={<UploadPhoto />} />
-              <Route path="/ToApprove" element={<ApproveTable />} />
-              <Route
-                path="/admin/error-dashboard"
-                element={<AdminErrorDashboard />}
-              />
-              <Route path="/error-dashboard" element={<ErrorDashboard />} />
-              <Route
-                path="/admin/error-dashboard/error-log"
-                element={<ErrorLog />}
-              />
-              <Route path="/sqs" element={<SqsTest />} />
-              <Route path="/invoices" element={<InvoiceTable />} />
-              <Route path="/invoice/:invoiceID" element={<InvoiceDetails />} />
-              <Route path="/approval/:invoiceID" element={<ApproveDetails />} />
-              <Route path="/approver" element={<ApproverInterface />} />
-              <Route path="/rejected" element={<RejectTable />} />
-              <Route
-                path="/MobApproved/:invoiceID"
-                element={<MobileApproveDetails />}
-              />
-              <Route path="/field-mapping" element={<FieldMappingForm />} />
-              <Route path="/unauthorized" element={<Unauthorized />} />
-            </Routes>
-          </AuthProvider>
-        </Router>
-      </NotificationProvider>
-    </>
+            <Route path="/home" element={<Dashboard />} />
+            <Route path="/otp" element={<Otp />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/analytics" element={<ErrorDashboard />} />
+            <Route path="/upload" element={<InvoiceUpload />} />
+            <Route path="/upload-history" element={<UploadHistory />} />
+            <Route path="/approvals" element={<Approvals />} />
+            <Route path="/upload-photo" element={<UploadPhoto />} />
+            <Route path="/ToApprove" element={<ApproveTable />} />
+            <Route
+              path="/admin/error-dashboard"
+              element={<AdminErrorDashboard />}
+            />
+            <Route path="/error-dashboard" element={<ErrorDashboard />} />
+            <Route
+              path="/admin/error-dashboard/error-log"
+              element={<ErrorLog />}
+            />
+            <Route path="/sqs" element={<SqsTest />} />
+            <Route path="/invoices" element={<InvoiceTable />} />
+            <Route path="/invoice/:invoiceID" element={<InvoiceDetails />} />
+            <Route path="/approval/:invoiceID" element={<ApproveDetails />} />
+            <Route path="/approver" element={<ApproverInterface />} />
+            <Route path="/rejected" element={<RejectTable />} />
+            <Route
+              path="/MobApproved/:invoiceID"
+              element={<MobileApproveDetails />}
+            />
+            <Route path="/field-mapping" element={<FieldMappingForm />} />
+            <Route
+              path="/resolve-error/:errorId"
+              element={<ResolveErrorPage />}
+            />
+            <Route path="/unauthorized" element={<Unauthorized />} />
+          </Routes>
+        </AuthProvider>
+      </Router>
+    </NotificationProvider>
   );
 }
 

@@ -1,6 +1,18 @@
-import { useState, useEffect } from "react";
-import api from "../api"; // ✅ Use your custom axios instance
+/**
+ * @fileoverview Component for displaying uploaded files (images and PDFs) with blob URL handling.
+ * Fetches file data from the API and creates object URLs for secure file display.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
 
+import { useState, useEffect } from "react";
+import api from "../api";
+
+/**
+ * Component that fetches and displays uploaded files (images or PDFs)
+ * @component
+ * @returns {React.JSX.Element} File display component with loading and error states
+ */
 const UploadedFile = () => {
   const [fileUrl, setFileUrl] = useState("");
   const [fileType, setFileType] = useState("");
@@ -10,6 +22,11 @@ const UploadedFile = () => {
   useEffect(() => {
     let fileObjectUrl = null;
 
+    /**
+     * Fetches file data from the API and creates a blob URL for display
+     * @async
+     * @function fetchFile
+     */
     const fetchFile = async () => {
       try {
         const response = await api.get("/upload/file", {
@@ -38,10 +55,6 @@ const UploadedFile = () => {
 
   return (
     <div className="flex flex-col items-center justify-center p-4">
-      <h2 className="text-xl font-semibold text-gray-800 mb-4">
-        Uploaded File
-      </h2>
-
       {loading ? (
         <p className="text-gray-600">Loading file...</p>
       ) : error ? (

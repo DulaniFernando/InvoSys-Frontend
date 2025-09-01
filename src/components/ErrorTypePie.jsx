@@ -1,16 +1,39 @@
-// frontend/src/components/ErrorTypePie.jsx
+/**
+ * @fileoverview Pie chart component for displaying error type distribution.
+ * Shows breakdown of different error types with interactive hover effects.
+ * @author InvoSys Team
+ * @version 1.0.0
+ */
 
 import React, { useState } from "react";
 import { PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
 
-const COLORS = ["#93c5fd", "#fde68a", "#fca5a5"]; // Default colors for the pie chart slices
-const HOVER_COLORS = ["#60a5fa", "#fcd34d", "#f87171"]; // Colors when a slice is hovered
+/**
+ * Color configurations for error type pie chart slices
+ */
+const COLORS = ["#93c5fd", "#fde68a"];
+const HOVER_COLORS = ["#60a5fa", "#fcd34d"];
 
+/**
+ * Error type pie chart component with interactive hover effects
+ * @component
+ * @param {Object} props - Component props
+ * @param {Array<Object>} props.data - Error type data for the pie chart
+ * @param {string} props.data[].name - Error type name/label
+ * @param {number} props.data[].value - Count of errors for this type
+ * @returns {React.JSX.Element} Interactive pie chart showing error type distribution
+ */
 const ErrorTypePie = ({ data }) => {
-  // State to store error data
-  const [hoveredIndex, setHoveredIndex] = useState(null); // State to track hovered slice
+  const [hoveredIndex, setHoveredIndex] = useState(null);
 
-  // Custom Tooltip component for showing data on hover
+  /**
+   * Custom tooltip component for displaying error type information on hover
+   * @component
+   * @param {Object} props - Tooltip props
+   * @param {boolean} props.active - Whether tooltip is active
+   * @param {Array} props.payload - Data payload for the tooltip
+   * @returns {React.JSX.Element|null} Custom tooltip or null if inactive
+   */
   const CustomTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
       return (
@@ -36,8 +59,6 @@ const ErrorTypePie = ({ data }) => {
     }
     return null;
   };
-
-  // Pie chart rendering with reusable label rendering logic
   const renderPieLabel = ({ name, percent, x, y, index }) => {
     const percentage = (percent * 100).toFixed(0); // Format the percentage value
     if (percentage === "0") return null; // Hide labels for 0% slices
@@ -65,68 +86,74 @@ const ErrorTypePie = ({ data }) => {
   };
 
   // Check if data is empty or has no valid entries for errors
-  const hasData = data && data.some(entry => entry.value > 0); // Check if there's data with value greater than 0
+  const hasData = data && data.some((entry) => entry.value > 0); // Check if there's data with value greater than 0
 
   return (
-    <div
-      className="flex flex-col items-center p-6 bg-white w-full max-w-md box-border transform transition-all duration-300 hover:scale-102 shadow-lg"
-      style={{
-        width: "100%", // Ensures the border only wraps the content
-        minWidth: "400px", // Minimum width for the component
-        height: "450px", // Ensures the border only wraps the content vertically
-        minHeight: "350px", // Minimum height for the component to prevent shriinkage
-        border: "1px solid #D3D3D3", // Border around the component
-        borderRadius: "0.75rem", // Slightly rounded corners
-        boxSizing: "border-box", // Prevents border from increasing component size
-        boxShadow: "0 0 10px rgba(0,0,0,0.5)", // Adds shadow to the component
-      }}
-    >
-      <h2
-        className="text-lg md:text-xl font-bold text-gray-700 font-nunito"
-        style={{
-          marginBottom: "0.1rem", // Space below the heading
-          textAlign: "center", // Center-align the heading
-          textShadow: "1px 1px 1px rgba(0,0,0,0.5)", // Slight shadow effect on the heading
-        }}
-      >
+    <div className="p-3 sm:p-4 flex flex-col items-center h-full">
+      <h2 className="text-sm sm:text-base lg:text-lg font-bold text-[#050708] mb-3 text-center">
         Error Type Overview
       </h2>
+
       {hasData ? (
-        <PieChart width={400} height={350} className="mt-4">
-          <Pie
-            data={data} // Pass the error data to Pie chart
-            cx="50%" // Center x-axis of the pie chart
-            cy="50%" // Center y-axis of the pie chart
-            outerRadius={100} // Outer radius of the pie chart
-            innerRadius={45} // Inner radius for doughnut chart effect
-            dataKey="value" // Data key used for the pie slices' values
-            isAnimationActive={false} // Disable animation to keep labels visible
-            label={renderPieLabel} // Reuse the label rendering function
-            labelLine={false} // Disables label lines connecting the labels to the pie slices
-            onMouseEnter={(_, index) => setHoveredIndex(index)} // Set hovered index on mouse enter
-            onMouseLeave={() => setHoveredIndex(null)} // Reset hovered index on mouse leave
-          >
-            {data.map((entry, index) => (
-              <Cell
-                key={`cell-${index}`} // Unique key for each pie slice
-                fill={
-                  hoveredIndex === index ? HOVER_COLORS[index] : COLORS[index]
-                } // Color change on hover
-                strokeWidth={hoveredIndex === index ? 4 : 1} // Stroke width increase on hover
-              />
-            ))}
-          </Pie>
-          <Tooltip content={<CustomTooltip />} />{" "}
-          {/* Custom tooltip displayed on hover */}
-          <Legend
-            iconSize={14} // Size of the legend icons
-            layout="horizontal" // Layout of the legend
-            verticalAlign="bottom" // Align the legend at the bottom
-            className="mt-4" // Margin-top for the legend
-          />
-        </PieChart>
+        <div className="w-full h-full flex justify-center items-center">
+          <PieChart width={280} height={240}>
+            <Pie
+              data={data}
+              cx="50%"
+              cy="50%"
+              outerRadius={80}
+              innerRadius={35}
+              dataKey="value"
+              isAnimationActive={true}
+              animationDuration={600}
+              label={renderPieLabel}
+              labelLine={false}
+              onMouseEnter={(_, index) => setHoveredIndex(index)}
+              onMouseLeave={() => setHoveredIndex(null)}
+            >
+              {data.map((entry, index) => (
+                <Cell
+                  key={`cell-${index}`}
+                  fill={
+                    hoveredIndex === index ? HOVER_COLORS[index] : COLORS[index]
+                  }
+                  strokeWidth={hoveredIndex === index ? 2 : 1}
+                  stroke={hoveredIndex === index ? "#374151" : "#e5e7eb"}
+                />
+              ))}
+            </Pie>
+            <Tooltip content={<CustomTooltip />} />
+            <Legend
+              iconSize={10}
+              layout="horizontal"
+              verticalAlign="bottom"
+              wrapperStyle={{
+                paddingTop: "10px",
+                fontSize: "12px",
+                color: "#374151",
+              }}
+            />
+          </PieChart>
+        </div>
       ) : (
-        <p className="text-lg text-center text-gray-600">No errors recorded</p>
+        <div className="text-center py-8 h-full flex flex-col justify-center">
+          <div className="w-12 h-12 mx-auto mb-3 bg-gray-100 rounded-full flex items-center justify-center">
+            <svg
+              className="w-6 h-6 text-gray-500"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path
+                fillRule="evenodd"
+                d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V8zm0 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </div>
+          <p className="text-sm text-gray-500 font-medium">
+            No errors recorded
+          </p>
+        </div>
       )}
     </div>
   );
